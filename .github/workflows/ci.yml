@@ -1,0 +1,27 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements-dev.txt
+      - name: 実機なしのテスト
+        run: python3 -m pytest -q
+      - name: 構文チェック（Python / シェル）
+        run: |
+          python3 -m compileall -q scripts
+          for f in scripts/*.sh; do bash -n "$f"; done
+      - name: 環境固有の値が混入していないか
+        run: |
+          if grep -rnIE -e '192\.168\.[0-9]+\.[0-9]+' -e '100\.(6[4-9]|[7-9][0-9]|1[01][0-9]|12[0-7])\.[0-9]+\.[0-9]+' -e '/home/main/' --exclude-dir=.git --exclude-dir=.github --exclude=CONTRIBUTING.md --exclude=SAFETY.md .; then
+            echo "環境固有の値（私設 IP・Tailscale IP・ホームのパス）が見つかりました"; exit 1
+          fi

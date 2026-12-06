@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenDuckMini v2 — Raspberry Pi Zero 2 W 全40ピン配線確定マップ</title>
+<style>
+  :root {
+    --bg: #f4f6fa;
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --ok: #059669;
+    --ok-bg: #d1fae5;
+    --warn: #d97706;
+    --warn-bg: #fef3c7;
+    --err: #dc2626;
+    --err-bg: #fee2e2;
+    --info: #1d4ed8;
+    --info-bg: #dbeafe;
+    --shadow: 0 1px 3px rgba(15,23,42,.06), 0 4px 12px rgba(15,23,42,.04);
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  .container { max-width: 1440px; margin: 0 auto; padding: 18px 16px 64px; }
+
+  header {
+    background: linear-gradient(135deg, #0f172a 0%, #1e293b 58%, #0f766e 100%);
+    color: #fff;
+    border-radius: 18px;
+    padding: 20px 24px;
+    margin-bottom: 16px;
+    box-shadow: 0 10px 28px rgba(15,23,42,.15);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  header h1 { margin: 0 0 4px; font-size: 1.38rem; }
+  header p { margin: 0; color: #cbd5e1; font-size: 0.86rem; }
+  .nav-links { display: flex; flex-wrap: wrap; gap: 8px; }
+  .nav-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 7px 13px; border-radius: 999px;
+    background: rgba(255,255,255,.14); color: #fff;
+    border: 1px solid rgba(255,255,255,.25);
+    text-decoration: none; font-size: 0.82rem; font-weight: 700;
+  }
+  .nav-link:hover { background: rgba(255,255,255,.24); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+  }
+  .card h2 {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .sub { margin: 0 0 12px; font-size: 0.84rem; color: var(--muted); }
+
+  .callout {
+    border-radius: 12px;
+    padding: 11px 14px;
+    font-size: 0.85rem;
+    margin-bottom: 14px;
+    border: 1px solid;
+  }
+  .callout.info { background: #eff6ff; border-color: #bfdbfe; color: #1e40af; }
+  .callout.danger { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
+  .callout.ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
+
+  .layout-main {
+    display: grid;
+    grid-template-columns: minmax(340px, 460px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 1100px) {
+    .layout-main { grid-template-columns: 1fr; }
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .btn {
+    border: 1.5px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    padding: 7px 12px;
+    border-radius: 9px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn.active { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .btn.primary { background: #1d4ed8; color: #fff; border-color: #1d4ed8; }
+  .btn.primary:hover { background: #1e40af; }
+  .btn.warn { background: #fffbeb; color: #92400e; border-color: #fcd34d; }
+  .btn.warn:hover { background: #fef3c7; }
+
+  .stats-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .stat-pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+  }
+  .stat-pill.ok { background: var(--ok-bg); color: var(--ok); border-color: #6ee7b7; }
+  .stat-pill.info { background: var(--info-bg); color: var(--info); border-color: #93c5fd; }
+  .stat-pill.warn { background: var(--warn-bg); color: var(--warn); border-color: #fcd34d; }
+  .stat-pill.err { background: var(--err-bg); color: var(--err); border-color: #fca5a5; }
+
+  .board-svg-wrap {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: #f8fafc;
+    overflow: hidden;
+    margin-bottom: 10px;
+  }
+  .board-svg-wrap svg { display: block; width: 100%; height: auto; }
+
+  .pin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 4px 8px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.74rem;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px;
+    border-radius: 12px;
+  }
+  .pin-cell {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 4px 6px;
+    border-radius: 6px;
+    background: rgba(255,255,255,.05);
+    cursor: pointer;
+    border: 1px solid transparent;
+    min-width: 0;
+  }
+  .pin-cell:hover { border-color: #60a5fa; background: rgba(59,130,246,.22); }
+  .pin-cell.is-confirmed { background: rgba(5,150,105,.34); color: #d1fae5; }
+  .pin-cell.is-selected { background: rgba(37,99,235,.34); color: #dbeafe; }
+  .pin-cell.is-empty { background: rgba(255,255,255,.03); color: #94a3b8; }
+  .pin-cell.is-power { background: rgba(234,88,12,.25); color: #fed7aa; }
+  .pin-cell.is-gnd { background: rgba(100,116,139,.28); color: #cbd5e1; }
+  .pin-cell.is-danger { background: rgba(220,38,38,.45); color: #fee2e2; border: 1px dashed #fca5a5; }
+  .pin-cell .txt {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .pin-num {
+    flex-shrink: 0;
+    display: inline-block;
+    min-width: 24px;
+    text-align: center;
+    background: rgba(255,255,255,.16);
+    border-radius: 4px;
+    padding: 0 3px;
+    font-weight: 800;
+  }
+  .pin-num.sq {
+    background: #f59e0b;
+    color: #0f172a;
+    border-radius: 2px;
+  }
+
+  .table-wrap {
+    overflow-x: auto;
+    max-height: 760px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+  }
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 8px 7px;
+    text-align: left;
+    border-bottom: 1.5px solid #cbd5e1;
+    white-space: nowrap;
+  }
+  tbody td {
+    padding: 6px 7px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tbody tr.row-confirmed { background: #f0fdf4; }
+  tbody tr.row-selected { background: #eff6ff; }
+  tbody tr.row-empty { background: #fafafa; color: #64748b; }
+  tbody tr.row-danger { background: #fef2f2; }
+  tbody tr.row-flash { outline: 2.5px solid #1d4ed8; outline-offset: -2px; }
+
+  .badge {
+    display: inline-block;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .badge.ok { background: var(--ok-bg); color: var(--ok); }
+  .badge.info { background: var(--info-bg); color: var(--info); }
+  .badge.warn { background: var(--warn-bg); color: var(--warn); }
+  .badge.err { background: var(--err-bg); color: var(--err); }
+  .badge.opt { background: #e2e8f0; color: #475569; }
+  .badge.pwr { background: #ffedd5; color: #9a3412; }
+  .badge.v33 { background: #fef3c7; color: #92400e; }
+  .badge.gnd { background: #cbd5e1; color: #1e293b; }
+
+  select.pin-sel, input.pin-memo {
+    width: 100%;
+    padding: 5px 7px;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 7px;
+    font-size: 0.81rem;
+    font-family: inherit;
+    background: #fff;
+    color: var(--text);
+  }
+  select.pin-sel:focus, input.pin-memo:focus {
+    outline: none;
+    border-color: #1d4ed8;
+    box-shadow: 0 0 0 2px rgba(29,78,216,.16);
+  }
+  select.pin-sel.locked {
+    background: #ecfdf5;
+    border-color: #6ee7b7;
+    font-weight: 700;
+    color: #065f46;
+  }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8em;
+    background: #f1f5f9;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  .summary-box {
+    background: #0f172a;
+    color: #e2e8f0;
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.82rem;
+    white-space: pre-wrap;
+    line-height: 1.55;
+    margin: 8px 0 12px;
+  }
+  .copy-msg { font-size: 0.85rem; font-weight: 700; color: var(--ok); }
+  textarea.memo-input {
+    width: 100%;
+    min-height: 64px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+    font-family: inherit;
+    font-size: 0.86rem;
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <h1>Raspberry Pi Zero 2 W — 全 40 ピン配線確定マップ</h1>
+      <p>導通テストの前に、実機の 40 ピンすべてを「確定済み（デフォルト入力済み）」＋「未確定（選択肢から選択）」で棚卸しするページ</p>
+    </div>
+    <div class="nav-links">
+      <a class="nav-link" href="wiring.html#pinout">← 配線図・テスタ測定タブへ</a>
+      <a class="nav-link" href="wiring.html#mercari">メルカリ実機配線図</a>
+    </div>
+  </header>
+
+  <div id="alert-area"></div>
+
+  <div class="callout info">
+    <strong>使い方（3ステップ）：</strong>
+    ① 実機を <strong>裏面（ハンダ面）</strong> または <strong>表面（部品面）</strong> で見ながら、線が繋がっているピンだけ表のドロップダウンから <strong>接続先</strong> と <strong>線の色</strong> を選ぶ。
+    ② 確定済みの 6 ピン（I2C BNO055 / UART #2 / 右足SW GPIO23）はデフォルト記入済み（必要なら変更可）。
+    ③ 入力後、残りの空きピンは <strong>「未確認を一括で『未接続』にする」</strong> を押して、下の <strong>サマリをコピー</strong> してチャットに貼ってください！
+  </div>
+
+  <div class="layout-main">
+    <!-- LEFT: BOARD ORIENTATION + LIVE 40-PIN VISUAL MAP -->
+    <div class="card" style="margin-bottom:0;">
+      <h2>
+        40-Pin 物理配置マップ（リアルタイム連動）
+        <span class="badge info">クリックで表へジャンプ</span>
+      </h2>
+
+      <div class="toolbar" style="margin-bottom:10px;">
+        <span style="font-size:0.8rem;font-weight:800;color:#475569;">見る向き:</span>
+        <button type="button" id="btn-view-back" class="btn active" onclick="setSide('back')">🔄 裏面（ハンダ面）</button>
+        <button type="button" id="btn-view-front" class="btn" onclick="setSide('front')">表面（部品面）</button>
+      </div>
+
+      <!-- Back (Solder Side) Orientation Guide -->
+      <div id="svg-back" class="board-svg-wrap">
+        <svg viewBox="0 0 460 155" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif">
+          <rect width="460" height="155" fill="#f8fafc"/>
+          <text x="12" y="17" font-size="11" font-weight="800" fill="#991b1b">🔄 裏面（ハンダ面）：右端が Pin 1(■四角)・Pin 2(上段)</text>
+          <rect x="44" y="26" width="372" height="96" rx="10" fill="#166534" stroke="#14532d" stroke-width="2"/>
+          <rect x="74" y="33" width="312" height="32" rx="4" fill="#0f172a" stroke="#475569"/>
+          <circle cx="376" cy="42" r="3.8" fill="#ea580c"/>
+          <rect x="372" y="52" width="8.5" height="8.5" fill="#f59e0b" stroke="#fef3c7"/>
+          <circle cx="84" cy="42" r="3.2" fill="#60a5fa"/>
+          <circle cx="84" cy="56" r="3.2" fill="#94a3b8"/>
+          <text x="95" y="45" font-size="8.2" font-weight="800" fill="#fca5a5">40 ◀── 偶数(上段・外周) ──▶ 2(5V)</text>
+          <text x="95" y="59" font-size="8.2" font-weight="800" fill="#fde68a">39 ◀── 奇数(下段・内側) ──▶ 1(■3V3)</text>
+          <rect x="28" y="68" width="24" height="28" rx="3" fill="#e2e8f0" stroke="#475569"/>
+          <text x="40" y="85" text-anchor="middle" font-size="7.5" font-weight="800" fill="#0f172a">CSI</text>
+          <rect x="408" y="68" width="26" height="28" rx="3" fill="#cbd5e1" stroke="#475569"/>
+          <text x="421" y="85" text-anchor="middle" font-size="7.5" font-weight="800" fill="#0f172a">SD</text>
+          <rect x="110" y="110" width="38" height="15" rx="2" fill="#fdba74" stroke="#c2410c"/>
+          <text x="129" y="120" text-anchor="middle" font-size="7.5" font-weight="800" fill="#7c2d12">PWR</text>
+          <rect x="172" y="110" width="38" height="15" rx="2" fill="#93c5fd" stroke="#1d4ed8"/>
+          <text x="191" y="120" text-anchor="middle" font-size="7.5" font-weight="800" fill="#1e3a8a">USB</text>
+          <rect x="314" y="110" width="44" height="15" rx="2" fill="#cbd5e1" stroke="#475569"/>
+          <text x="336" y="120" text-anchor="middle" font-size="7.5" font-weight="800" fill="#0f172a">HDMI</text>
+          <text x="230" y="144" text-anchor="middle" font-size="8.5" font-weight="700" fill="#475569">下の縦表（裏面表示）：左列＝偶数(2〜40・外周) ／ 右列＝奇数(■1〜39・内側)</text>
+        </svg>
+      </div>
+
+      <!-- Front (Component Side) Orientation Guide -->
+      <div id="svg-front" class="board-svg-wrap" style="display:none;">
+        <svg viewBox="0 0 460 155" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif">
+          <rect width="460" height="155" fill="#f8fafc"/>
+          <text x="12" y="17" font-size="11" font-weight="800" fill="#0f172a">表面（部品面）：左端が Pin 1(■四角)・Pin 2(上段)</text>
+          <rect x="44" y="26" width="372" height="96" rx="10" fill="#15803d" stroke="#14532d" stroke-width="2"/>
+          <rect x="74" y="33" width="312" height="32" rx="4" fill="#0f172a" stroke="#475569"/>
+          <circle cx="84" cy="42" r="3.8" fill="#ea580c"/>
+          <rect x="80" y="52" width="8.5" height="8.5" fill="#f59e0b" stroke="#fef3c7"/>
+          <circle cx="376" cy="42" r="3.2" fill="#60a5fa"/>
+          <circle cx="376" cy="56" r="3.2" fill="#94a3b8"/>
+          <text x="96" y="45" font-size="8.2" font-weight="800" fill="#fca5a5">2(5V) ◀── 偶数(上段・外周) ──▶ 40</text>
+          <text x="96" y="59" font-size="8.2" font-weight="800" fill="#fde68a">1(■3V3) ◀── 奇数(下段・内側) ──▶ 39</text>
+          <rect x="26" y="68" width="26" height="28" rx="3" fill="#cbd5e1" stroke="#475569"/>
+          <text x="39" y="85" text-anchor="middle" font-size="7.5" font-weight="800" fill="#0f172a">SD</text>
+          <rect x="408" y="68" width="24" height="28" rx="3" fill="#e2e8f0" stroke="#475569"/>
+          <text x="420" y="85" text-anchor="middle" font-size="7.5" font-weight="800" fill="#0f172a">CSI</text>
+          <rect x="100" y="110" width="44" height="15" rx="2" fill="#cbd5e1" stroke="#475569"/>
+          <text x="122" y="120" text-anchor="middle" font-size="7.5" font-weight="800" fill="#0f172a">HDMI</text>
+          <rect x="248" y="110" width="38" height="15" rx="2" fill="#93c5fd" stroke="#1d4ed8"/>
+          <text x="267" y="120" text-anchor="middle" font-size="7.5" font-weight="800" fill="#1e3a8a">USB</text>
+          <rect x="310" y="110" width="38" height="15" rx="2" fill="#fdba74" stroke="#c2410c"/>
+          <text x="329" y="120" text-anchor="middle" font-size="7.5" font-weight="800" fill="#7c2d12">PWR</text>
+          <text x="230" y="144" text-anchor="middle" font-size="8.5" font-weight="700" fill="#475569">下の縦表（表面表示）：左列＝奇数(■1〜39・内側) ／ 右列＝偶数(2〜40・外周)</text>
+        </svg>
+      </div>
+
+      <div id="visual-pin-grid" class="pin-grid"></div>
+      <p style="font-size:0.75rem;color:var(--muted);margin:8px 0 0;">
+        凡例: 🟢 確定済み ／ 🔵 選択済み（配線あり） ／ 🔴 要調査・異常警告 ／ 灰 未接続
+      </p>
+    </div>
+
+    <!-- RIGHT: ALL 40 PINS TABLE + SUMMARY -->
+    <div>
+      <div class="card">
+        <h2>
+          全 40 ピン接続先テーブル（Pin 1〜40）
+          <span class="badge ok">ブラウザ自動保存</span>
+        </h2>
+
+        <div id="stats-bar" class="stats-bar"></div>
+
+        <div class="toolbar">
+          <span style="font-size:0.78rem;font-weight:800;color:#475569;">絞り込み:</span>
+          <button type="button" class="btn active" data-filter="all" onclick="setFilter('all', this)">全 40 ピン</button>
+          <button type="button" class="btn" data-filter="unconfirmed" onclick="setFilter('unconfirmed', this)">未確認・要調査のみ</button>
+          <button type="button" class="btn" data-filter="wired" onclick="setFilter('wired', this)">配線ありのみ</button>
+          <button type="button" class="btn" data-filter="confirmed" onclick="setFilter('confirmed', this)">確定済みのみ</button>
+          <span style="flex:1;"></span>
+          <button type="button" class="btn warn" onclick="markRemainingUnconnected()">残りの「未確認」を一括で未接続にする</button>
+          <button type="button" class="btn" onclick="resetDefaults()">初期状態に戻す</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:54px;">物理Pin</th>
+                <th style="width:94px;">BCM / 種別</th>
+                <th style="width:86px;">状態</th>
+                <th style="min-width:210px;">実機の接続先（選択）</th>
+                <th style="width:110px;">線の色</th>
+                <th style="min-width:150px;">メモ（特徴・場所など）</th>
+              </tr>
+            </thead>
+            <tbody id="gpio-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>全体メモ（見えた配線の本数・束ね方・気づいたこと）</h2>
+        <textarea id="global-memo" class="memo-input" placeholder="例: ホットメルトの下から全部で9本線が出ている / 左足から来ている白黒線が Pin 11 と Pin 17 に入っていた 等" oninput="updateSummary()"></textarea>
+      </div>
+
+      <div class="card">
+        <h2>
+          ピン確定サマリ（このままコピーしてチャットに貼ってください）
+          <label style="font-size:0.8rem;font-weight:600;color:#475569;cursor:pointer;">
+            <input type="checkbox" id="chk-include-empty" onchange="updateSummary()"> 未接続（空き）ピンも全部含める
+          </label>
+        </h2>
+        <div id="summary-box" class="summary-box"></div>
+        <div class="toolbar" style="margin-bottom:0;">
+          <button type="button" class="btn primary" onclick="copySummary()">結果をクリップボードにコピー</button>
+          <span id="copy-msg" class="copy-msg"></span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const STORAGE_KEY = 'openduck_pi_gpio_map_v1';
+
+// 接続先の選択肢
+const DEST_OPTIONS = [
+  '未確認',
+  '未接続（線なし・空き）',
+  'BNO055 VIN (3.3V)',
+  'BNO055 SDA (I2C1)',
+  'BNO055 SCL (I2C1)',
+  'BNO055 GND',
+  '131227 #2 UART TXD (首・頭 30-33)',
+  '131227 #2 UART RXD (首・頭 30-33)',
+  '131227 #2 UART GND',
+  '右足スイッチ SS-10 (ID 10-14側)',
+  '左足スイッチ SS-10 (ID 20-24側)',
+  '足裏スイッチ 共通GND',
+  'Pololu 降圧 / 5V 給電',
+  '電源 GND（Pololu / バッテリ共通）',
+  '線あり（行き先不明）',
+  'その他（メモに記載）',
+];
+
+const COLOR_OPTIONS = [
+  '—',
+  'なし（空き）',
+  '見えない（ホットメルト）',
+  '赤',
+  '黒',
+  '白',
+  '黄',
+  '緑',
+  '青',
+  '橙',
+  '紫',
+  '茶',
+  '灰',
+  '複数色（メモ参照）',
+];
+
+// 全 40 ピンの定義と確定デフォルト値
+const BASE_PINS = [
+  { pin: 1,  bcm: '3V3',    kind: '3v3',  confirmed: true,  defaultDest: 'BNO055 VIN (3.3V)',                  defaultMemo: '■四角ランド。BNO055 0x28 動作確認済（他の線も共締めないか要目視）' },
+  { pin: 2,  bcm: '5V',     kind: '5v',   confirmed: false, defaultDest: '未確認',                              defaultMemo: '5V 電源ピン（足SW線が触れていないか注意）' },
+  { pin: 3,  bcm: 'GPIO2',  kind: 'i2c',  confirmed: true,  defaultDest: 'BNO055 SDA (I2C1)',                  defaultMemo: 'i2cdetect 0x28 確認済' },
+  { pin: 4,  bcm: '5V',     kind: '5v',   confirmed: false, defaultDest: '未確認',                              defaultMemo: '5V 電源ピン' },
+  { pin: 5,  bcm: 'GPIO3',  kind: 'i2c',  confirmed: true,  defaultDest: 'BNO055 SCL (I2C1)',                  defaultMemo: 'i2cdetect 0x28 確認済' },
+  { pin: 6,  bcm: 'GND',    kind: 'gnd',  confirmed: false, defaultDest: '未確認',                              defaultMemo: 'GND 候補（131227 #2 / BNO055 / 足SW）' },
+  { pin: 7,  bcm: 'GPIO4',  kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 8,  bcm: 'GPIO14', kind: 'uart', confirmed: true,  defaultDest: '131227 #2 UART TXD (首・頭 30-33)',  defaultMemo: 'PL011 UART 1Mbps / ID 30-33 全応答済' },
+  { pin: 9,  bcm: 'GND',    kind: 'gnd',  confirmed: false, defaultDest: '未確認',                              defaultMemo: 'GND 候補（公式 BNO055 GND 位置）' },
+  { pin: 10, bcm: 'GPIO15', kind: 'uart', confirmed: true,  defaultDest: '131227 #2 UART RXD (首・頭 30-33)',  defaultMemo: 'PL011 UART 1Mbps / ID 30-33 全応答済' },
+  { pin: 11, bcm: 'GPIO17', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '【要調査】検品時 SW 反応あり（左足SW候補）' },
+  { pin: 12, bcm: 'GPIO18', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '（公式 I2S BCLK / スピーカなし）' },
+  { pin: 13, bcm: 'GPIO27', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '（公式 右足SW位置）' },
+  { pin: 14, bcm: 'GND',    kind: 'gnd',  confirmed: false, defaultDest: '未確認',                              defaultMemo: 'GND 候補（足裏SW GND に使われやすい位置）' },
+  { pin: 15, bcm: 'GPIO22', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '（公式 左足SW位置）' },
+  { pin: 16, bcm: 'GPIO23', kind: 'gpio', confirmed: true,  defaultDest: '右足スイッチ SS-10 (ID 10-14側)',    defaultMemo: '実測確定 OK（Active-LOW / LED消灯なし）※eyes.py D23 出力厳禁' },
+  { pin: 17, bcm: '3V3',    kind: '3v3',  confirmed: false, defaultDest: '未確認',                              defaultMemo: '【要注意】Pin 16 のすぐ隣・3.3V 電源ピン！左足線が刺さっていないか要確認' },
+  { pin: 18, bcm: 'GPIO24', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 19, bcm: 'GPIO10', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 20, bcm: 'GND',    kind: 'gnd',  confirmed: false, defaultDest: '未確認',                              defaultMemo: 'GND 候補' },
+  { pin: 21, bcm: 'GPIO9',  kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 22, bcm: 'GPIO25', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 23, bcm: 'GPIO11', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 24, bcm: 'GPIO8',  kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 25, bcm: 'GND',    kind: 'gnd',  confirmed: false, defaultDest: '未確認',                              defaultMemo: 'GND 候補' },
+  { pin: 26, bcm: 'GPIO7',  kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 27, bcm: 'ID_SD',  kind: 'id',   confirmed: false, defaultDest: '未確認',                              defaultMemo: 'GPIO0 (HAT EEPROM)' },
+  { pin: 28, bcm: 'ID_SC',  kind: 'id',   confirmed: false, defaultDest: '未確認',                              defaultMemo: 'GPIO1 (HAT EEPROM)' },
+  { pin: 29, bcm: 'GPIO5',  kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 30, bcm: 'GND',    kind: 'gnd',  confirmed: false, defaultDest: '未確認',                              defaultMemo: 'GND 候補' },
+  { pin: 31, bcm: 'GPIO6',  kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 32, bcm: 'GPIO12', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '（公式 右アンテナPWM / 未実装）' },
+  { pin: 33, bcm: 'GPIO13', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '（公式 左アンテナPWM / 未実装）' },
+  { pin: 34, bcm: 'GND',    kind: 'gnd',  confirmed: false, defaultDest: '未確認',                              defaultMemo: 'GND 候補' },
+  { pin: 35, bcm: 'GPIO19', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 36, bcm: 'GPIO16', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 37, bcm: 'GPIO26', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 38, bcm: 'GPIO20', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+  { pin: 39, bcm: 'GND',    kind: 'gnd',  confirmed: false, defaultDest: '未確認',                              defaultMemo: 'GND 候補' },
+  { pin: 40, bcm: 'GPIO21', kind: 'gpio', confirmed: false, defaultDest: '未確認',                              defaultMemo: '' },
+];
+
+let pinState = {}; // { [pin]: { dest, color, memo } }
+let viewSide = 'back';
+let currentFilter = 'all';
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function buildDefaultState() {
+  const s = {};
+  BASE_PINS.forEach(p => {
+    s[p.pin] = {
+      dest: p.defaultDest,
+      color: '—',
+      memo: p.defaultMemo,
+    };
+  });
+  return s;
+}
+
+function loadState() {
+  pinState = buildDefaultState();
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (saved.pins) {
+      BASE_PINS.forEach(p => {
+        if (saved.pins[p.pin]) {
+          pinState[p.pin] = {
+            dest: saved.pins[p.pin].dest ?? p.defaultDest,
+            color: saved.pins[p.pin].color ?? '—',
+            memo: saved.pins[p.pin].memo ?? p.defaultMemo,
+          };
+        }
+      });
+    }
+    if (typeof saved.globalMemo === 'string') {
+      const gm = document.getElementById('global-memo');
+      if (gm) gm.value = saved.globalMemo;
+    }
+  } catch (e) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      pins: pinState,
+      globalMemo: document.getElementById('global-memo')?.value || '',
+    }));
+  } catch (e) {}
+}
+
+function isPowerPin(p) {
+  return p.kind === '3v3' || p.kind === '5v';
+}
+
+function isDangerousAssignment(p, dest) {
+  if (isPowerPin(p) && (dest.includes('スイッチ') || dest.includes('GND'))) return true;
+  if (p.kind === 'gnd' && (dest.includes('3.3V') || dest.includes('5V') || dest.includes('TXD') || dest.includes('RXD') || dest.includes('SDA') || dest.includes('SCL'))) return true;
+  return false;
+}
+
+function isUnconfirmed(dest) {
+  return dest === '未確認';
+}
+
+function isWired(dest) {
+  return dest !== '未確認' && dest !== '未接続（線なし・空き）';
+}
+
+function setSide(side) {
+  viewSide = side === 'front' ? 'front' : 'back';
+  document.getElementById('btn-view-back').classList.toggle('active', viewSide === 'back');
+  document.getElementById('btn-view-front').classList.toggle('active', viewSide === 'front');
+  document.getElementById('svg-back').style.display = viewSide === 'back' ? 'block' : 'none';
+  document.getElementById('svg-front').style.display = viewSide === 'front' ? 'block' : 'none';
+  renderVisualGrid();
+}
+
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('[data-filter]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderTable();
+}
+
+function onPinChange(pinNum, field, val) {
+  if (!pinState[pinNum]) return;
+  pinState[pinNum][field] = val;
+  if (field === 'dest' && val === '未接続（線なし・空き）' && pinState[pinNum].color === '—') {
+    pinState[pinNum].color = 'なし（空き）';
+  }
+  saveState();
+  renderAll();
+}
+
+function jumpToPin(pinNum) {
+  if (currentFilter !== 'all') {
+    currentFilter = 'all';
+    document.querySelectorAll('[data-filter]').forEach(b => b.classList.toggle('active', b.dataset.filter === 'all'));
+    renderTable();
+  }
+  const row = document.getElementById('pin-row-' + pinNum);
+  if (!row) return;
+  row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  row.classList.add('row-flash');
+  setTimeout(() => row.classList.remove('row-flash'), 1400);
+}
+
+function markRemainingUnconnected() {
+  BASE_PINS.forEach(p => {
+    if (pinState[p.pin].dest === '未確認') {
+      pinState[p.pin].dest = '未接続（線なし・空き）';
+      if (pinState[p.pin].color === '—') pinState[p.pin].color = 'なし（空き）';
+    }
+  });
+  saveState();
+  renderAll();
+}
+
+function resetDefaults() {
+  pinState = buildDefaultState();
+  const gm = document.getElementById('global-memo');
+  if (gm) gm.value = '';
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  renderAll();
+}
+
+function kindBadge(p) {
+  if (p.kind === '3v3') return '<span class="badge v33">3.3V</span>';
+  if (p.kind === '5v')  return '<span class="badge pwr">5V</span>';
+  if (p.kind === 'gnd') return '<span class="badge gnd">GND</span>';
+  if (p.kind === 'i2c') return '<span class="badge ok">I2C</span>';
+  if (p.kind === 'uart') return '<span class="badge err">UART</span>';
+  return '<span class="badge opt">GPIO</span>';
+}
+
+function shortLabel(p, st) {
+  if (st.dest === '未確認') {
+    if (p.pin === 11) return p.bcm + ' ?左足候補';
+    if (p.pin === 17) return '3V3 ?要確認';
+    return p.bcm;
+  }
+  if (st.dest === '未接続（線なし・空き）') return p.bcm + ' (空)';
+  return p.bcm + ' ' + st.dest.replace(/\s*\(.*?\)/g, '');
+}
+
+function renderVisualGrid() {
+  const grid = document.getElementById('visual-pin-grid');
+  if (!grid) return;
+  const isBack = viewSide === 'back';
+  const ordered = [];
+  for (let i = 0; i < BASE_PINS.length; i += 2) {
+    const oddP = BASE_PINS[i];
+    const evenP = BASE_PINS[i + 1];
+    if (isBack) {
+      ordered.push({ p: evenP, col: 'left' });
+      ordered.push({ p: oddP, col: 'right' });
+    } else {
+      ordered.push({ p: oddP, col: 'left' });
+      ordered.push({ p: evenP, col: 'right' });
+    }
+  }
+
+  grid.innerHTML = ordered.map(({ p, col }) => {
+    const st = pinState[p.pin];
+    let cls = 'pin-cell';
+    if (isDangerousAssignment(p, st.dest) || (p.pin === 11 && isUnconfirmed(st.dest))) {
+      cls += ' is-danger';
+    } else if (p.confirmed && st.dest === p.defaultDest) {
+      cls += ' is-confirmed';
+    } else if (isWired(st.dest)) {
+      cls += ' is-selected';
+    } else if (st.dest === '未接続（線なし・空き）') {
+      cls += ' is-empty';
+    } else if (isPowerPin(p)) {
+      cls += ' is-power';
+    } else if (p.kind === 'gnd') {
+      cls += ' is-gnd';
+    }
+    const numCls = p.pin === 1 ? 'pin-num sq' : 'pin-num';
+    const numHtml = '<span class="' + numCls + '">' + (p.pin === 1 ? '■1' : p.pin) + '</span>';
+    const txtHtml = '<span class="txt">' + esc(shortLabel(p, st)) + '</span>';
+    const inner = col === 'left' ? (txtHtml + numHtml) : (numHtml + txtHtml);
+    return '<div class="' + cls + '" title="Pin ' + p.pin + ' (' + p.bcm + '): ' + esc(st.dest) + '" onclick="jumpToPin(' + p.pin + ')">' + inner + '</div>';
+  }).join('');
+}
+
+function renderAlertsAndStats() {
+  let confirmedCnt = 0, selectedCnt = 0, emptyCnt = 0, unconfCnt = 0;
+  const dangers = [];
+
+  BASE_PINS.forEach(p => {
+    const st = pinState[p.pin];
+    if (isDangerousAssignment(p, st.dest)) {
+      dangers.push('Pin ' + p.pin + ' (' + p.bcm + ') に「' + st.dest + '」が割り当てられています（電源ショート原因の可能性大！）');
+    }
+    if (p.confirmed && st.dest === p.defaultDest) confirmedCnt++;
+    else if (isWired(st.dest)) selectedCnt++;
+    else if (st.dest === '未接続（線なし・空き）') emptyCnt++;
+    else unconfCnt++;
+  });
+
+  document.getElementById('stats-bar').innerHTML =
+    '<span class="stat-pill ok">確定済: ' + confirmedCnt + '</span>' +
+    '<span class="stat-pill info">追記(配線あり): ' + selectedCnt + '</span>' +
+    '<span class="stat-pill">未接続(空き): ' + emptyCnt + '</span>' +
+    '<span class="stat-pill warn">未確認: ' + unconfCnt + '</span>' +
+    (dangers.length ? '<span class="stat-pill err">⚠️ 異常検出: ' + dangers.length + '</span>' : '');
+
+  const alertArea = document.getElementById('alert-area');
+  if (dangers.length) {
+    alertArea.innerHTML = '<div class="callout danger"><strong>⚠️ 危険なピン割り当てを検出しました：</strong><br>' + dangers.map(esc).join('<br>') + '</div>';
+  } else {
+    alertArea.innerHTML = '';
+  }
+}
+
+function renderTable() {
+  const tbody = document.getElementById('gpio-tbody');
+  if (!tbody) return;
+
+  const filtered = BASE_PINS.filter(p => {
+    const st = pinState[p.pin];
+    if (currentFilter === 'unconfirmed') return isUnconfirmed(st.dest) || p.pin === 11 || p.pin === 17;
+    if (currentFilter === 'wired') return isWired(st.dest);
+    if (currentFilter === 'confirmed') return p.confirmed && st.dest === p.defaultDest;
+    return true;
+  });
+
+  tbody.innerHTML = filtered.map(p => {
+    const st = pinState[p.pin];
+    const danger = isDangerousAssignment(p, st.dest);
+    const isConf = p.confirmed && st.dest === p.defaultDest;
+    let rowCls = '';
+    let statusBadge = '<span class="badge warn">未確認</span>';
+    if (danger) {
+      rowCls = 'row-danger';
+      statusBadge = '<span class="badge err">⚠️ 要注意</span>';
+    } else if (isConf) {
+      rowCls = 'row-confirmed';
+      statusBadge = '<span class="badge ok">確定済</span>';
+    } else if (isWired(st.dest)) {
+      rowCls = 'row-selected';
+      statusBadge = '<span class="badge info">選択済</span>';
+    } else if (st.dest === '未接続（線なし・空き）') {
+      rowCls = 'row-empty';
+      statusBadge = '<span class="badge opt">空き</span>';
+    } else if (p.pin === 11 || p.pin === 17) {
+      rowCls = 'row-danger';
+      statusBadge = '<span class="badge err">要調査</span>';
+    }
+
+    const destOpts = DEST_OPTIONS.map(o =>
+      '<option value="' + esc(o) + '"' + (st.dest === o ? ' selected' : '') + '>' + esc(o) + '</option>'
+    ).join('');
+    const colorOpts = COLOR_OPTIONS.map(c =>
+      '<option value="' + esc(c) + '"' + (st.color === c ? ' selected' : '') + '>' + esc(c) + '</option>'
+    ).join('');
+
+    return (
+      '<tr id="pin-row-' + p.pin + '" class="' + rowCls + '">' +
+        '<td style="font-weight:800;white-space:nowrap;">' + (p.pin === 1 ? '■ Pin 1' : 'Pin ' + p.pin) + '</td>' +
+        '<td style="white-space:nowrap;"><code>' + esc(p.bcm) + '</code> ' + kindBadge(p) + '</td>' +
+        '<td>' + statusBadge + '</td>' +
+        '<td><select class="pin-sel' + (isConf ? ' locked' : '') + '" onchange="onPinChange(' + p.pin + ',\'dest\',this.value)">' + destOpts + '</select></td>' +
+        '<td><select class="pin-sel" onchange="onPinChange(' + p.pin + ',\'color\',this.value)">' + colorOpts + '</select></td>' +
+        '<td><input type="text" class="pin-memo" value="' + esc(st.memo) + '" placeholder="メモ" oninput="onPinChange(' + p.pin + ',\'memo\',this.value)"></td>' +
+      '</tr>'
+    );
+  }).join('');
+}
+
+function updateSummary() {
+  saveState();
+  const includeEmpty = document.getElementById('chk-include-empty')?.checked;
+  const lines = ['【Pi Zero 2 W 全40ピン 接続先マップ】'];
+  const wiredLines = [];
+  const unconfLines = [];
+  const emptyPins = [];
+
+  BASE_PINS.forEach(p => {
+    const st = pinState[p.pin];
+    const colorTxt = (st.color && st.color !== '—' && st.color !== 'なし（空き）') ? (' [' + st.color + '線]') : '';
+    const memoTxt = (st.memo || '').trim() ? (' / ' + st.memo.trim()) : '';
+    const tag = (p.confirmed && st.dest === p.defaultDest) ? '[確定]' : (isDangerousAssignment(p, st.dest) ? '[⚠️異常]' : '[選択]');
+
+    if (isWired(st.dest)) {
+      wiredLines.push('Pin ' + String(p.pin).padStart(2, ' ') + ' (' + p.bcm.padEnd(6, ' ') + ') ' + tag + ' ' + st.dest + colorTxt + memoTxt);
+    } else if (st.dest === '未接続（線なし・空き）') {
+      emptyPins.push('Pin ' + p.pin + '(' + p.bcm + ')');
+    } else {
+      unconfLines.push('Pin ' + p.pin + '(' + p.bcm + ')');
+    }
+  });
+
+  lines.push('--- 配線あり (' + wiredLines.length + ' ピン) ---');
+  lines.push(...(wiredLines.length ? wiredLines : ['（なし）']));
+  if (unconfLines.length) {
+    lines.push('--- 未確認 (' + unconfLines.length + ' ピン) ---');
+    lines.push(unconfLines.join(', '));
+  }
+  if (includeEmpty) {
+    lines.push('--- 未接続/空き (' + emptyPins.length + ' ピン) ---');
+    lines.push(emptyPins.join(', '));
+  } else if (emptyPins.length) {
+    lines.push('--- 未接続/空き: ' + emptyPins.length + ' ピン（省略） ---');
+  }
+  const gm = (document.getElementById('global-memo')?.value || '').trim();
+  if (gm) lines.push('全体メモ: ' + gm);
+
+  document.getElementById('summary-box').textContent = lines.join('\n');
+}
+
+function copySummary() {
+  const txt = document.getElementById('summary-box').textContent;
+  const msg = document.getElementById('copy-msg');
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(() => {
+      msg.textContent = 'コピーしました！そのままチャットに貼り付けてください。';
+      setTimeout(() => { msg.textContent = ''; }, 4000);
+    }).catch(() => fallbackCopy(txt, msg));
+  } else {
+    fallbackCopy(txt, msg);
+  }
+}
+
+function fallbackCopy(txt, msg) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  document.body.appendChild(ta);
+  ta.select();
+  document.execCommand('copy');
+  document.body.removeChild(ta);
+  msg.textContent = 'コピーしました！そのままチャットに貼り付けてください。';
+  setTimeout(() => { msg.textContent = ''; }, 4000);
+}
+
+function renderAll() {
+  renderAlertsAndStats();
+  renderVisualGrid();
+  renderTable();
+  updateSummary();
+}
+
+loadState();
+renderAll();
+</script>
+</body>
+</html>

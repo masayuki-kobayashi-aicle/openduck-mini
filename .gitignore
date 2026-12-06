@@ -1,0 +1,22 @@
+# 実機の生データ（機体固有・容量が大きい）
+docs/openduck-mini/hang-test-records/
+docs/openduck-mini/walk-records/
+docs/openduck-mini/duck_config.backup.json
+
+# 秘密情報・環境固有の設定
+.env
+*.pem
+id_*
+config.local.*
+
+# 上流（ライセンス未記載）のコードの修正差分は置かない
+*.patch
+*.orig
+*.bak*
+
+# Python
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+venv/

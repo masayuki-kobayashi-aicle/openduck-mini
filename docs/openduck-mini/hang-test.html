@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenDuckMini 吊るしテスト</title>
+<style>
+  :root {
+    --bg: #f4f6fa; --surface: #fff; --border: #e2e8f0; --text: #0f172a; --muted: #64748b;
+    --ok: #059669; --ok-bg: #d1fae5; --warn: #b45309; --warn-bg: #fef3c7;
+    --err: #dc2626; --err-bg: #fee2e2; --info: #2563eb; --info-bg: #dbeafe;
+    --radius: 12px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif;
+         background: var(--bg); color: var(--text); line-height: 1.55; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 14px 16px 80px; }
+  h1 { font-size: 1.3rem; margin: 6px 0 4px; }
+  h2 { font-size: 1.05rem; margin: 0 0 8px; }
+  .sub { color: var(--muted); font-size: .85rem; margin: 0 0 12px; }
+  .bar { position: sticky; top: 0; z-index: 10; background: rgba(244,246,250,.95); backdrop-filter: blur(4px);
+         display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .bar .grow { flex: 1; }
+  .estop { background: var(--err); color: #fff; border: 0; font-weight: 800; font-size: 1rem; padding: 10px 18px; border-radius: 10px; cursor: pointer; }
+  .estop:hover { filter: brightness(.92); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 16px; margin: 12px 0; }
+  .card.done-pass { border-left: 5px solid var(--ok); }
+  .card.done-fail { border-left: 5px solid var(--err); }
+  .callout { border-radius: 8px; padding: 9px 12px; font-size: .88rem; margin: 8px 0; border: 1px solid; }
+  .callout.danger { background: var(--err-bg); border-color: #fecaca; color: #991b1b; }
+  .callout.warn { background: var(--warn-bg); border-color: #fde68a; color: #92400e; }
+  .callout.info { background: var(--info-bg); border-color: #bfdbfe; color: #1e40af; }
+  .callout.ok { background: var(--ok-bg); border-color: #a7f3d0; color: #065f46; }
+  .pill { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: .78rem; font-weight: 700; background: #e2e8f0; color: #334155; }
+  .pill.ok { background: var(--ok-bg); color: var(--ok); }
+  .pill.err { background: var(--err-bg); color: var(--err); }
+  .pill.run { background: var(--info-bg); color: var(--info); }
+  .pill.warn { background: var(--warn-bg); color: var(--warn); }
+  button.btn { border: 1px solid #cbd5e1; background: #fff; border-radius: 8px; padding: 7px 14px; font-size: .88rem; font-weight: 600; cursor: pointer; }
+  button.btn:hover:not(:disabled) { background: #f1f5f9; }
+  button.btn.primary { background: var(--info); color: #fff; border-color: var(--info); }
+  button.btn.primary:hover:not(:disabled) { filter: brightness(.92); background: var(--info); }
+  button.btn:disabled { opacity: .45; cursor: not-allowed; }
+  input[type=number], select, textarea { font: inherit; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 8px; }
+  input[type=number] { width: 80px; }
+  textarea { width: 100%; min-height: 54px; resize: vertical; }
+  ul.todo { margin: 6px 0 8px; padding-left: 20px; font-size: .9rem; }
+  label.chk { display: flex; gap: 8px; align-items: flex-start; font-size: .9rem; margin: 5px 0; cursor: pointer; }
+  table { border-collapse: collapse; width: 100%; font-size: .82rem; }
+  th, td { border-bottom: 1px solid var(--border); padding: 4px 8px; text-align: left; vertical-align: top; }
+  th { background: #f8fafc; }
+  td.ok, .ok-t { color: var(--ok); font-weight: 700; }
+  td.ng, .ng-t { color: var(--err); font-weight: 700; }
+  td.na, .na-t { color: var(--muted); }
+  pre, code.block { background: #0f172a; color: #e2e8f0; border-radius: 8px; padding: 8px 10px; font-size: .78rem; overflow-x: auto; display: block; white-space: pre-wrap; margin: 6px 0; }
+  pre.log { max-height: 190px; overflow-y: auto; margin: 6px 0; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 6px 0; }
+  .res { display: flex; gap: 14px; margin-top: 10px; padding-top: 8px; border-top: 1px dashed var(--border); font-size: .88rem; flex-wrap: wrap; }
+  .res label { cursor: pointer; }
+  .muted { color: var(--muted); font-size: .8rem; }
+  .scroll-x { overflow-x: auto; }
+  .pad-grid { display: grid; grid-template-columns: repeat(3, 84px); gap: 8px; margin: 8px 0; }
+  .pad-grid button { height: 56px; font-size: .9rem; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pad-grid button.held { background: var(--info); color: #fff; border-color: var(--info); }
+  .pad-grid .zero { background: var(--err-bg); border-color: #fecaca; color: var(--err); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>🦆 OpenDuckMini 吊るしテスト</h1>
+  <p class="sub">5V 4A・足を床から浮かせた状態で、関節の向き・ループ時間・リモコン入力・IMU 異常時の保持を確認する。上から順に進め、結果とメモは自動で保存されます。</p>
+
+  <div class="bar">
+    <span id="run-pill" class="pill">状態を取得中…</span>
+    <span id="save-pill" class="muted"></span>
+    <span class="grow"></span>
+    <button class="estop" id="estop">🛑 緊急停止（トルクOFF）</button>
+  </div>
+
+  <div class="callout danger">
+    <b>安全:</b> ライブ実行は <b>足が浮いていること</b>を確認してから。初期姿勢へ移るとき脚がしゃがむので、足の周りに手を置かない。
+    おかしいときは右上の 🛑、それが効かなければ <b>アダプタを抜く／電源スイッチ OFF</b>。12V 電源は繋がない。
+  </div>
+
+  <div class="card" id="status-card">
+    <h2>実行状態</h2>
+    <div id="status-body" class="muted">取得中…</div>
+    <pre class="log" id="status-log"></pre>
+  </div>
+
+  <div class="card" id="pad-card">
+    <h2>🎮 画面リモコン</h2>
+    <p class="sub" style="margin:0 0 6px">ボタンを押している間だけ入力が入り、離すと 0 に戻ります。実機のコントローラは使いません（同時に使わないこと）。</p>
+    <div class="row">強さ <input type="range" id="pad-level" min="0.2" max="1" step="0.1" value="0.5"> <b id="pad-level-v">0.5</b></div>
+    <div class="pad-grid">
+      <button class="btn" data-pad="ccw">⟲ 左旋回</button><button class="btn" data-pad="fwd">▲ 前進</button><button class="btn" data-pad="cw">右旋回 ⟳</button>
+      <button class="btn" data-pad="left">◀ 左</button><button class="btn zero" id="pad-zero">■ 停止</button><button class="btn" data-pad="right">右 ▶</button>
+      <span></span><button class="btn" data-pad="back">▼ 後退</button><span></span>
+    </div>
+    <div class="row">
+      <button class="btn" data-pad-press="A">A 一時停止／再開</button>
+      <button class="btn" data-pad-press="Y">Y 頭モード切替</button>
+      <button class="btn" data-pad-press="LB">LB 速歩ON/OFF</button>
+      <button class="btn" data-pad-press="dpad_up">十字↑ 位相+</button>
+      <button class="btn" data-pad-press="dpad_down">十字↓ 位相−</button>
+    </div>
+    <div id="pad-state" class="muted"></div>
+  </div>
+
+  <div class="card" id="feet-card">
+    <h2>🦶 足裏スイッチの確認（手で押して確認）</h2>
+    <p class="sub" style="margin:0 0 6px">歩行の方策は足裏スイッチを入力にしています。左右それぞれを指で押して離し、「接触」と「離」の両方に変わることを確認します。実行中は使えません。</p>
+    <div class="row"><button class="btn primary" id="feet-toggle" data-act="feet-toggle">確認を開始</button><span id="feet-msg" class="muted"></span></div>
+    <div class="row" id="feet-out"></div>
+  </div>
+
+  <div class="card" id="batch-card" style="border:2px solid var(--info)">
+    <h2>▶ 最終テスト（一括実行）— ボタンを押すだけ</h2>
+    <p class="sub" style="margin:0 0 6px">サーボの応答・電圧を確認 → ①入力応答（scale 0.25・入力最大・約 40 秒）→ ②歩行中の IMU 異常の擬似注入（約 30 秒）を、自動で順に実行します。合計 約 2 分。入力・設定の操作は要りません。結果・電圧・温度・Pi の電源異常フラグ・毎周期の生データまで自動で記録します。</p>
+    <label class="chk"><input type="checkbox" id="batch-confirm"> 吊り下げを確認した（足が床から 5cm 以上浮き、脚の周り 10cm に物がない／手や物が脚と首に触れない／🛑 とアダプタの位置を確認／電源は 5V 4A のみ）</label>
+    <div class="row"><button class="btn primary" id="batch-start" data-act="batch-start" disabled>▶ 一括実行（脚が動きます）</button>
+      <button class="btn" id="batch-rehearsal" data-act="batch-rehearsal">リハーサルのみ（サーボは動かさない）</button>
+      <button class="btn" data-act="stop">■ 中止</button><span id="batch-msg" class="ng-t"></span></div>
+    <div id="batch-out"></div>
+  </div>
+
+  <div id="steps"></div>
+</div>
+<script src="hang-test.js"></script>
+</body>
+</html>
