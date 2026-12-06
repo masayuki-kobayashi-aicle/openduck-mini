@@ -13,7 +13,7 @@ git clone -b openduck-mini-fixes https://github.com/masayuki-kobayashi-aicle/Ope
 
 - fork は GitHub の仕組み（公開リポジトリの fork）で作ったもので、上流の履歴と著作者がそのまま残っています。上流にライセンスが付くまでは、fork にも別のライセンスを付けません。
 - 本リポジトリ（Apache-2.0）は、この fork のコードを含みません。実行時に `mini_bdx_runtime` を import して使うだけです。
-- 修正は上流へ PR として提案する予定です。
+- 上流へ PR は出しません（上流ではコードの PR が長期間 merge されていないため）。必要な人は fork のブランチを使ってください。
 
 ## 1. 右脚の膝と足首の回転方向（`rustypot_position_hwi.py`）
 
@@ -39,6 +39,6 @@ git clone -b openduck-mini-fixes https://github.com/masayuki-kobayashi-aicle/Ope
 - **修正**: `imu.is_healthy()` が False の間は、新しい行動を出さず、直前の目標関節角を送り続ける（トルクは ON のまま）。方策の履歴と歩行位相は進めないので、復帰後は保持前の続きから再開する。保持の開始・終了は `[IMU] unhealthy -> HOLD` と `[IMU] healthy again -> RESUME` のログで残す。
 - **追加される属性**: `imu_holding`（保持中か）、`imu_hold_start`。`hang_test.py` と `walk_tool.py` が参照する。
 
-## 参考: 上流へ返す予定
+## 参考: 3 件の修正内容
 
-3 件とも、実機で見つけた不具合の修正です。上流にライセンスが付いた後、PR として提案します。
+3 件とも、実機で見つけた不具合の修正です。上流にライセンスが付いても、PR を出すかは別途判断します。
