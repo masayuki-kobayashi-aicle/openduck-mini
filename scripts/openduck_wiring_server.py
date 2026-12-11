@@ -74,12 +74,17 @@ BACKUP_PATH = (
     / "duck_config.backup.json"
 )
 SERVO_LOCK = threading.Lock()
+# 首・頭（ID 30–33）のサーボが繋がっているシリアルポート。
+#   既定 /dev/ttyACM0 = 単一バス（公式 v2。基板 1 枚に 14 台。#13 の統合後）。
+#   旧配線（首・頭だけ別基板の GPIO UART）の機体は OPENDUCK_NECK_PORT=/dev/serial0 を指定する。
+NECK_PORT = os.environ.get("OPENDUCK_NECK_PORT", "/dev/ttyACM0")
+LEG_PORT = "/dev/ttyACM0"
 
 PING_REMOTE_SCRIPT = r"""
 import json
 from pypot.feetech import FeetechSTS3215IO
 out = {"ok": True, "servos": {}}
-for port, ids in [("/dev/ttyACM0", [10,11,12,13,14,20,21,22,23,24]), ("/dev/serial0", [30,31,32,33])]:
+for port, ids in [("__LEG_PORT__", [10,11,12,13,14,20,21,22,23,24]), ("__NECK_PORT__", [30,31,32,33])]:
     try:
         with FeetechSTS3215IO(port, baudrate=1000000) as io:
             for sid in ids:
@@ -104,7 +109,7 @@ mid = int(sys.argv[1])
 delta_deg = float(sys.argv[2])
 cycles = int(sys.argv[3])
 torque_lim = int(sys.argv[4])
-port = "/dev/serial0" if mid >= 30 else "/dev/ttyACM0"
+port = "__NECK_PORT__" if mid >= 30 else "__LEG_PORT__"
 
 with FeetechSTS3215IO(port, baudrate=1000000) as io:
     p0 = float(io.get_present_position([mid])[0])
@@ -220,7 +225,7 @@ results = []
 # STS3215 protocol: writing 128 (0x80) to Torque_Enable (reg 40) sets current
 # physical position as hardware midpoint 2048 (= 0.0 rad) and stores EEPROM Offset.
 for mid in mids:
-    port = "/dev/serial0" if mid >= 30 else "/dev/ttyACM0"
+    port = "__NECK_PORT__" if mid >= 30 else "__LEG_PORT__"
     with FeetechSTS3215IO(port, baudrate=1000000) as io:
         before_deg = float(io.get_present_position([mid])[0])
         try:
@@ -258,6 +263,15 @@ for item, r in zip(results, after_rad_list):
 
 print(json.dumps({"ok": True, "results": results}))
 """
+
+def _with_ports(script: str) -> str:
+    """Pi で実行するスクリプトの、ポートの目印を実際のポートに置き換える。"""
+    return script.replace("__NECK_PORT__", NECK_PORT).replace("__LEG_PORT__", LEG_PORT)
+
+
+PING_REMOTE_SCRIPT = _with_ports(PING_REMOTE_SCRIPT)
+WIGGLE_REMOTE_SCRIPT = _with_ports(WIGGLE_REMOTE_SCRIPT)
+CALIB_CENTER_HW_REMOTE_SCRIPT = _with_ports(CALIB_CENTER_HW_REMOTE_SCRIPT)
 
 CALIB_TEST_ZERO_REMOTE_SCRIPT = r"""
 import json, math, sys, time
