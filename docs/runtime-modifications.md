@@ -11,6 +11,19 @@
 git clone -b openduck-mini-fixes https://github.com/masayuki-kobayashi-aicle/Open_Duck_Mini_Runtime.git
 ```
 
+**このリポジトリからは、git サブモジュールで参照できます**（`third_party/Open_Duck_Mini_Runtime`）。サブモジュールは、fork の特定のコミットへのリンクで、コードのコピーではありません。このリポジトリのファイルには、fork のコードは入りません。
+
+```bash
+git clone --recurse-submodules https://github.com/masayuki-kobayashi-aicle/openduck-mini.git
+# すでに clone 済みの場合
+git submodule update --init
+```
+
+- 固定しているコミットは、`git submodule status` で確認できます。
+- fork の更新を取り込むときは、`git submodule update --remote third_party/Open_Duck_Mini_Runtime` のあと、変わった参照をコミットします（上流の更新やバグ修正の取り込みも、同じ手順）。
+- **Pi の Runtime を固定コミットに揃える:** `bash scripts/runtime_setup.sh`（確認のみ。Pi は変更しない）、`bash scripts/runtime_setup.sh --apply`（実行）。Runtime が無ければ fork を clone し、あれば固定コミットを checkout する。Pi 上に未コミットの変更や未 push のコミットがあるときは中止する。サービスの再起動、サーボのトルク、`duck_config.json` などの校正値は触らない。ssh 先と鍵は、wiring サーバーと同じ `OPENDUCK_PI_HOST`・`OPENDUCK_SSH_KEY`。
+- ライセンスの扱いは変わりません。上流にライセンスが付くまで、サブモジュールの中身は、このリポジトリの Apache-2.0 の対象外です。
+
 - fork は GitHub の仕組み（公開リポジトリの fork）で作ったもので、上流の履歴と著作者がそのまま残っています。上流にライセンスが付くまでは、fork にも別のライセンスを付けません。
 - 本リポジトリ（Apache-2.0）は、この fork のコードを含みません。実行時に `mini_bdx_runtime` を import して使うだけです。
 - 上流へ PR は出しません（上流ではコードの PR が長期間 merge されていないため）。必要な人は fork のブランチを使ってください。
