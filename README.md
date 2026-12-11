@@ -28,7 +28,7 @@
 ```
 
 - ロボット側（Pi）に、公式 Runtime が入っている必要があります。
-- **歩行確認・吊るしテストは、公式 Runtime の修正が前提です**（IMU 異常時の保持など）。修正の内容と入れ方は [docs/runtime-modifications.md](docs/runtime-modifications.md) にあります。修正版は [fork の `openduck-mini-fixes` ブランチ](https://github.com/masayuki-kobayashi-aicle/Open_Duck_Mini_Runtime/tree/openduck-mini-fixes) です。公式 Runtime はライセンスが明示されていないため、修正コードそのものはこのリポジトリに含めていません。
+- **歩行確認・吊るしテストは、公式 Runtime の修正が前提です**（IMU 異常時の保持など）。修正の内容と入れ方は [docs/runtime-modifications.md](docs/runtime-modifications.md) にあります。修正版は [fork の `openduck-mini-pi-sync` ブランチ](https://github.com/masayuki-kobayashi-aicle/Open_Duck_Mini_Runtime/tree/openduck-mini-pi-sync) です。公式 Runtime はライセンスが明示されていないため、修正コードそのものはこのリポジトリに含めていません。
 
 ## 使い方（ホスト PC）
 
