@@ -44,6 +44,7 @@ python3 scripts/openduck_wiring_server.py      # 既定は 127.0.0.1:8088
 | `OPENDUCK_PI_HOST` | `duck@duck.local` | ロボット（Pi）の ssh 先 |
 | `OPENDUCK_SSH_KEY` | `~/.ssh/id_ed25519` | ssh 秘密鍵 |
 | `OPENDUCK_BIND` | `127.0.0.1` | サーバーの待ち受けアドレス |
+| `OPENDUCK_NECK_PORT` | `/dev/ttyACM0` | 首・頭（ID 30–33）のシリアルポート。**既定は単一バス**（14 台が 1 枚の基板）。首・頭だけ別基板（GPIO UART）の旧配線は `/dev/serial0` を指定 |
 
 **この HTTP サーバーには認証がありません。** サーボを動かす API を持つので、インターネットや信頼できないネットワークに出さないでください。他の PC から開くときは、VPN などの信頼できる回線の IP だけを `OPENDUCK_BIND` に指定します。
 
