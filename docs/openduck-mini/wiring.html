@@ -3338,7 +3338,9 @@
       </select>
     </div>
     <label class="chk"><input type="checkbox" id="supported-hold"> ロボットを両手で支えている（足が床に触れても、倒れないよう支えられる）</label>
-    <div class="row"><button class="btn primary" id="start-hold" disabled>▶ この姿勢で保持を開始</button></div>
+    <div class="row"><button class="btn primary" id="start-hold" disabled>▶ この姿勢で保持を開始</button>
+      <label>開始まで <input type="number" id="hold-delay" value="0" min="0" max="60" step="1" style="width:4em"> 秒（0 は即時。確認ダイアログの後に数える）</label>
+      <button class="btn" id="hold-cancel" disabled>✕ 開始を取り消す</button></div>
     <p class="muted" id="why-hold"></p>
     <p class="muted">保持は、あなたが「停止」を押すまで続きます。時間では終わりません。</p>
   </div>
@@ -3482,6 +3484,8 @@
     <label class="chk"><input type="checkbox" id="supported"> ロボットを紐で吊るしている／両手で支えている</label>
     <p class="muted" id="why-start"></p>
     <div class="row"><button class="btn primary" id="start" disabled>▶ 方策を開始（脚が動きます）</button>
+      <label>開始まで <input type="number" id="start-delay" value="0" min="0" max="60" step="1" style="width:4em"> 秒（0 は即時）</label>
+      <button class="btn" id="start-cancel" disabled>✕ 開始を取り消す</button>
       <span class="muted">開始後は、あなたが「停止」を押すまで続きます。時間では終わりません。</span></div>
     <div class="verdict"></div>
   </div>
@@ -4515,11 +4519,42 @@ async function action(label, fn) {
 $("start-monitor").addEventListener("click", () =>
   action("読み取り開始", () => api("POST", "/api/pose/start", { mode: "monitor" })));
 
+// 開始までの待ち（手が足りないとき用）。確認ダイアログの後に数え、0 になったら開始する。
+// 数えている間に「支えている」を外したら、開始しない。
+let holdWait = null;
+function startWaiting(on) {
+  $("hold-cancel").disabled = !on;
+  $("hold-delay").disabled = on;
+  $("start-hold").disabled = on || lastRunning || !$("supported-hold").checked;
+}
+function cancelHoldWait(msg) {
+  if (!holdWait) return;
+  clearInterval(holdWait);
+  holdWait = null;
+  startWaiting(false);
+  setMsg(msg, "ng");
+}
+$("hold-cancel").addEventListener("click", () => cancelHoldWait("姿勢保持の開始を取り消しました（何も動かしていません）"));
 $("start-hold").addEventListener("click", () => {
+  if (holdWait) return;
   const pose = $("pose").value;
   const name = $("pose").selectedOptions[0].textContent;
-  if (!confirm(`「${name}」へ移してトルク ON で保持します。脚が動きます。\nロボットを支えていますか？`)) return;
-  action("姿勢保持の開始", () => api("POST", "/api/pose/start", { mode: "hold", pose, supported: $("supported-hold").checked }));
+  const delay = Math.max(0, Math.min(60, Math.floor(Number($("hold-delay").value) || 0)));
+  if (!confirm(`「${name}」へ移してトルク ON で保持します。脚が動きます。${delay ? `\n${delay} 秒後に開始します。` : ""}\nロボットを支えていますか？`)) return;
+  const go = () => action("姿勢保持の開始", () => api("POST", "/api/pose/start", { mode: "hold", pose, supported: $("supported-hold").checked }));
+  if (!delay) return go();
+  let left = delay;
+  startWaiting(true);
+  setMsg(`あと ${left} 秒で開始します（脚が動きます）`, "");
+  holdWait = setInterval(() => {
+    if (!$("supported-hold").checked) return cancelHoldWait("「支えている」が外れたので、開始を取り消しました");
+    left -= 1;
+    if (left > 0) return setMsg(`あと ${left} 秒で開始します（脚が動きます）`, "");
+    clearInterval(holdWait);
+    holdWait = null;
+    startWaiting(false);
+    go();
+  }, 1000);
 });
 
 $("start-sweep").addEventListener("click", () => {
@@ -4761,11 +4796,42 @@ async function poll() {
 }
 
 // ---- 操作 ----
+// 開始までの待ち（手が足りないとき用）。確認ダイアログの後に数え、0 になったら開始する。
+// 数えている間に「吊るしている／支えている」を外したら、開始しない。
+let startWait = null;
+function startWaiting(on) {
+  $("start-cancel").disabled = !on;
+  $("start-delay").disabled = on;
+  $("start").disabled = on || $("start").disabled;
+}
+function cancelStartWait(msg) {
+  if (!startWait) return;
+  clearInterval(startWait);
+  startWait = null;
+  startWaiting(false);
+  setMsg(msg, "ng");
+}
+$("start-cancel").addEventListener("click", () => cancelStartWait("方策の開始を取り消しました（何も動かしていません）"));
 $("start").addEventListener("click", () => {
-  if (!confirm("方策を開始します。脚が動きます。\nロボットを吊るすか、両手で支えていますか？")) return;
-  action("方策の開始", () => api("POST", "/api/walk/start", {
+  if (startWait) return;
+  const delay = Math.max(0, Math.min(60, Math.floor(Number($("start-delay").value) || 0)));
+  if (!confirm(`方策を開始します。脚が動きます。${delay ? `\n${delay} 秒後に開始します。` : ""}\nロボットを吊るすか、両手で支えていますか？`)) return;
+  const go = () => action("方策の開始", () => api("POST", "/api/walk/start", {
     supported: $("supported").checked, action_scale: Number($("scale").value), kp: Number($("kp").value), model: $("model").value,
   }));
+  if (!delay) return go();
+  let left = delay;
+  startWaiting(true);
+  setMsg(`あと ${left} 秒で開始します（脚が動きます）`, "");
+  startWait = setInterval(() => {
+    if (!$("supported").checked) return cancelStartWait("「吊るしている／支えている」が外れたので、開始を取り消しました");
+    left -= 1;
+    if (left > 0) return setMsg(`あと ${left} 秒で開始します（脚が動きます）`, "");
+    clearInterval(startWait);
+    startWait = null;
+    startWaiting(false);
+    go();
+  }, 1000);
 });
 $("stop").addEventListener("click", () => action("停止（トルクは変えません）", () => api("POST", "/api/walk/stop", {})));
 $("torque-off").addEventListener("click", () => {
