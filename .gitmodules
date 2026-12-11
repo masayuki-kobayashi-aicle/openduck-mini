@@ -1,0 +1,4 @@
+[submodule "third_party/Open_Duck_Mini_Runtime"]
+	path = third_party/Open_Duck_Mini_Runtime
+	url = https://github.com/masayuki-kobayashi-aicle/Open_Duck_Mini_Runtime.git
+	branch = openduck-mini-fixes
