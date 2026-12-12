@@ -26,9 +26,12 @@ class Sim:
         visual: bool = False,
         slope_deg: float = 0.0,
         passive_legs: dict | None = None,
+        slope_side_deg: float = 0.0,
     ):
         self.p, self.servo = p, servo
         self.slope_deg = slope_deg
+        self.slope_side_deg = slope_side_deg
+        self.yaw_target = 0.0  # step_straight が保つ向き [rad]
         self.powered = True  # False: 電源オフ（車輪・脚のトルクがゼロ）
         self.has_legs = passive_legs is not None
         self.m = mujoco.MjModel.from_xml_string(
@@ -42,6 +45,7 @@ class Sim:
                 visual=visual,
                 slope_deg=slope_deg,
                 passive_legs=passive_legs,
+                slope_side_deg=slope_side_deg,
             )
         )
         self.d = mujoco.MjData(self.m)
@@ -93,6 +97,60 @@ class Sim:
         return float(np.dot(self.d.xpos[self.chassis] - self.start_pos, self.fwd0))
 
     @property
+    def roll_rel(self) -> float:
+        """床に対するロール。"""
+        return self.roll_deg + self.slope_side_deg
+
+    def support_margin_mm(self) -> float:
+        """重心を重力の向きに床へ落とした点から、支持多角形（車輪・キャスターの接地点の凸包）の縁までの距離 [mm]。
+        内側が +、外側が −。"""
+        m, d = self.m, self.d
+        a, b = math.radians(self.slope_side_deg), math.radians(-self.slope_deg)
+        n = np.array([math.sin(b), -math.sin(a), math.cos(a) * math.cos(b)])
+        n /= np.linalg.norm(n)
+        u1 = np.array([1.0, 0.0, 0.0]) - n[0] * n
+        u1 /= np.linalg.norm(u1)
+        u2 = np.cross(n, u1)
+        pts = []
+        for name, gid in self.supports.items():
+            r = float(m.geom_size[gid][0])  # 球は半径、円柱は半径（size[0]）
+            q = d.geom_xpos[gid] - r * n
+            pts.append(q)
+        com = d.subtree_com[self.chassis]
+        g = np.array([0.0, 0.0, -1.0])
+        s_ = np.dot(n, pts[0] - com) / np.dot(n, g)
+        c = com + s_ * g
+
+        def xy(v):
+            return (float(np.dot(v - pts[0], u1)), float(np.dot(v - pts[0], u2)))
+
+        P = sorted(set(xy(q) for q in pts))
+        if len(P) < 3:
+            return 0.0
+
+        def cross(o, a_, b_):
+            return (a_[0] - o[0]) * (b_[1] - o[1]) - (a_[1] - o[1]) * (b_[0] - o[0])
+
+        lo, up = [], []
+        for q in P:
+            while len(lo) >= 2 and cross(lo[-2], lo[-1], q) <= 0:
+                lo.pop()
+            lo.append(q)
+        for q in reversed(P):
+            while len(up) >= 2 and cross(up[-2], up[-1], q) <= 0:
+                up.pop()
+            up.append(q)
+        hull = lo[:-1] + up[:-1]
+        cx, cy = xy(c)
+        best = 1e9
+        for i in range(len(hull)):
+            x0, y0 = hull[i]
+            x1, y1 = hull[(i + 1) % len(hull)]
+            L = math.hypot(x1 - x0, y1 - y0)
+            best = min(best, ((x1 - x0) * (cy - y0) - (y1 - y0) * (cx - x0)) / L)
+        return best * 1000.0
+
+    @property
     def pitch_rel(self) -> float:
         """床に対するピッチ（機首上げが +）。"""
         return self.pitch_deg - self.slope_deg
@@ -118,8 +176,9 @@ class Sim:
 
     def step_straight(self, w_ref: float, kp: float = 20.0, kd: float = 4.0) -> None:
         """直進。機首の向きを保つ（左右の速度差で補正。実機の制御でも、向きの保持は要る）。"""
+        err = (self.yaw - self.yaw_target + math.pi) % (2 * math.pi) - math.pi
         c = (
-            kp * self.yaw + kd * self.yaw_rate
+            kp * err + kd * self.yaw_rate
         )  # 左へそれた（yaw>0）なら、左を速くして右へ戻す
         self.step(w_ref + c, w_ref - c)
 
@@ -342,6 +401,9 @@ class StepResult:
     peak_torque: float
     peak_current: float
     stuck_at_m: float | None
+    max_tilt_deg: float = (
+        0.0  # 走行中の、ピッチ・ロールの最大（床に対する。基準の「転倒」判定用）
+    )
 
 
 def cross_sill(
@@ -352,11 +414,14 @@ def cross_sill(
     direction: int = 1,
     speed: float = 0.1,
     width: float = 0.06,
-    t_max: float = 12.0,
+    t_max: float | None = None,
     ramp: float = 0.0,
     soft: bool = False,
+    yaw_deg: float = 0.0,
 ) -> StepResult:
-    """敷居（幅 width、高さ height）を、速度 speed [m/s]（サーボの許す範囲）で乗り越えられるか。direction=+1 前進、-1 後退。"""
+    """敷居（幅 width、高さ height）を、速度 speed [m/s]（サーボの許す範囲）で乗り越えられるか。direction=+1 前進、-1 後退。
+
+    t_max=None なら、走る距離と速さから決める（遅い速さで、時間切れを「越えられない」と数えないため）。"""
     lead = (
         max(p.caster_xs + (p.wheel_r,))
         if direction > 0
@@ -371,26 +436,46 @@ def cross_sill(
     sill_x = direction * (lead + gap + width / 2)
     sim = Sim(p, duck, servo, steps=((sill_x, width, height, ramp, soft),))
     sim.settle(0.6)
+    if yaw_deg:  # 斜め進入: 敷居に対して yaw_deg の向きで進む（敷居は y 方向に長い）
+        h = math.radians(yaw_deg) / 2
+        sim.d.qpos[3:7] = (math.cos(h), 0.0, 0.0, math.sin(h))
+        sim.yaw_target = math.radians(yaw_deg)
+        mujoco.mj_forward(sim.m, sim.d)
     dt = sim.m.opt.timestep
     done_x = direction * (abs(sill_x) + width / 2 + rear + 0.05)
     tq, t_pass = 0.0, None
     peak_x = 0.0
+    tilt = 0.0
     w_final = direction * min(speed / p.wheel_r, servo.noload_rad_s * 0.95)
+    if t_max is None:
+        t_max = max(12.0, 1.5 * abs(done_x) / (abs(w_final) * p.wheel_r) + 3.0)
     for k in range(int(t_max / dt)):
         t = (k + 1) * dt
         w = w_final * min(1.0, t / 0.5)
         sim.step_straight(w)
         tq = max(tq, *(abs(x) for x in sim.wheel_torques()))
+        if k % 20 == 0:
+            tilt = max(tilt, abs(sim.pitch_deg), abs(sim.roll_deg))
         if direction * sim.x >= direction * done_x:
             t_pass = t
             break
     return StepResult(
-        t_pass is not None, t_pass, tq, servo.current(tq), None if t_pass else sim.x
+        t_pass is not None,
+        t_pass,
+        tq,
+        servo.current(tq),
+        None if t_pass else sim.x,
+        tilt,
     )
 
 
 def tips_on_slope(
-    p: CarriageParams, duck: Duck, alpha_deg: float, direction: str, t_run: float = 2.0
+    p: CarriageParams,
+    duck: Duck,
+    alpha_deg: float,
+    direction: str,
+    t_run: float = 2.0,
+    tip_deg: float = 30.0,
 ) -> bool:
     """傾斜 alpha_deg の坂に置いたとき（重力の向きを傾けて表す）、車輪を保持した状態で倒れるか。
 
@@ -415,19 +500,23 @@ def tips_on_slope(
     for _ in range(int(t_run / dt)):
         sim.step(0.0, 0.0)
         worst = max(worst, abs(sim.pitch_deg), abs(sim.roll_deg))
-    return worst > 30.0
+    return worst > tip_deg
 
 
 def slope_threshold(
-    p: CarriageParams, duck: Duck, direction: str, tol: float = 0.5
+    p: CarriageParams,
+    duck: Duck,
+    direction: str,
+    tol: float = 0.5,
+    tip_deg: float = 30.0,
 ) -> float:
     """倒れ始める坂の角度 [°]（二分法。傾きが 30° を超えたら倒れたとする）。1° でも倒れるなら 0。"""
-    if tips_on_slope(p, duck, 1.0, direction):
+    if tips_on_slope(p, duck, 1.0, direction, tip_deg=tip_deg):
         return 0.0
     lo, hi = 1.0, 70.0
     while hi - lo > tol:
         mid = 0.5 * (lo + hi)
-        if tips_on_slope(p, duck, mid, direction):
+        if tips_on_slope(p, duck, mid, direction, tip_deg=tip_deg):
             hi = mid
         else:
             lo = mid

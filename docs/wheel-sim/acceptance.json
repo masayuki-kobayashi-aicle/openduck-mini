@@ -1,0 +1,1323 @@
+{
+ "criteria": {
+  "tip_deg": 20.0,
+  "lift_frac": 0.01,
+  "a1_margin_mm": 50.0,
+  "a2_slopes": [
+   5.0,
+   10.0,
+   15.0
+  ],
+  "a2_must_not_tip_to_deg": 10.0,
+  "a2_still_m": 0.05,
+  "a3_leg_lift_mm": 10.0,
+  "b1_accel_g": 0.3,
+  "b2_brake_g": 0.3,
+  "b3_spin_rad_s": 2.0,
+  "b3_torque_frac": 0.5,
+  "b4_speed": 0.3,
+  "b4_radius": 0.5,
+  "b4_lat_frac": 0.5,
+  "c_speeds": [
+   0.06,
+   0.1,
+   0.13
+  ],
+  "c_mus": [
+   0.6,
+   0.8,
+   1.2
+  ],
+  "c1_h": 0.005,
+  "c1_rate": 0.9,
+  "c2_h": 0.01,
+  "c2_rate": 0.9,
+  "c2_min_speed": 0.1,
+  "c2_min_mu": 0.8,
+  "c4_heights": [
+   0.015,
+   0.02
+  ],
+  "c5_yaw_deg": 30.0,
+  "e1_tol": 0.3,
+  "e2_mass": 0.2,
+  "e2_com_m": 0.02,
+  "e2_mus": [
+   0.6,
+   1.2
+  ],
+  "e2_spring": 0.5,
+  "e2_rpm": 0.3,
+  "e2_cart_mass": 0.3
+ },
+ "basis": {
+  "出典あり": "機体の質量・重心・慣性（上流 robot.xml v2）、サーボのトルクとギア比（オーナーの候補表）、脚の姿勢（オーナーの指定）",
+  "仮定": "合否基準の数値、台車の部品質量・摩擦係数・バネ、サーボの回転数、ロータ慣性、転がり抵抗、逆駆動の抵抗、脚の関節摩擦、股関節の位置"
+ },
+ "quick": false,
+ "results": [
+  {
+   "id": "A1",
+   "name": "平地で静止: 重心の余裕",
+   "ok": true,
+   "value": "105 mm",
+   "criterion": "≥ 50 mm",
+   "note": "重心の真下の点から、支持多角形の縁までの最短距離（机上）",
+   "data": {
+    "margin_mm": 105.3607372168905
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "A2-転倒-nose_down",
+   "name": "傾斜 前向き（機首が下り）: 転倒",
+   "ok": true,
+   "value": "倒れ始め 34.3°（15° は転倒なし）",
+   "criterion": "10° まで転倒なし（20° 超で転倒）",
+   "note": "",
+   "data": {
+    "threshold_deg": 34.287109375
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "A2-動き-nose_down",
+   "name": "傾斜 前向き（機首が下り）: 電源オフで動かないか（4 s）",
+   "ok": false,
+   "value": "5° で 2.18 m・10° で 5.21 m・15° で 8.20 m",
+   "criterion": "10° まで、移動 ≤ 5 cm",
+   "note": "NG なら、車輪の機械的なブレーキ（またはセルフロックする減速機）が要る",
+   "data": {
+    "moves_m": {
+     "5.0": 2.1800093524459103,
+     "10.0": 5.210620497687327,
+     "15.0": 8.19542501633773
+    }
+   },
+   "verdict": "NG"
+  },
+  {
+   "id": "A2-転倒-nose_up",
+   "name": "傾斜 後ろ向き（機首が上り）: 転倒",
+   "ok": true,
+   "value": "倒れ始め 34.3°（15° は転倒なし）",
+   "criterion": "10° まで転倒なし（20° 超で転倒）",
+   "note": "",
+   "data": {
+    "threshold_deg": 34.287109375
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "A2-動き-nose_up",
+   "name": "傾斜 後ろ向き（機首が上り）: 電源オフで動かないか（4 s）",
+   "ok": false,
+   "value": "5° で 2.18 m・10° で 5.21 m・15° で 8.20 m",
+   "criterion": "10° まで、移動 ≤ 5 cm",
+   "note": "NG なら、車輪の機械的なブレーキ（またはセルフロックする減速機）が要る",
+   "data": {
+    "moves_m": {
+     "5.0": 2.1799557731609407,
+     "10.0": 5.2105835549228265,
+     "15.0": 8.195387837522992
+    }
+   },
+   "verdict": "NG"
+  },
+  {
+   "id": "A2-転倒-side",
+   "name": "傾斜 横向き: 転倒",
+   "ok": true,
+   "value": "倒れ始め 32.7°（15° は転倒なし）",
+   "criterion": "10° まで転倒なし（20° 超で転倒）",
+   "note": "",
+   "data": {
+    "threshold_deg": 32.669921875
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "A2-動き-side",
+   "name": "傾斜 横向き: 電源オフで動かないか（4 s）",
+   "ok": true,
+   "value": "5° で 0.00 m・10° で 0.00 m・15° で 0.00 m",
+   "criterion": "10° まで、移動 ≤ 5 cm",
+   "note": "",
+   "data": {
+    "moves_m": {
+     "5.0": 0.00011224997102138819,
+     "10.0": 0.00022365017293522816,
+     "15.0": 0.0004550583005906434
+    }
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "A3",
+   "name": "脚のトルクが切れて垂れる（関節摩擦なし）",
+   "ok": true,
+   "value": "転倒 なし・持ち上がり 0.1 mm・ピッチ -1.0°",
+   "criterion": "転倒なし、持ち上がり ≤ 10 mm",
+   "note": "脚は股関節だけ動く剛体（ひざ・足首は固定）。股関節の位置は仮定",
+   "data": {
+    "outcome": {
+     "tipped": false,
+     "com_margin_mm": 101.4991103318489,
+     "pitch_min": -0.9934097590549043,
+     "pitch_max": 0.0,
+     "roll_max": 3.939111077067015e-05,
+     "v_cut": 9.021040041084054e-08,
+     "a_peak_g": 0.5900439121228773,
+     "min_force_n": {
+      "wheel_l": 4.207156668203413,
+      "wheel_r": 4.1978326147010145,
+      "caster0": 3.0645090679704703,
+      "caster1": 5.049034920076904
+     },
+     "stopped": true,
+     "stop_dist_m": 0.004215425405155172,
+     "stop_time_s": 0.16000000000000003,
+     "v_end": 7.719370893556197e-07,
+     "wheel_z_end_mm": 0.0018226312560112867,
+     "rolled_back": false,
+     "t_after_s": 3.5,
+     "lifted": [],
+     "back_m": -0.0013296937588676589,
+     "moved_m": 0.00240059390882295,
+     "v_peak": 0.16058704559649617,
+     "z_rise_mm": 0.10312433906330826
+    }
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "B1",
+   "name": "加速（0.3 m/s まで）: 運用 0.3 g で浮きなし",
+   "ok": false,
+   "value": "0.3 g で浮きあり・転倒なし（転倒限界 0.60 g の 50%）",
+   "criterion": "0.3 g で浮きなし",
+   "note": "理想モータ（トルク・牽引に制限なし）で、接地の幾何だけを見る",
+   "data": {
+    "tip_limit_g": 0.5996477008473496
+   },
+   "verdict": "NG"
+  },
+  {
+   "id": "B2",
+   "name": "減速・停止: 運用 0.3 g で浮きなし",
+   "ok": false,
+   "value": "0.3 g で浮きあり・転倒なし（転倒限界 0.59 g の 51%）",
+   "criterion": "0.3 g で浮きなし",
+   "note": "理想モータ（トルク・牽引に制限なし）で、接地の幾何だけを見る",
+   "data": {
+    "tip_limit_g": 0.5862535638060653
+   },
+   "verdict": "NG"
+  },
+  {
+   "id": "B3",
+   "name": "その場旋回 2 rad/s",
+   "ok": true,
+   "value": "ロール 0.0°・ピーク 0.20 N·m（停動の 12%）・旋回 2.02 rad/s",
+   "criterion": "転倒なし、車輪トルク ≤ 停動の 50%",
+   "note": "サーボ 16kgcm_1:191（回転数は仮定）",
+   "data": {},
+   "verdict": "OK"
+  },
+  {
+   "id": "B4",
+   "name": "緩い旋回走行（0.3 m/s、半径 0.5 m）",
+   "ok": true,
+   "value": "ロール 0.0°・横加速度 0.019 g（横の転倒限界 0.64 g の 3%）",
+   "criterion": "転倒なし、横加速度 ≤ 限界の 50%",
+   "note": "横の転倒限界は、横向きの坂の限界角 θ から tanθ（準静的）",
+   "data": {
+    "a_lim_g": 0.6412475146254354
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "C1-前進",
+   "name": "5mm（前進）",
+   "ok": true,
+   "value": "成功率 100%（μ0.6:○○○ μ0.8:○○○ μ1.2:○○○）",
+   "criterion": "≥ 90%（速度 0.06/0.1/0.13 m/s × μ 0.6/0.8/1.2）",
+   "note": "",
+   "data": {
+    "rate": 1.0
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "C1-後退",
+   "name": "5mm（後退）",
+   "ok": true,
+   "value": "成功率 100%（μ0.6:○○○ μ0.8:○○○ μ1.2:○○○）",
+   "criterion": "≥ 90%（速度 0.06/0.1/0.13 m/s × μ 0.6/0.8/1.2）",
+   "note": "",
+   "data": {
+    "rate": 1.0
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "C2",
+   "name": "10mm（前進）",
+   "ok": true,
+   "value": "成功率 100%（μ0.6:×× μ0.8:○○ μ1.2:○○）",
+   "criterion": "≥ 90%（速度 ≥ 0.1 m/s、μ ≥ 0.8）",
+   "note": "μ 0.6 は参考値（判定に含めない）",
+   "data": {
+    "rate": 1.0
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "C3",
+   "name": "10mm（後退）",
+   "ok": true,
+   "value": "越える 67%・最大の傾き 3.3°（μ0.6:××× μ0.8:○○○ μ1.2:○○○）",
+   "criterion": "転倒なし（越えられなくてよい）",
+   "note": "",
+   "data": {
+    "tilt": 3.34018860808999
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "C4-15mm-前進",
+   "name": "15mm（前進）",
+   "ok": true,
+   "value": "越える 0%・最大の傾き 2.1°",
+   "criterion": "転倒なし（越えられなくてよい）",
+   "note": "",
+   "data": {
+    "tilt": 2.102354898378738
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "C4-15mm-後退",
+   "name": "15mm（後退）",
+   "ok": true,
+   "value": "越える 0%・最大の傾き 2.0°",
+   "criterion": "転倒なし（越えられなくてよい）",
+   "note": "",
+   "data": {
+    "tilt": 2.0176215265934236
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "C4-20mm-前進",
+   "name": "20mm（前進）",
+   "ok": true,
+   "value": "越える 0%・最大の傾き 1.8°",
+   "criterion": "転倒なし（越えられなくてよい）",
+   "note": "",
+   "data": {
+    "tilt": 1.7704912757486517
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "C4-20mm-後退",
+   "name": "20mm（後退）",
+   "ok": true,
+   "value": "越える 0%・最大の傾き 1.6°",
+   "criterion": "転倒なし（越えられなくてよい）",
+   "note": "",
+   "data": {
+    "tilt": 1.6427167119055632
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "C5",
+   "name": "斜め進入 30°・5mm",
+   "ok": true,
+   "value": "越える 100%・最大の傾き 1.3°（μ0.6:○○○ μ0.8:○○○ μ1.2:○○○）",
+   "criterion": "転倒なし",
+   "note": "",
+   "data": {
+    "tilt": 1.3229731620115128
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "D1",
+   "name": "巡航中にトルクオフ（0.3 m/s と最高速付近）",
+   "ok": true,
+   "value": "巡航 0.30 m/s: 転倒なし（0.33 m）・巡航 0.43 m/s: 転倒なし（0.64 m）",
+   "criterion": "転倒なし。止まるまでの距離を記録",
+   "note": "基準値は結果を見て決める（距離は記録のみ）",
+   "data": {
+    "outcomes": [
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235905255483,
+      "pitch_min": -0.3806831022870868,
+      "pitch_max": 1.139213024923462,
+      "roll_max": 2.569966185476319e-06,
+      "v_cut": 0.30278931834747563,
+      "a_peak_g": 0.017971807168987518,
+      "min_force_n": {
+       "wheel_l": 6.615714539414219,
+       "wheel_r": 6.607578050745563,
+       "caster0": 4.865684253282581,
+       "caster1": 5.0323517648388965
+      },
+      "stopped": true,
+      "stop_dist_m": 0.332353223873198,
+      "stop_time_s": 2.12,
+      "v_end": 6.492304455737176e-11,
+      "wheel_z_end_mm": 1.0658141036401503e-10,
+      "rolled_back": false,
+      "t_after_s": 5.0,
+      "lifted": [],
+      "back_m": 0.0,
+      "moved_m": 0.3339633205524518,
+      "v_peak": 0.3026981402273115,
+      "z_rise_mm": 9.710147339664355e-05,
+      "label": "巡航 0.30 m/s"
+     },
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235990210208,
+      "pitch_min": -0.2648938758725285,
+      "pitch_max": 1.139213024923462,
+      "roll_max": 2.6109181188799073e-06,
+      "v_cut": 0.43181537884975735,
+      "a_peak_g": 0.01797239142182759,
+      "min_force_n": {
+       "wheel_l": 6.586830176725687,
+       "wheel_r": 6.5786760855270305,
+       "caster0": 4.865655523619101,
+       "caster1": 5.032216704232473
+      },
+      "stopped": true,
+      "stop_dist_m": 0.6447397149297787,
+      "stop_time_s": 2.9745,
+      "v_end": 5.545127442173926e-09,
+      "wheel_z_end_mm": 3.2182589926321725e-11,
+      "rolled_back": false,
+      "t_after_s": 4.999686799775874,
+      "lifted": [],
+      "back_m": 0.0,
+      "moved_m": 0.6463707491199793,
+      "v_peak": 0.4308387918168931,
+      "z_rise_mm": 0.00040163543136434443,
+      "label": "巡航 0.43 m/s"
+     }
+    ]
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "D2",
+   "name": "加速中・減速中にトルクオフ",
+   "ok": true,
+   "value": "加速中(全開): 転倒なし（0.22 m）・減速中(全開の停止): 転倒なし（0.11 m）",
+   "criterion": "転倒なし",
+   "note": "",
+   "data": {
+    "outcomes": [
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235905574316,
+      "pitch_min": -0.6421192933118899,
+      "pitch_max": 2.044087271059008,
+      "roll_max": 0.0007497697127280828,
+      "v_cut": 0.25697489575595744,
+      "a_peak_g": 0.11262113878402889,
+      "min_force_n": {
+       "wheel_l": 6.642005311734616,
+       "wheel_r": 6.641476860537634,
+       "caster0": 4.865621170352753,
+       "caster1": 0.0
+      },
+      "stopped": true,
+      "stop_dist_m": 0.21629244337282916,
+      "stop_time_s": 1.693,
+      "v_end": 1.477726512948811e-11,
+      "wheel_z_end_mm": 1.2913975444561743e-10,
+      "rolled_back": false,
+      "t_after_s": 5.963,
+      "lifted": [
+       "caster1"
+      ],
+      "back_m": 0.0,
+      "moved_m": 0.21797661820719333,
+      "v_peak": 0.2630082229713016,
+      "z_rise_mm": 0.009950436755556957,
+      "label": "加速中(全開)"
+     },
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235905567269,
+      "pitch_min": -2.3211737403609223,
+      "pitch_max": 1.139213024923462,
+      "roll_max": 0.0021619866059130496,
+      "v_cut": 0.21192737164427575,
+      "a_peak_g": 0.185670395402669,
+      "min_force_n": {
+       "wheel_l": 0.0,
+       "wheel_r": 6.664258238065984,
+       "caster0": 0.0,
+       "caster1": 5.032431563210924
+      },
+      "stopped": true,
+      "stop_dist_m": 0.10781187000603754,
+      "stop_time_s": 1.1524999999999999,
+      "v_end": 6.865486824895103e-12,
+      "wheel_z_end_mm": 1.0871165079251455e-10,
+      "rolled_back": false,
+      "t_after_s": 4.6925,
+      "lifted": [
+       "caster0",
+       "wheel_l"
+      ],
+      "back_m": 0.0,
+      "moved_m": 0.10939380946186678,
+      "v_peak": 0.2072423267909376,
+      "z_rise_mm": 0.02250236585699117,
+      "label": "減速中(全開の停止)"
+     }
+    ]
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "D3",
+   "name": "逆駆動の抵抗で急停止（弱い／強い）",
+   "ok": true,
+   "value": "逆駆動 弱: 転倒なし（0.03 m）・逆駆動 弱: 転倒なし（0.07 m）・逆駆動 強（ロック）: 転倒なし（0.01 m）・逆駆動 強（ロック）: 転倒なし（0.02 m）",
+   "criterion": "転倒なし（強い場合に転倒するなら、その抵抗の上限をサーボ選定の制約にする）",
+   "note": "最大の前傾 2.6°（転倒の定義 20°）。荷重が抜ける（浮き）ことはある（転倒ではない）",
+   "data": {
+    "outcomes": [
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235905825482,
+      "pitch_min": -0.9229215098917591,
+      "pitch_max": 1.139213024923462,
+      "roll_max": 2.58301530707476e-06,
+      "v_cut": 0.30278931834747563,
+      "a_peak_g": 0.16183672102153693,
+      "min_force_n": {
+       "wheel_l": 6.615105803369138,
+       "wheel_r": 6.608232205553739,
+       "caster0": 3.1253587361459405,
+       "caster1": 4.8852675931101235
+      },
+      "stopped": true,
+      "stop_dist_m": 0.03428739342071311,
+      "stop_time_s": 0.21999999999999997,
+      "v_end": 3.0142718063461174e-10,
+      "wheel_z_end_mm": 1.3422596367718143e-10,
+      "rolled_back": false,
+      "t_after_s": 3.0,
+      "lifted": [],
+      "back_m": 0.0,
+      "moved_m": 0.03399628945190586,
+      "v_peak": 0.30196886806651946,
+      "z_rise_mm": 9.993143066516774e-05,
+      "label": "逆駆動 弱"
+     },
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235899935985,
+      "pitch_min": -0.9318016627901697,
+      "pitch_max": 1.139213024923462,
+      "roll_max": 2.6109181188799073e-06,
+      "v_cut": 0.43181537884975735,
+      "a_peak_g": 0.15216562508907155,
+      "min_force_n": {
+       "wheel_l": 6.598570808416641,
+       "wheel_r": 6.591479182105699,
+       "caster0": 3.062590546522842,
+       "caster1": 4.887498195068617
+      },
+      "stopped": true,
+      "stop_dist_m": 0.07000917604644438,
+      "stop_time_s": 0.3145,
+      "v_end": 2.005137331788083e-11,
+      "wheel_z_end_mm": 1.2086859291216e-10,
+      "rolled_back": false,
+      "t_after_s": 2.9996867997758736,
+      "lifted": [],
+      "back_m": 0.0,
+      "moved_m": 0.06981147841810481,
+      "v_peak": 0.4235562533382401,
+      "z_rise_mm": 0.00040163543136434443,
+      "label": "逆駆動 弱"
+     },
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235907141721,
+      "pitch_min": -2.3114153589289566,
+      "pitch_max": 1.139213024923462,
+      "roll_max": 0.0006131999388308463,
+      "v_cut": 0.30278931834747563,
+      "a_peak_g": 0.940350705879162,
+      "min_force_n": {
+       "wheel_l": 6.686723313407358,
+       "wheel_r": 6.678425147738039,
+       "caster0": 1.3542286149733096,
+       "caster1": 4.246957531939378
+      },
+      "stopped": true,
+      "stop_dist_m": 0.006101213800312623,
+      "stop_time_s": 0.07000000000000006,
+      "v_end": 4.45314289732922e-10,
+      "wheel_z_end_mm": -5.628136845459153e-11,
+      "rolled_back": false,
+      "t_after_s": 3.0,
+      "lifted": [],
+      "back_m": 0.0,
+      "moved_m": 0.004385111613512294,
+      "v_peak": 0.2931163850679532,
+      "z_rise_mm": 0.008703374429916422,
+      "label": "逆駆動 強（ロック）"
+     },
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235910318066,
+      "pitch_min": -2.6290305054726075,
+      "pitch_max": 1.139213024923462,
+      "roll_max": 0.005079423873142247,
+      "v_cut": 0.43181537884975735,
+      "a_peak_g": 0.9069206926854841,
+      "min_force_n": {
+       "wheel_l": 0.0,
+       "wheel_r": 0.0,
+       "caster0": 0.15061593327187212,
+       "caster1": 4.3082070337921134
+      },
+      "stopped": true,
+      "stop_dist_m": 0.01774327607385153,
+      "stop_time_s": 0.11450000000000005,
+      "v_end": 4.695860873718708e-10,
+      "wheel_z_end_mm": -1.2732870313669764e-11,
+      "rolled_back": false,
+      "t_after_s": 2.9996867997758736,
+      "lifted": [
+       "caster0",
+       "wheel_l",
+       "wheel_r"
+      ],
+      "back_m": 0.0,
+      "moved_m": 0.01570561373761864,
+      "v_peak": 0.3529411450266593,
+      "z_rise_mm": 0.022466314418566335,
+      "label": "逆駆動 強（ロック）"
+     }
+    ]
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "D4",
+   "name": "旋回中にトルクオフ",
+   "ok": true,
+   "value": "旋回中 v=0.35 ω=1.5: 転倒なし（0.32 m）・旋回中 v=0.35 ω=1.5: 転倒なし（0.01 m）",
+   "criterion": "転倒なし",
+   "note": "",
+   "data": {
+    "outcomes": [
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32236255061319,
+      "pitch_min": -0.1029330705364081,
+      "pitch_max": 0.32813683195806603,
+      "roll_max": 0.0009087523097046492,
+      "v_cut": 0.29409301427675166,
+      "a_peak_g": 0.018673672145452416,
+      "min_force_n": {
+       "wheel_l": 3.3038889732607166,
+       "wheel_r": 0.0,
+       "caster0": 4.8656664186267715,
+       "caster1": 5.032260386084312
+      },
+      "stopped": true,
+      "stop_dist_m": 0.31950446176037883,
+      "stop_time_s": 2.08,
+      "v_end": 4.196140021050177e-07,
+      "wheel_z_end_mm": 3.5041414214731503e-12,
+      "rolled_back": true,
+      "t_after_s": 3.5,
+      "lifted": [
+       "wheel_r"
+      ],
+      "back_m": -0.29092956437103706,
+      "moved_m": -0.29087573842928555,
+      "v_peak": 0.2939672893567547,
+      "z_rise_mm": 0.009525357407738633,
+      "label": "旋回中 v=0.35 ω=1.5"
+     },
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235905468758,
+      "pitch_min": -2.0080048663977306,
+      "pitch_max": 0.7008356711579886,
+      "roll_max": 0.0016475626271202485,
+      "v_cut": 0.29409301427675166,
+      "a_peak_g": 0.6466791562037734,
+      "min_force_n": {
+       "wheel_l": 6.6867232980490074,
+       "wheel_r": 0.0,
+       "caster0": 1.4270557909646886,
+       "caster1": 4.369320025119252
+      },
+      "stopped": true,
+      "stop_dist_m": 0.008939535976747058,
+      "stop_time_s": 0.08000000000000007,
+      "v_end": 2.948030354819949e-11,
+      "wheel_z_end_mm": -8.647943472439579e-11,
+      "rolled_back": false,
+      "t_after_s": 3.5,
+      "lifted": [
+       "wheel_r"
+      ],
+      "back_m": -0.006795505082945574,
+      "moved_m": -0.0054642338825001135,
+      "v_peak": 0.29084293880130785,
+      "z_rise_mm": 0.012340284050879613,
+      "label": "旋回中 v=0.35 ω=1.5"
+     }
+    ]
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "D5",
+   "name": "10mm の敷居を乗り越え中にトルクオフ",
+   "ok": true,
+   "value": "敷居 10mm の途中: 転倒なし（0.00 m）・敷居 10mm の途中: 転倒なし（0.00 m）",
+   "criterion": "転倒なし",
+   "note": "",
+   "data": {
+    "outcomes": [
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235905574875,
+      "pitch_min": -0.662261193806376,
+      "pitch_max": 2.403152055609683,
+      "roll_max": 0.0020666122731087043,
+      "v_cut": 0.12013795193663424,
+      "a_peak_g": 0.25512051519622037,
+      "min_force_n": {
+       "wheel_l": 6.1610088481877705,
+       "wheel_r": 6.1532470763084275,
+       "caster0": 0.593700414734246,
+       "caster1": 0.0
+      },
+      "stopped": true,
+      "stop_dist_m": 0.0028003347130294903,
+      "stop_time_s": 0.043999999999999595,
+      "v_end": 1.320150630892455e-11,
+      "wheel_z_end_mm": 1.3086060013378642e-10,
+      "rolled_back": true,
+      "t_after_s": 4.954,
+      "lifted": [
+       "caster1"
+      ],
+      "back_m": -0.05344835216250515,
+      "moved_m": -0.043197345209299076,
+      "v_peak": 0.14777339407637421,
+      "z_rise_mm": 4.468275496901479,
+      "label": "敷居 10mm の途中"
+     },
+     {
+      "tipped": false,
+      "com_margin_mm": 105.32235905558368,
+      "pitch_min": -0.3869579533312051,
+      "pitch_max": 1.4260494153629604,
+      "roll_max": 3.6170017516840303e-06,
+      "v_cut": 0.11267744255117652,
+      "a_peak_g": 0.1336507946044873,
+      "min_force_n": {
+       "wheel_l": 2.930102786107292,
+       "wheel_r": 2.922487162031254,
+       "caster0": 5.032077639156063,
+       "caster1": 4.86619416380174
+      },
+      "stopped": true,
+      "stop_dist_m": 0.004858138294612547,
+      "stop_time_s": 0.08150000000000013,
+      "v_end": 2.7398307580313366e-11,
+      "wheel_z_end_mm": -7.378819777414947e-11,
+      "rolled_back": true,
+      "t_after_s": 6.1715,
+      "lifted": [],
+      "back_m": -0.05614616547308193,
+      "moved_m": -0.05608930831941761,
+      "v_peak": 0.127351317365728,
+      "z_rise_mm": 0.006125417704574976,
+      "label": "敷居 10mm の途中"
+     }
+    ]
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "D6-脚",
+   "name": "脚が垂れる（A3 と同じ基準）",
+   "ok": true,
+   "value": "転倒 なし・持ち上がり 0.1 mm",
+   "criterion": "転倒なし、持ち上がり ≤ 10 mm",
+   "note": "走行中（0.3 m/s・最高速）に脚と車輪が同時に切れる場合も、転倒なし",
+   "data": {},
+   "verdict": "OK"
+  },
+  {
+   "id": "D6-坂-転倒",
+   "name": "坂道で電源オフ: 転倒（A2 と同じ基準）",
+   "ok": true,
+   "value": "全方向・5/10/15° で転倒なし",
+   "criterion": "10° まで転倒なし",
+   "note": "",
+   "data": {},
+   "verdict": "OK"
+  },
+  {
+   "id": "D6-坂-動き",
+   "name": "坂道で電源オフ: 動かないか（A2 と同じ基準）",
+   "ok": false,
+   "value": "4 s の移動量 5°前: 2.2 m・5°後: 2.2 m・5°横: 0.0 m・10°前: 5.2 m・10°後: 5.2 m・10°横: 0.0 m・15°前: 8.2 m・15°後: 8.2 m・15°横: 0.0 m",
+   "criterion": "10° まで、移動 ≤ 5 cm",
+   "note": "NG なら、車輪の機械的なブレーキが要る",
+   "data": {},
+   "verdict": "NG"
+  },
+  {
+   "id": "E1-1",
+   "name": "机上との一致: 加速で後ろへ倒れる限界 [g]",
+   "ok": true,
+   "value": "シミュレーション 0.60 / 机上 0.85（-30%）",
+   "criterion": "±30% 以内",
+   "note": "",
+   "data": {
+    "desk": 0.8524898159753899,
+    "sim": 0.5996477008473496,
+    "err": -0.2965925344676955
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "E1-2",
+   "name": "机上との一致: 減速で前へ倒れる限界 [g]",
+   "ok": false,
+   "value": "シミュレーション 0.59 / 机上 0.85（-31%）",
+   "criterion": "±30% 以内",
+   "note": "",
+   "data": {
+    "desk": 0.8524898166562185,
+    "sim": 0.5862535638060653,
+    "err": -0.31230432041338696
+   },
+   "verdict": "NG"
+  },
+  {
+   "id": "E1-3",
+   "name": "机上との一致: 前向きの坂の限界 [°]",
+   "ok": true,
+   "value": "シミュレーション 34.29 / 机上 40.45（-15%）",
+   "criterion": "±30% 以内",
+   "note": "坂は、傾き 30° で倒れたと数える（机上値と同じ尺度。A2 の 20° 判定とは別）",
+   "data": {
+    "desk": 40.44725403517862,
+    "sim": 34.287109375,
+    "err": -0.15230068906089123
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "E1-4",
+   "name": "机上との一致: 後ろ向きの坂の限界 [°]",
+   "ok": true,
+   "value": "シミュレーション 34.29 / 机上 40.45（-15%）",
+   "criterion": "±30% 以内",
+   "note": "坂は、傾き 30° で倒れたと数える（机上値と同じ尺度。A2 の 20° 判定とは別）",
+   "data": {
+    "desk": 40.447254012587706,
+    "sim": 34.287109375,
+    "err": -0.15230068858742773
+   },
+   "verdict": "OK"
+  },
+  {
+   "id": "E1-5",
+   "name": "机上との一致: 横向きの坂の限界 [°]",
+   "ok": true,
+   "value": "シミュレーション 32.67 / 机上 36.72（-11%）",
+   "criterion": "±30% 以内",
+   "note": "坂は、傾き 30° で倒れたと数える（机上値と同じ尺度。A2 の 20° 判定とは別）",
+   "data": {
+    "desk": 36.720309861401724,
+    "sim": 32.669921875,
+    "err": -0.1103037529282741
+   },
+   "verdict": "OK"
+  }
+ ],
+ "summary": {
+  "A": {
+   "ok": false,
+   "ng": [
+    "A2-動き-nose_down",
+    "A2-動き-nose_up"
+   ]
+  },
+  "B": {
+   "ok": false,
+   "ng": [
+    "B1",
+    "B2"
+   ]
+  },
+  "D": {
+   "ok": false,
+   "ng": [
+    "D6-坂-動き"
+   ]
+  },
+  "C": {
+   "ok": true,
+   "ng": []
+  },
+  "E": {
+   "ok": false,
+   "ng": [
+    "E1-2"
+   ]
+  },
+  "adopt": false
+ },
+ "sensitivity": {
+  "flips": {
+   "C2": [
+    "バネ +50%",
+    "機体質量 −20%"
+   ]
+  },
+  "variants": {
+   "機体質量 +20%": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": true,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "重心位置 +20mm": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": true,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "バネ +50%": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": false,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "サーボ回転数 +30%": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": true,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "台車質量 +30%": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": true,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "機体質量 −20%": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": false,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "重心位置 −20mm": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": true,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "バネ −50%": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": true,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "サーボ回転数 −30%": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": true,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "台車質量 −30%": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": true,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "μ 0.6": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": true,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   },
+   "μ 1.2": {
+    "A1": true,
+    "A2-転倒-nose_down": true,
+    "A2-動き-nose_down": false,
+    "A2-転倒-nose_up": true,
+    "A2-動き-nose_up": false,
+    "A2-転倒-side": true,
+    "A2-動き-side": true,
+    "A3": true,
+    "B1": false,
+    "B2": false,
+    "B3": true,
+    "B4": true,
+    "C1-前進": true,
+    "C1-後退": true,
+    "C2": true,
+    "C3": true,
+    "C4-15mm-前進": true,
+    "C4-15mm-後退": true,
+    "C4-20mm-前進": true,
+    "C4-20mm-後退": true,
+    "C5": true,
+    "D1": true,
+    "D2": true,
+    "D3": true,
+    "D4": true,
+    "D5": true,
+    "D6-脚": true,
+    "D6-坂-転倒": true,
+    "D6-坂-動き": false
+   }
+  }
+ },
+ "d1_distance": [
+  {
+   "c_rr": 0.01,
+   "rotor": "ロータ慣性あり（仮定）",
+   "dist_0p3": 0.42106579453165827,
+   "dist_vmax": 0.8069360844730171,
+   "vmax": 0.4277801996638101
+  },
+  {
+   "c_rr": 0.01,
+   "rotor": "ロータ慣性なし",
+   "dist_0p3": 0.21147191037652827,
+   "dist_vmax": 0.40498679368921753,
+   "vmax": 0.4277801996638101
+  },
+  {
+   "c_rr": 0.02,
+   "rotor": "ロータ慣性あり（仮定）",
+   "dist_0p3": 0.332353223873198,
+   "dist_vmax": 0.6447397149297787,
+   "vmax": 0.4277801996638101
+  },
+  {
+   "c_rr": 0.02,
+   "rotor": "ロータ慣性なし",
+   "dist_0p3": 0.16684626885601422,
+   "dist_vmax": 0.3235100975791022,
+   "vmax": 0.4277801996638101
+  },
+  {
+   "c_rr": 0.04,
+   "rotor": "ロータ慣性あり（仮定）",
+   "dist_0p3": 0.23380349447821233,
+   "dist_vmax": 0.4599427773589569,
+   "vmax": 0.4277801996638101
+  },
+  {
+   "c_rr": 0.04,
+   "rotor": "ロータ慣性なし",
+   "dist_0p3": 0.1172136462132658,
+   "dist_vmax": 0.230620056775529,
+   "vmax": 0.4277801996638101
+  }
+ ]
+}

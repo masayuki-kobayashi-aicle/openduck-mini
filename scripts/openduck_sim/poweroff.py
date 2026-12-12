@@ -35,13 +35,30 @@ LEG_FRICTION = {
 SERVO = CANDIDATES[1]  # 16kg·cm 1:191（回転数 86rpm は仮定）
 SERVO_FAST = CANDIDATES[2]
 ACCEL = 1.5  # 通常の加減速 [m/s²]
-TIP_DEG = 30.0  # 倒れた = 床に対する傾きがこの角を超える（PR #42 と同じ）
+TIP_DEG = 20.0  # 転倒 = 床に対する傾きがこの角を超える（または、静止時に重心が支持多角形の外。オーナー承認の定義）
 V_STOP = 0.02  # 止まった = この速さ以下 [m/s]
+
+
+_CTX: dict = {"p": None, "duck": None}
+
+
+class use:
+    """with use(p, duck): この間、既定の配置・機体を差し替える（感度の試験用）。"""
+
+    def __init__(self, p: CarriageParams | None = None, duck=None):
+        self.new = {"p": p, "duck": duck}
+
+    def __enter__(self):
+        self.old = dict(_CTX)
+        _CTX.update(self.new)
+
+    def __exit__(self, *a):
+        _CTX.update(self.old)
 
 
 def layout_d() -> CarriageParams:
     """推奨配置 D: 車輪径 100mm、キャスター径 60mm、前後 160mm、バネ 1000N/m、トレッド 280mm。"""
-    return CarriageParams(**spring_kw(0.05, 0.03, 0.16, 1000, 0.025))
+    return _CTX["p"] or CarriageParams(**spring_kw(0.05, 0.03, 0.16, 1000, 0.025))
 
 
 def rolling_resist(p: CarriageParams, mass: float) -> float:
@@ -101,7 +118,7 @@ class Case:
             return
         pr = sim.pitch_rel
         self.pitch[0], self.pitch[1] = min(self.pitch[0], pr), max(self.pitch[1], pr)
-        self.roll_max = max(self.roll_max, abs(sim.roll_deg))
+        self.roll_max = max(self.roll_max, abs(sim.roll_rel))
         zc = float(sim.d.xpos[sim.chassis][2])
         self.z_chassis[0], self.z_chassis[1] = min(self.z_chassis[0], zc), max(
             self.z_chassis[1], zc
@@ -142,10 +159,14 @@ class Case:
     def outcome(self) -> dict:
         s = self.sim
         tilt = max(abs(self.pitch[0]), abs(self.pitch[1]), self.roll_max)
+        at_rest = speed(s) < 0.05
+        margin = s.support_margin_mm()
+        outside = at_rest and margin < 0
         lifted = sorted(k for k, f in self.min_force.items() if f < 0.2)
         return {
             "name": self.name,
-            "tipped": tilt > TIP_DEG,
+            "tipped": tilt > TIP_DEG or outside,
+            "com_margin_mm": margin if at_rest else None,
             "pitch_min": self.pitch[0],
             "pitch_max": self.pitch[1],
             "roll_max": self.roll_max,
@@ -177,7 +198,7 @@ def speed(sim: Sim) -> float:
 
 
 def _mk(p: CarriageParams, servo: Servo, **kw) -> Sim:
-    sim = Sim(p, load_duck(), servo, **kw)
+    sim = Sim(p, _CTX["duck"] or load_duck(), servo, **kw)
     sim.settle(0.5)
     return sim
 
@@ -392,8 +413,15 @@ def slope_cut(
     moving: float = 0.0,
 ) -> Case:
     """坂（alpha°）で、facing='down'（機首が下り側）または 'up'。moving>0 なら、その速さで走行中に電源オフ。"""
-    sl = alpha if facing == "up" else -alpha
-    sim = _mk(layout_d(), servo, visual=visual, slope_deg=sl)
+    if facing == "side":
+        sim = _mk(layout_d(), servo, visual=visual, slope_side_deg=alpha)
+    else:
+        sim = _mk(
+            layout_d(),
+            servo,
+            visual=visual,
+            slope_deg=alpha if facing == "up" else -alpha,
+        )
     sign = 1.0
     v = moving
 
@@ -402,7 +430,7 @@ def slope_cut(
 
     t_c = (v / ACCEL + 1.0) if v > 0 else 0.5
     return Case(
-        f"{alpha:g}° の坂・機首{'上' if facing == 'up' else '下'}",
+        f"{alpha:g}° の坂・機首{'上' if facing == 'up' else '下' if facing == 'down' else '（横向き）'}",
         sim,
         drive,
         lambda t, s: t >= t_c,

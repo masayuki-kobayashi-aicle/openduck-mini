@@ -57,9 +57,7 @@ def _sill_job(args):
     p = CarriageParams(**kw)
     top = SERVO.top_speed(p.wheel_r) * 0.95
     ok = [
-        cross_sill(
-            p, duck, SERVO, h, 1, speed=min(v, top), t_max=10.0, **sill_kw
-        ).passed
+        cross_sill(p, duck, SERVO, h, 1, speed=min(v, top), **sill_kw).passed
         for v in SPEEDS
     ]
     return {"kw": kw, "h": h, "sill_kw": sill_kw, "ok": ok}

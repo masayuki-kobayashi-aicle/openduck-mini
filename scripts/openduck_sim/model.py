@@ -215,10 +215,12 @@ def build_mjcf(
     visual: bool = False,
     slope_deg: float = 0.0,
     passive_legs: dict | None = None,
+    slope_side_deg: float = 0.0,
 ) -> str:
     """steps: (x の中心, 幅, 高さ) の敷居。y は ±0.5m。visual=True は、動画用の見た目の箱（衝突・質量なし）を足す。
 
     slope_deg: 床を、機首上げを + として傾ける（台車も床に沿って置く。start_x は 0 のみ）。
+    slope_side_deg: 床を横（x 軸まわり）に傾ける（左側が上がる向きが +）。slope_deg とは同時に使わない。
     passive_legs: None なら脚は台車に固定（関節ロック）。dict なら、両脚を股関節のピッチ軸まわりの受動ヒンジにする
       （トルクなし。friction=クーロン摩擦 [N·m]、damping=粘性 [N·m·s/rad]。脚は 1 つの剛体で、ひざ・足首は固定のまま）。
     """
@@ -292,9 +294,11 @@ def build_mjcf(
                 f'pos="{x - w / 2 - ramp / 2} 0 {h / 2 - 0.002}" euler="0 {-ang} 0" '
                 f'friction="1.0 0.005 0.0001" solref="{solref}"/>'
             )
+    assert not (slope_deg and slope_side_deg), "傾斜は、前後か横のどちらか一方"
     beta = -slope_deg  # 床・台車の、y 軸まわりの回転 [°]（機首上げの坂は beta<0）
+    euler = f"{slope_side_deg} {beta} 0"
     ticks = (
-        f'<body euler="0 {beta} 0">'
+        f'<body euler="{euler}">'
         + "".join(
             f'<geom type="box" size="0.002 0.3 0.0005" pos="{x / 10:.1f} 0 0.0005" rgba="0.3 0.3 0.3 1" contype="0" conaffinity="0"/>'
             for x in range(-20, 41)
@@ -320,10 +324,10 @@ def build_mjcf(
   <option timestep="0.0005" gravity="0 0 -{G}" integrator="implicitfast" cone="elliptic" impratio="5"/>
   {vis_opts}
   <worldbody>
-    <geom name="floor" type="plane" size="20 5 0.1" euler="0 {beta} 0" friction="1.0 0.005 0.0001" solref="0.004 1"{floor_rgba}/>
+    <geom name="floor" type="plane" size="20 5 0.1" euler="{euler}" friction="1.0 0.005 0.0001" solref="0.004 1"{floor_rgba}/>
     {step_geoms}
     {ticks}
-    <body name="chassis" pos="{chassis_pos}" euler="0 {beta} 0">
+    <body name="chassis" pos="{chassis_pos}" euler="{euler}">
       <freejoint name="root"/>
       <geom type="box" size="{p.deck_length / 2} {p.deck_halfwidth} 0.003" pos="0 0 {deck_z:.5f}" mass="{p.deck_mass}" contype="0" conaffinity="0"/>
       {servo_boxes}

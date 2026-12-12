@@ -104,7 +104,7 @@ def _sill_job(args):
     res = {}
     for direction in (1, -1):
         runs = [
-            cross_sill(p, duck, sv, h, direction, speed=min(v, top), t_max=10.0)
+            cross_sill(p, duck, sv, h, direction, speed=min(v, top))
             for v in SILL_SPEEDS
         ]
         res["fwd" if direction > 0 else "back"] = {
