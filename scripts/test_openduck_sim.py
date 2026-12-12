@@ -305,6 +305,67 @@ class StaticStabilityTest(unittest.TestCase):
         )
 
 
+@unittest.skipUnless(HAVE_MUJOCO, "mujoco が必要")
+class PowerOffTest(unittest.TestCase):
+    """電源オフのトラブルケース（描画に依存しない）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        global poweroff
+        from openduck_sim import poweroff as po
+
+        poweroff = po
+        cls.duck = model.load_duck()
+
+    def test_passive_legs_keep_mass_and_com(self):
+        import mujoco
+
+        p = poweroff.layout_d()
+        res = []
+        for legs in (None, {"friction": 0.0, "damping": 0.0}):
+            m = mujoco.MjModel.from_xml_string(
+                model.build_mjcf(p, self.duck, passive_legs=legs)
+            )
+            d = mujoco.MjData(m)
+            mujoco.mj_forward(m, d)
+            b = m.body("chassis").id
+            res.append((float(m.body_subtreemass[b]), d.subtree_com[b].copy()))
+        self.assertAlmostEqual(res[0][0], res[1][0], places=6)
+        self.assertLess(abs(res[0][1] - res[1][1]).max(), 1e-6)
+
+    def test_slope_tilts_chassis_with_floor(self):
+        sim = scenarios.Sim(
+            poweroff.layout_d(), self.duck, poweroff.SERVO, slope_deg=10.0
+        )
+        sim.settle(0.5)
+        self.assertAlmostEqual(sim.pitch_deg, 10.0, delta=1.5)
+        self.assertAlmostEqual(sim.pitch_rel, 0.0, delta=1.5)
+
+    def test_cruise_cut_coasts_to_a_stop_without_tipping(self):
+        o = poweroff.cruise_cut(0.3).run().outcome()
+        self.assertTrue(o["stopped"])
+        self.assertFalse(o["tipped"])
+        self.assertGreater(o["stop_dist_m"], 0.05)
+
+    def test_backdrive_stops_shorter_than_free_roll(self):
+        free = poweroff.cruise_cut(0.3).run().outcome()["stop_dist_m"]
+        lock = poweroff.backdrive_cut(0.3, "強（ロック）").run().outcome()
+        self.assertLess(lock["stop_dist_m"], free)
+        self.assertFalse(lock["tipped"])
+
+    def test_legs_droop_and_land_on_floor(self):
+        c = poweroff.legs_droop(0.0).run()
+        angle = c.sim.d.qpos[c.sim.hip_qadr[0]]
+        self.assertLess(angle, -0.2)  # 後方水平から下がった
+        self.assertFalse(c.outcome()["tipped"])
+
+    def test_power_off_zeroes_wheel_torque(self):
+        sim = scenarios.Sim(poweroff.layout_d(), self.duck, poweroff.SERVO)
+        sim.power_off(0.0)
+        sim.step(5.0, 5.0)
+        self.assertEqual(sim.wheel_torques(), (0.0, 0.0))
+
+
 class RenderHelpersTest(unittest.TestCase):
     """動画用の補助。描画（EGL）には依存しない。"""
 

@@ -24,8 +24,13 @@ class Sim:
         steps=(),
         start_x: float = 0.0,
         visual: bool = False,
+        slope_deg: float = 0.0,
+        passive_legs: dict | None = None,
     ):
         self.p, self.servo = p, servo
+        self.slope_deg = slope_deg
+        self.powered = True  # False: 電源オフ（車輪・脚のトルクがゼロ）
+        self.has_legs = passive_legs is not None
         self.m = mujoco.MjModel.from_xml_string(
             build_mjcf(
                 p,
@@ -35,6 +40,8 @@ class Sim:
                 armature=servo.armature,
                 start_x=start_x,
                 visual=visual,
+                slope_deg=slope_deg,
+                passive_legs=passive_legs,
             )
         )
         self.d = mujoco.MjData(self.m)
@@ -53,14 +60,55 @@ class Sim:
         }
         self.weight = float(m.body_subtreemass[self.chassis]) * G
         self.f6 = np.zeros(6)
+        self.hip_adr = (
+            [m.joint(f"hip_{s}").dofadr[0] for s in "lr"] if self.has_legs else []
+        )
+        self.hip_qadr = (
+            [m.joint(f"hip_{s}").qposadr[0] for s in "lr"] if self.has_legs else []
+        )
+        self.start_pos = np.array(self.d.xpos[self.chassis])
+        self.fwd0 = np.array(self.d.xmat[self.chassis].reshape(3, 3)[:, 0])
+
+    def power_off(
+        self, wheel_resist: float = 0.0, leg_friction: float | None = None
+    ) -> None:
+        """電源オフ。車輪・脚のトルクをゼロにする。wheel_resist [N·m] は、車輪軸の抵抗（クーロン摩擦。転がり抵抗と、逆駆動の抵抗）。"""
+        self.powered = False
+        for a in self.vadr:
+            self.m.dof_frictionloss[a] = wheel_resist
+        for a in self.hip_adr:
+            if leg_friction is not None:
+                self.m.dof_frictionloss[a] = leg_friction
+
+    def hold_legs(self) -> None:
+        """電源が入っている間、脚をロック姿勢（後方水平）に保つ（PD。電源オフで切れる）。"""
+        for a, q in zip(self.hip_adr, self.hip_qadr):
+            self.d.qfrc_applied[a] = (
+                -80.0 * self.d.qpos[q] - 2.0 * self.d.qvel[a] if self.powered else 0.0
+            )
+
+    @property
+    def travel(self) -> float:
+        """開始位置からの、機首方向（開始時）の移動量 [m]。"""
+        return float(np.dot(self.d.xpos[self.chassis] - self.start_pos, self.fwd0))
+
+    @property
+    def pitch_rel(self) -> float:
+        """床に対するピッチ（機首上げが +）。"""
+        return self.pitch_deg - self.slope_deg
 
     # 1 ステップ: ω の目標を与え、サーボのトルク制限（ω に依存）を更新してから進める
     def step(self, w_ref_l: float, w_ref_r: float) -> None:
         m, d = self.m, self.d
         for i, w in enumerate((w_ref_l, w_ref_r)):
-            lo, hi = self.servo.torque_limits(float(d.qvel[self.vadr[i]]))
+            if self.powered:
+                lo, hi = self.servo.torque_limits(float(d.qvel[self.vadr[i]]))
+            else:
+                lo, hi, w = 0.0, 0.0, 0.0
             m.actuator_forcerange[i] = (lo, hi)
             d.ctrl[i] = w
+        if self.has_legs:
+            self.hold_legs()
         mujoco.mj_step(m, d)
 
     @property

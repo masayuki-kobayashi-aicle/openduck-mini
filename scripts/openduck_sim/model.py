@@ -140,7 +140,7 @@ def _box(bb: dict, dx: float, dz: float, rgba: str, mirror: bool = False) -> str
     )
 
 
-def _visual_geoms(p: CarriageParams, duck: Duck) -> str:
+def _visual_geoms(p: CarriageParams, duck: Duck, skip_legs: bool = False) -> str:
     """動画用: 胴体・頭・脚の外形箱を、質量のない body に入れる（衝突・慣性に影響しない）。"""
     lay = layout(p, duck)
     dx, dz = lay["duck_x"], lay["base_z"]
@@ -148,7 +148,7 @@ def _visual_geoms(p: CarriageParams, duck: Duck) -> str:
         _box(duck.bbox_trunk, dx, dz, "0.55 0.6 0.7 1"),
         _box(duck.bbox_head, dx, dz, "0.95 0.8 0.2 1"),
     ]
-    for bb in duck.leg_parts.values():
+    for bb in () if skip_legs else duck.leg_parts.values():
         out.append(_box(bb, dx, dz, "0.9 0.5 0.15 1"))
         out.append(_box(bb, dx, dz, "0.9 0.5 0.15 1", mirror=True))
     return (
@@ -156,6 +156,53 @@ def _visual_geoms(p: CarriageParams, duck: Duck) -> str:
         + "".join(out)
         + "</body>"
     )
+
+
+LEG_L = (1, 2, 3, 4, 5)  # duck.bodies の脚の部品（左）。右は +11
+LEG_R = (12, 13, 14, 15, 16)
+HIP_X, HIP_Z = (
+    -0.020,
+    0.0,
+)  # 仮定: 股関節ピッチ軸の位置（機体座標）。上流の roll_to_pitch 部品の重心 (x=-0.020, z≈0) に置く
+
+
+def _passive_legs(p: CarriageParams, duck: Duck, cfg: dict) -> str:
+    """両脚を、股関節ピッチ軸の受動ヒンジ 1 つ（脚全体が 1 つの剛体）として作る。脚の外形箱は、床と衝突する。
+    ヒンジの向き: 角度が負で、脚の先が下がる。0 は後方水平（ロック姿勢）。"""
+    lay = layout(p, duck)
+    dx, dz = lay["duck_x"], lay["base_z"]
+    names = list(duck.leg_parts)
+    out = []
+    for side, idx in (("l", LEG_L), ("r", LEG_R)):
+        sign = 1.0 if side == "l" else -1.0
+        hy = sign * abs(
+            duck.bodies[LEG_L[1]]["com"][1]
+        )  # 股関節の y: roll_to_pitch 部品の重心の y
+        subs = []
+        for k, i in enumerate(idx):
+            b = duck.bodies[i]
+            com = b["com"]
+            I = b["inertia_about_com"]
+            full = (I[0][0], I[1][1], I[2][2], I[0][1], I[0][2], I[1][2])
+            bb = duck.leg_parts[names[k]]
+            lo, hi = bb["min"], bb["max"]
+            y0, y1 = (lo[1], hi[1]) if side == "l" else (-hi[1], -lo[1])
+            c = ((lo[0] + hi[0]) / 2, (y0 + y1) / 2, (lo[2] + hi[2]) / 2)
+            half = ((hi[0] - lo[0]) / 2, (y1 - y0) / 2, (hi[2] - lo[2]) / 2)
+            rel = (com[0] - HIP_X, com[1] - hy, com[2] - HIP_Z)
+            subs.append(
+                f'<body pos="{_fmt(rel)}"><inertial pos="0 0 0" mass="{b["mass"]:.9g}" fullinertia="{_fmt(full)}"/>'
+                f'<geom type="box" size="{_fmt(half)}" pos="{_fmt((c[0] - com[0], c[1] - com[1], c[2] - com[2]))}" '
+                f'rgba="0.9 0.5 0.15 1" friction="0.6 0.005 0.0001" solref="0.004 1" margin="0.001" gap="0.001" mass="1e-9"/></body>'
+            )
+        out.append(
+            f'<body name="leg_{side}" pos="{_fmt((dx + HIP_X, hy, dz + HIP_Z))}">'
+            f'<joint name="hip_{side}" type="hinge" axis="0 1 0" range="-100 17" limited="true" '
+            f'frictionloss="{cfg.get("friction", 0.0)}" damping="{cfg.get("damping", 0.0)}"/>'
+            + "".join(subs)
+            + "</body>"
+        )
+    return "".join(out)
 
 
 def build_mjcf(
@@ -166,13 +213,23 @@ def build_mjcf(
     armature: float = 0.0,
     start_x: float = 0.0,
     visual: bool = False,
+    slope_deg: float = 0.0,
+    passive_legs: dict | None = None,
 ) -> str:
-    """steps: (x の中心, 幅, 高さ) の敷居。y は ±0.5m。visual=True は、動画用の見た目の箱（衝突・質量なし）を足す。"""
+    """steps: (x の中心, 幅, 高さ) の敷居。y は ±0.5m。visual=True は、動画用の見た目の箱（衝突・質量なし）を足す。
+
+    slope_deg: 床を、機首上げを + として傾ける（台車も床に沿って置く。start_x は 0 のみ）。
+    passive_legs: None なら脚は台車に固定（関節ロック）。dict なら、両脚を股関節のピッチ軸まわりの受動ヒンジにする
+      （トルクなし。friction=クーロン摩擦 [N·m]、damping=粘性 [N·m·s/rad]。脚は 1 つの剛体で、ひざ・足首は固定のまま）。
+    """
     lay = layout(p, duck)
     r, rc = p.wheel_r, p.caster_r
     z0 = r  # 台車の原点の高さ（車輪軸）
     body_lines = []
+    leg_idx = set(LEG_L + LEG_R) if passive_legs is not None else set()
     for i, b in enumerate(duck.bodies):
+        if i in leg_idx:
+            continue
         I = b["inertia_about_com"]
         full = (I[0][0], I[1][1], I[2][2], I[0][1], I[0][2], I[1][2])
         pos = (lay["duck_x"] + b["com"][0], b["com"][1], lay["base_z"] + b["com"][2])
@@ -180,6 +237,8 @@ def build_mjcf(
             f'<body name="duck{i}" pos="{_fmt(pos)}">'
             f'<inertial pos="0 0 0" mass="{b["mass"]:.9g}" fullinertia="{_fmt(full)}"/></body>'
         )
+    if passive_legs is not None:
+        body_lines.append(_passive_legs(p, duck, passive_legs))
     casters = ""
     for i, x in enumerate(p.caster_xs):
         geom = (
@@ -233,13 +292,22 @@ def build_mjcf(
                 f'pos="{x - w / 2 - ramp / 2} 0 {h / 2 - 0.002}" euler="0 {-ang} 0" '
                 f'friction="1.0 0.005 0.0001" solref="{solref}"/>'
             )
+    beta = -slope_deg  # 床・台車の、y 軸まわりの回転 [°]（機首上げの坂は beta<0）
     ticks = (
-        "".join(
+        f'<body euler="0 {beta} 0">'
+        + "".join(
             f'<geom type="box" size="0.002 0.3 0.0005" pos="{x / 10:.1f} 0 0.0005" rgba="0.3 0.3 0.3 1" contype="0" conaffinity="0"/>'
             for x in range(-20, 41)
         )
+        + "</body>"
         if visual
         else ""
+    )
+    nb = (math.sin(math.radians(beta)), math.cos(math.radians(beta)))  # 床の法線の x, z
+    chassis_pos = (
+        f"{start_x} 0 {z0}"
+        if slope_deg == 0
+        else f"{z0 * nb[0]:.6f} 0 {z0 * nb[1]:.6f}"
     )
     vis_opts = (
         '<visual><headlight ambient="0.5 0.5 0.5" diffuse="0.7 0.7 0.7" specular="0.1 0.1 0.1"/>'
@@ -252,17 +320,17 @@ def build_mjcf(
   <option timestep="0.0005" gravity="0 0 -{G}" integrator="implicitfast" cone="elliptic" impratio="5"/>
   {vis_opts}
   <worldbody>
-    <geom name="floor" type="plane" size="20 5 0.1" friction="1.0 0.005 0.0001" solref="0.004 1"{floor_rgba}/>
+    <geom name="floor" type="plane" size="20 5 0.1" euler="0 {beta} 0" friction="1.0 0.005 0.0001" solref="0.004 1"{floor_rgba}/>
     {step_geoms}
     {ticks}
-    <body name="chassis" pos="{start_x} 0 {z0}">
+    <body name="chassis" pos="{chassis_pos}" euler="0 {beta} 0">
       <freejoint name="root"/>
       <geom type="box" size="{p.deck_length / 2} {p.deck_halfwidth} 0.003" pos="0 0 {deck_z:.5f}" mass="{p.deck_mass}" contype="0" conaffinity="0"/>
       {servo_boxes}
       {casters}
       {wheels}
       {"".join(body_lines)}
-      {_visual_geoms(p, duck) if visual else ""}
+      {_visual_geoms(p, duck, skip_legs=passive_legs is not None) if visual else ""}
     </body>
   </worldbody>
   <actuator>{acts}</actuator>

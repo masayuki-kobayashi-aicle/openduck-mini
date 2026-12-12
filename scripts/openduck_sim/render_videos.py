@@ -299,6 +299,180 @@ def clip_sill20() -> Clip:
     )
 
 
+# ---- 電源オフ（トルクオフ）のトラブルケース（番号 10〜）。推奨配置 D。数値は poweroff.py と docs/wheel-sim.md -----------
+
+
+def _po_clip(
+    title: str,
+    head: str,
+    case,
+    assume: str,
+    azimuth: float = 35.0,
+    distance: float = 1.6,
+    elevation: float = -20.0,
+    t_end: float | None = None,
+) -> Clip:
+    if t_end is not None:
+        case.t_end = t_end
+
+    def labels(t, s):
+        if case.t_cut is None:
+            state, after = "電源ON", ""
+        else:
+            state = f"電源OFF {t - case.t_cut:.1f}s後"
+            after = f"  切断後 {case.path:.2f} m"
+        return [
+            head,
+            assume,
+            "配置D: 車輪径100・キャスター径60×2・k1000N/m・幅280mm",
+            f"t={t:4.1f}s(0.5倍速) {state} 速さ{_speed(s):.2f}m/s ピッチ{s.pitch_rel:+.1f}°{after}",
+        ]
+
+    return Clip(
+        title,
+        record(
+            case.sim, case.control, case.t_end, labels, azimuth, distance, elevation
+        ),
+    )
+
+
+def _speed(s) -> float:
+    from .poweroff import speed
+
+    return speed(s)
+
+
+def _po():
+    from . import poweroff
+
+    return poweroff
+
+
+def clip_po_cruise_vmax() -> Clip:
+    po = _po()
+    v = po.SERVO.top_speed(0.05) * 0.95
+    return _po_clip(
+        "10a_cut_cruise_vmax",
+        f"10a. 巡航 {v:.2f}m/s（最高速付近）で車輪のトルクが切れる",
+        po.cruise_cut(v, visual=True, t_end=3.5),
+        "走行抵抗だけで減速（転がり抵抗0.02・86rpm=仮定）",
+    )
+
+
+def clip_po_cruise_03() -> Clip:
+    po = _po()
+    return _po_clip(
+        "10b_cut_cruise_0p3",
+        "10b. 巡航 0.3 m/s で車輪のトルクが切れる",
+        po.cruise_cut(0.3, visual=True, t_end=3.0),
+        "走行抵抗だけで減速（転がり抵抗0.02=仮定）",
+    )
+
+
+def clip_po_accel() -> Clip:
+    po = _po()
+    return _po_clip(
+        "11a_cut_while_accelerating",
+        "11a. 全開で加速中にトルクが切れる",
+        po.accel_cut(full=True, visual=True),
+        "全開の加速。最高速の6割で切る",
+        t_end=3.5,
+    )
+
+
+def clip_po_brake() -> Clip:
+    po = _po()
+    v = po.SERVO.top_speed(0.05) * 0.95
+    return _po_clip(
+        "11b_cut_while_braking",
+        f"11b. {v:.2f}m/s から全開で停止 → 減速中にトルクが切れる",
+        po.brake_cut(v, full=True, visual=True),
+        "減速で速さが半分になった所で切る",
+        t_end=4.5,
+    )
+
+
+def clip_po_backdrive(level: str, tag: str) -> Clip:
+    po = _po()
+    v = po.SERVO.top_speed(0.05) * 0.95
+    n = po.BACKDRIVE[level]
+    return _po_clip(
+        f"12{tag}_backdrive_{'weak' if tag == 'a' else 'strong_lock'}",
+        f"12{tag}. {v:.2f}m/s で電源オフ・逆駆動の抵抗 {level}（{n}N·m/個=仮定）",
+        po.backdrive_cut(v, level, visual=True),
+        "抵抗の大きさは出典なし（仮定）。焦点: 前へ倒れないか",
+        azimuth=60.0,
+        distance=1.5,
+    )
+
+
+def clip_po_turn() -> Clip:
+    po = _po()
+    return _po_clip(
+        "13_cut_turning",
+        "13. 旋回中（0.35 m/s・1.5 rad/s）にトルクが切れる",
+        po.turn_cut(servo=po.SERVO_FAST, visual=True),
+        "走行抵抗だけで減速（横加速度0.05g）",
+        azimuth=40.0,
+        distance=1.7,
+        elevation=-35.0,
+    )
+
+
+def clip_po_sill() -> Clip:
+    po = _po()
+    return _po_clip(
+        "14_cut_on_sill10",
+        "14. 10mm の敷居に車輪が乗り始めた所でトルクが切れる",
+        po.sill_cut(visual=True),
+        "走行抵抗だけ（0.02=仮定）。乗ったまま止まるか・戻るか",
+        azimuth=30.0,
+        distance=1.2,
+        t_end=4.5,
+    )
+
+
+def clip_po_legs() -> Clip:
+    po = _po()
+    return _po_clip(
+        "15a_legs_droop_standing",
+        "15a. 脚のトルクが切れて、脚が自重で垂れる（静止・摩擦なし）",
+        po.legs_droop(0.0, visual=True),
+        "脚は股関節だけ動く剛体（仮定）。車輪もトルクなし",
+        azimuth=75.0,
+        distance=1.3,
+        t_end=3.0,
+    )
+
+
+def clip_po_legs_moving() -> Clip:
+    po = _po()
+    return _po_clip(
+        "15b_legs_droop_moving",
+        "15b. 0.3m/s で走行中に、脚と車輪のトルクが同時に切れる",
+        po.legs_droop(0.0, v=0.3, visual=True),
+        "脚が床に当たって引きずる。車輪は走行抵抗だけ",
+        azimuth=75.0,
+        distance=1.4,
+        t_end=4.5,
+    )
+
+
+def clip_po_slope(alpha: float, facing: str) -> Clip:
+    po = _po()
+    up = facing == "up"
+    return _po_clip(
+        f"16{'b' if up else 'a'}_slope{alpha:g}_{'nose_up' if up else 'nose_down'}",
+        f"16{'b' if up else 'a'}. {alpha:g}°の坂（機首{'上' if up else '下'}）で停止中に電源オフ",
+        po.slope_cut(alpha, facing, visual=True),
+        "車輪は自由（転がり抵抗のみ=仮定）。坂を転がる",
+        azimuth=70.0,
+        distance=1.8,
+        elevation=-15.0,
+        t_end=3.5,
+    )
+
+
 CLIPS = {
     "1": [clip_gentle],
     "2": [clip_full_throttle],
@@ -306,13 +480,28 @@ CLIPS = {
     "4": [clip_sill_s2],
     "5": [clip_spin],
     "6": [clip_sill20],
+    "10": [clip_po_cruise_vmax, clip_po_cruise_03],
+    "11": [clip_po_accel, clip_po_brake],
+    "12": [
+        lambda: clip_po_backdrive("弱", "a"),
+        lambda: clip_po_backdrive("強（ロック）", "b"),
+    ],
+    "13": [clip_po_turn],
+    "14": [clip_po_sill],
+    "15": [clip_po_legs, clip_po_legs_moving],
+    "16": [lambda: clip_po_slope(10, "down"), lambda: clip_po_slope(10, "up")],
 }
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True, help="出力先（リポジトリの外）")
-    ap.add_argument("--only", default="", help="例: 1,3")
+    ap.add_argument("--only", default="", help="例: 1,3 / 10,12（既定は全部）")
+    ap.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="既存のファイルを上書きする（既定は、あれば飛ばす）",
+    )
     a = ap.parse_args()
     out = Path(a.out).resolve()
     if out.is_relative_to(Path(__file__).resolve().parents[2]):
@@ -338,6 +527,9 @@ def main() -> None:
         for fn in CLIPS[k]:
             clip = fn()
             path = out / f"{clip.title}.gif"
+            if path.exists() and not a.overwrite:
+                print("既にあるので飛ばす:", path, flush=True)
+                continue
             save_gif(clip.frames, path)
             print(path, len(clip.frames), "frames", flush=True)
 
