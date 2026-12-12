@@ -47,6 +47,9 @@ class Criteria:
     # B 通常走行
     b1_accel_g: float = 0.3
     b2_brake_g: float = 0.3
+    b_op_g: float = (
+        0.2  # 運用の加減速の上限（B1'・B2'。オーナーの暫定決定 2026-12-12: 予荷重 5N のまま 0.2 g 以下）
+    )
     b3_spin_rad_s: float = 2.0
     b3_torque_frac: float = 0.5  # 停動トルクに対する割合
     b4_speed: float = 0.3
@@ -104,10 +107,14 @@ class CaseResult:
 
 
 def default_env(
-    quick: bool = False, servo: Servo | None = None, preload_n: float | None = None
+    quick: bool = False,
+    servo: Servo | None = None,
+    preload_n: float | None = None,
+    shape: str = "box",
 ) -> Env:
-    """preload_n=None は、現行の予荷重（sim_conditions.D_PRELOAD_N）。旧値との比較には 5.0 を渡す。"""
-    return Env(po.layout_d(preload_n), load_duck(), servo or po.SERVO, CRITERIA, quick)
+    """preload_n=None は、現行の予荷重（sim_conditions.D_PRELOAD_N、暫定 5N）。shape は機体の衝突形状（box / hull）。"""
+    p = replace(po.layout_d(preload_n), duck_shape=shape)
+    return Env(p, load_duck(), servo or po.SERVO, CRITERIA, quick)
 
 
 def _vmax(env: Env) -> float:
@@ -228,6 +235,8 @@ def case_b12(env: Env) -> list[CaseResult]:
     for cid, name, direction, g in (
         ("B1", "加速（0.3 m/s まで）", "accel", c.b1_accel_g),
         ("B2", "減速・停止", "brake", c.b2_brake_g),
+        ("B1'", "加速（運用上限 0.2 g）", "accel", c.b_op_g),
+        ("B2'", "減速・停止（運用上限 0.2 g）", "brake", c.b_op_g),
     ):
         lifted, tipped = probe(env.p, env.duck, g * G, direction)
         lim = None if env.quick else lift_threshold(env.p, env.duck, direction, "tip")

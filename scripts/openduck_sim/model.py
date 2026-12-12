@@ -19,6 +19,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent / "data" / "duck_v2_legs_back.json"
+HULLS = Path(__file__).resolve().parent / "data" / "duck_v2_hulls.json"
 G = 9.81
 
 ASSUMPTIONS = {
@@ -47,6 +48,9 @@ class Duck:
     pose: dict
     com: tuple[float, float, float]
     group_mass: dict
+    hulls: dict = field(
+        default_factory=dict
+    )  # 上流の部品名 → 凸包の頂点の列（機体座標）。duck_v2_hulls.json
 
     @property
     def com_x(self) -> float:
@@ -67,6 +71,7 @@ def load_duck(path: Path = DATA) -> Duck:
         d["pose"],
         com,
         d["group_mass_kg"],
+        json.loads(HULLS.read_text())["bodies"] if HULLS.exists() else {},
     )
 
 
@@ -94,6 +99,9 @@ class CarriageParams:
     deck_margin: float = 0.010
     deck_halfwidth: float = 0.065
     deck_length: float = 0.30
+    duck_shape: str = (
+        "box"  # 機体の衝突形状: "box"（外形箱。従来）か "hull"（上流 STL の凸包。duck_v2_hulls.json）
+    )
 
     @property
     def deck_top(self) -> float:
@@ -158,6 +166,57 @@ def _visual_geoms(p: CarriageParams, duck: Duck, skip_legs: bool = False) -> str
     )
 
 
+_RGBA = {"trunk": "0.55 0.6 0.7 1", "head": "0.95 0.8 0.2 1", "leg": "0.9 0.5 0.15 1"}
+
+
+def _hull_assets(duck: Duck) -> str:
+    """凸包の mesh 資産（頂点を直接与える。MuJoCo が凸包にする）。名前は h_<部品の番号>_<k>。"""
+    out = []
+    for i, b in enumerate(duck.bodies):
+        for k, v in enumerate(duck.hulls[b["name"]]):
+            out.append(
+                f'<mesh name="h{i}_{k}" vertex="{" ".join(f"{x:.4f}" for pt in v for x in pt)}"/>'
+            )
+    return "<asset>" + "".join(out) + "</asset>"
+
+
+def _hull_geoms(
+    duck: Duck, idxs, off, visual: bool, prefix: str, group: str, mirror=False
+) -> str:
+    """部品 idxs の凸包の geom。頂点は機体座標なので、geom の位置は、機体座標の原点（off）にする。"""
+    out = []
+    rgba = f' rgba="{_RGBA[group]}"' if visual else ""
+    for i in idxs:
+        for k in range(len(duck.hulls[duck.bodies[i]["name"]])):
+            out.append(
+                f'<geom name="{prefix}{i}_{k}" type="mesh" mesh="h{i}_{k}" pos="{_fmt(off)}" mass="0" '
+                f'friction="0.6 0.005 0.0001" solref="0.004 1" margin="0.001" gap="0.001"{rgba}/>'
+            )
+    return "".join(out)
+
+
+_HEAD_IDX = (6, 7, 8, 9, 10, 11)
+
+
+def _chassis_hulls(p: CarriageParams, duck: Duck, passive: bool, visual: bool) -> str:
+    """胴体・頭（と、脚が固定なら脚）の凸包。質量のない body に入れる（質量・慣性は duck の各 body のまま）。"""
+    lay = layout(p, duck)
+    off = (lay["duck_x"], 0.0, lay["base_z"])
+    idxs = [0] + list(_HEAD_IDX) + ([] if passive else list(LEG_L + LEG_R))
+    parts = []
+    for grp, ids in (
+        ("trunk", [0]),
+        ("head", list(_HEAD_IDX)),
+        ("leg", [] if passive else list(LEG_L + LEG_R)),
+    ):
+        parts.append(_hull_geoms(duck, ids, (0, 0, 0), visual, f"hs_{grp}_", grp))
+    return (
+        f'<body name="shape" pos="{_fmt(off)}"><inertial pos="0 0 0" mass="1e-9" diaginertia="1e-12 1e-12 1e-12"/>'
+        + "".join(parts)
+        + "</body>"
+    )
+
+
 LEG_L = (1, 2, 3, 4, 5)  # duck.bodies の脚の部品（左）。右は +11
 LEG_R = (12, 13, 14, 15, 16)
 HIP_X, HIP_Z = (
@@ -166,12 +225,15 @@ HIP_X, HIP_Z = (
 )  # 仮定: 股関節ピッチ軸の位置（機体座標）。上流の roll_to_pitch 部品の重心 (x=-0.020, z≈0) に置く
 
 
-def _passive_legs(p: CarriageParams, duck: Duck, cfg: dict) -> str:
+def _passive_legs(
+    p: CarriageParams, duck: Duck, cfg: dict, visual: bool = False
+) -> str:
     """両脚を、股関節ピッチ軸の受動ヒンジ 1 つ（脚全体が 1 つの剛体）として作る。脚の外形箱は、床と衝突する。
     ヒンジの向き: 角度が負で、脚の先が下がる。0 は後方水平（ロック姿勢）。"""
     lay = layout(p, duck)
     dx, dz = lay["duck_x"], lay["base_z"]
     names = list(duck.leg_parts)
+    hull = p.duck_shape == "hull"
     out = []
     for side, idx in (("l", LEG_L), ("r", LEG_R)):
         sign = 1.0 if side == "l" else -1.0
@@ -184,22 +246,33 @@ def _passive_legs(p: CarriageParams, duck: Duck, cfg: dict) -> str:
             com = b["com"]
             I = b["inertia_about_com"]
             full = (I[0][0], I[1][1], I[2][2], I[0][1], I[0][2], I[1][2])
+            rel = (com[0] - HIP_X, com[1] - hy, com[2] - HIP_Z)
+            if hull:
+                subs.append(
+                    f'<body pos="{_fmt(rel)}"><inertial pos="0 0 0" mass="{b["mass"]:.9g}" fullinertia="{_fmt(full)}"/></body>'
+                )
+                continue
             bb = duck.leg_parts[names[k]]
             lo, hi = bb["min"], bb["max"]
             y0, y1 = (lo[1], hi[1]) if side == "l" else (-hi[1], -lo[1])
             c = ((lo[0] + hi[0]) / 2, (y0 + y1) / 2, (lo[2] + hi[2]) / 2)
             half = ((hi[0] - lo[0]) / 2, (y1 - y0) / 2, (hi[2] - lo[2]) / 2)
-            rel = (com[0] - HIP_X, com[1] - hy, com[2] - HIP_Z)
             subs.append(
                 f'<body pos="{_fmt(rel)}"><inertial pos="0 0 0" mass="{b["mass"]:.9g}" fullinertia="{_fmt(full)}"/>'
                 f'<geom type="box" size="{_fmt(half)}" pos="{_fmt((c[0] - com[0], c[1] - com[1], c[2] - com[2]))}" '
                 f'rgba="0.9 0.5 0.15 1" friction="0.6 0.005 0.0001" solref="0.004 1" margin="0.001" gap="0.001" mass="1e-9"/></body>'
             )
+        hulls_xml = (
+            _hull_geoms(duck, idx, (-HIP_X, -hy, -HIP_Z), visual, f"hl_{side}_", "leg")
+            if hull
+            else ""
+        )
         out.append(
             f'<body name="leg_{side}" pos="{_fmt((dx + HIP_X, hy, dz + HIP_Z))}">'
             f'<joint name="hip_{side}" type="hinge" axis="0 1 0" range="-100 17" limited="true" '
             f'frictionloss="{cfg.get("friction", 0.0)}" damping="{cfg.get("damping", 0.0)}"/>'
             + "".join(subs)
+            + hulls_xml
             + "</body>"
         )
     return "".join(out)
@@ -228,6 +301,8 @@ def build_mjcf(
     r, rc = p.wheel_r, p.caster_r
     z0 = r  # 台車の原点の高さ（車輪軸）
     body_lines = []
+    hull = p.duck_shape == "hull"
+    assert not hull or duck.hulls, "duck_v2_hulls.json がない（extract_duck_hulls.py）"
     leg_idx = set(LEG_L + LEG_R) if passive_legs is not None else set()
     for i, b in enumerate(duck.bodies):
         if i in leg_idx:
@@ -240,7 +315,7 @@ def build_mjcf(
             f'<inertial pos="0 0 0" mass="{b["mass"]:.9g}" fullinertia="{_fmt(full)}"/></body>'
         )
     if passive_legs is not None:
-        body_lines.append(_passive_legs(p, duck, passive_legs))
+        body_lines.append(_passive_legs(p, duck, passive_legs, visual))
     casters = ""
     for i, x in enumerate(p.caster_xs):
         geom = (
@@ -320,22 +395,42 @@ def build_mjcf(
         else ""
     )
     floor_rgba = ' rgba="0.82 0.84 0.86 1"' if visual else ""
+    contacts = ""
+    if hull:
+        # 脚（受動ヒンジ）は胴体の子なので、デッキ（胴体の geom）とは、既定では衝突しない → 明示の組で足す。
+        # 脚と胴体・頭の凸包は、股関節の付け根で重なるので除く。
+        ex = (
+            '<exclude body1="shape" body2="leg_l"/><exclude body1="shape" body2="leg_r"/>'
+            if passive_legs is not None
+            else ""
+        )
+        pairs = ""
+        if passive_legs is not None:
+            for side, idx in (("l", LEG_L), ("r", LEG_R)):
+                for i in idx:
+                    for k in range(len(duck.hulls[duck.bodies[i]["name"]])):
+                        pairs += f'<pair geom1="hl_{side}_{i}_{k}" geom2="deck"/>'
+        contacts = f"<contact>{ex}{pairs}</contact>"
+    hull_assets = _hull_assets(duck) if hull else ""
     return f"""<mujoco model="duck_cart">
   <option timestep="0.0005" gravity="0 0 -{G}" integrator="implicitfast" cone="elliptic" impratio="5"/>
   {vis_opts}
+  {hull_assets}
   <worldbody>
     <geom name="floor" type="plane" size="20 5 0.1" euler="{euler}" friction="1.0 0.005 0.0001" solref="0.004 1"{floor_rgba}/>
     {step_geoms}
     {ticks}
     <body name="chassis" pos="{chassis_pos}" euler="{euler}">
       <freejoint name="root"/>
-      <geom type="box" size="{p.deck_length / 2} {p.deck_halfwidth} 0.003" pos="0 0 {deck_z:.5f}" mass="{p.deck_mass}" contype="0" conaffinity="0"/>
+      <geom name="deck" type="box" size="{p.deck_length / 2} {p.deck_halfwidth} 0.003" pos="0 0 {deck_z:.5f}" mass="{p.deck_mass}" contype="0" conaffinity="0"/>
       {servo_boxes}
       {casters}
       {wheels}
       {"".join(body_lines)}
-      {_visual_geoms(p, duck, skip_legs=passive_legs is not None) if visual else ""}
+      {_chassis_hulls(p, duck, passive_legs is not None, visual) if hull else ""}
+      {_visual_geoms(p, duck, skip_legs=passive_legs is not None) if (visual and not hull) else ""}
     </body>
   </worldbody>
+  {contacts}
   <actuator>{acts}</actuator>
 </mujoco>"""

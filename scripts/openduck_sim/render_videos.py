@@ -706,6 +706,119 @@ NEW_CLIPS = {
     ],
 }
 
+# ---- 実形状（上流 STL の凸包。duck_shape="hull"）の動画（番号 30〜）。配置 D・予荷重 5N（暫定）----------------------
+
+
+def _hull_p():
+    from dataclasses import replace as _r
+
+    return _r(_po().layout_d(), duck_shape="hull")
+
+
+def _hull_cond(extra: str = "") -> list[str]:
+    from .sim_conditions import overlay_lines
+
+    p = _hull_p()
+    lines = overlay_lines(p, _po().SERVO)
+    return [*lines, "機体の形: 実形状（上流STLの凸包131個・各24頂点以下）" + extra]
+
+
+def clip_hull_drive() -> Clip:
+    """(a) 通常走行: 運用上限 0.2 g（1.96 m/s²）で 0.3 m/s まで加速し、同じ大きさで止まる。"""
+    p, a = _hull_p(), 0.2 * 9.81
+    sim = Sim(p, load_duck(), _po().SERVO, visual=True)
+    sim.settle(0.5)
+
+    def control(t, s):
+        s.step_straight(speed_profile(t - 0.3, 0.30, a, 3.0) / p.wheel_r)
+
+    cond = _hull_cond()
+
+    def labels(t, s):
+        return [
+            "30a. 実形状・通常走行（加速 0.2 g で 0.3 m/s、同じ大きさで停止）",
+            f"t={t:4.1f}s(0.5倍速)  速度 {s.vx:.2f} m/s  ピッチ {s.pitch_deg:+.1f}°",
+            *cond,
+        ]
+
+    return Clip("30a_hull_drive_0p2g", record(sim, control, 5.0, labels, 60.0, 1.5))
+
+
+def clip_hull_sill(h: float = 0.010, v: float = 0.13) -> Clip:
+    """(b) 10mm の敷居（前進）。脚の先・車輪・デッキの隙間を見る。"""
+    p = _hull_p()
+    lead = max(p.caster_xs + (p.wheel_r,))
+    sim = Sim(
+        p,
+        load_duck(),
+        _po().SERVO,
+        steps=((lead + 0.25 + 0.03, 0.06, h),),
+        visual=True,
+    )
+    sim.settle(0.6)
+    w = v / p.wheel_r
+
+    def control(t, s):
+        s.step_straight(w * min(1.0, t / 0.5))
+
+    cond = _hull_cond()
+
+    def labels(t, s):
+        return [
+            f"30b. 実形状・敷居{h * 1000:.0f}mm（前進 {v:g} m/s）→ 越える。脚は床・敷居に触れない",
+            f"t={t:4.1f}s(0.5倍速)  位置 {s.x * 100:+.0f} cm  速さ {s.vx:+.2f} m/s",
+            *cond,
+        ]
+
+    return Clip(
+        "30b_hull_sill10", record(sim, control, 5.5, labels, azimuth=30.0, distance=1.3)
+    )
+
+
+def _hull_droop(title, head, v, t_end) -> Clip:
+    from . import poweroff as po
+
+    with po.use(_hull_p(), load_duck()):
+        case = po.legs_droop(0.0, v=v, visual=True)
+    cond = _hull_cond()
+
+    def labels(t, s):
+        state = "電源ON" if case.t_cut is None else f"電源OFF {t - case.t_cut:.1f}s後"
+        return [head, f"t={t:4.1f}s(0.5倍速) {state}  速さ{_speed(s):.2f}m/s", *cond]
+
+    case.t_end = t_end
+    return Clip(
+        title, record(case.sim, case.control, t_end, labels, azimuth=75.0, distance=1.4)
+    )
+
+
+def clip_hull_droop_standing() -> Clip:
+    return _hull_droop(
+        "30c_hull_legs_droop_standing",
+        "30c. 実形状・脚のトルクが切れて垂れる（静止・摩擦なし）",
+        0.0,
+        3.0,
+    )
+
+
+def clip_hull_droop_moving() -> Clip:
+    return _hull_droop(
+        "30d_hull_legs_droop_moving",
+        "30d. 実形状・0.3 m/s で走行中に脚と車輪のトルクが切れる",
+        0.3,
+        4.5,
+    )
+
+
+HULL_CLIPS = {
+    "30": [
+        clip_hull_drive,
+        clip_hull_sill,
+        clip_hull_droop_standing,
+        clip_hull_droop_moving,
+    ]
+}
+
 NG_CLIPS = {
     "20": [
         lambda: clip_lift("20a", "accel", 0.22, "0p22g"),
@@ -744,28 +857,47 @@ CLIPS = {
 }
 CLIPS.update(NG_CLIPS)
 CLIPS.update(NEW_CLIPS)
+CLIPS.update(HULL_CLIPS)
 
 
 def _write_video_conditions(out: Path) -> None:
-    """動画と同じ場所に、条件（現行の配置 D・予荷重）を書く。動画 24 以降の条件。画面にも主要な値を出している。"""
-    from .poweroff import SERVO, layout_d
-    from .sim_conditions import conditions, run_meta, to_json, to_markdown
+    """動画と同じ場所に、条件を書く。24 番台（予荷重 10N・箱）と 30 番台（実形状・予荷重 5N）の 2 組。
+    画面にも、主要な値を出している。動画 01〜23 は、予荷重 5N の時点（20〜22 は画面に予荷重を表示）。"""
+    from dataclasses import replace as _r
 
-    p = layout_d()
-    conds = conditions(
-        p,
-        load_duck(),
-        SERVO,
-        {"B1・B2 の加速度 [g]": 0.3, "敷居の高さ [mm]": 10, "接近速度 [m/s]": 0.13},
+    from .poweroff import SERVO, layout_d
+    from .sim_conditions import (
+        D_PRELOAD_N_COMPARE,
+        conditions,
+        run_meta,
+        to_json,
+        to_markdown,
     )
-    meta = {
-        **run_meta(),
-        "注記": "動画 24 以降（予荷重 10N）の条件。動画 01〜23 は、予荷重 5N の時点で作った（画面に予荷重を出している動画 20〜22 を参照）",
+
+    sets = {
+        "24": (
+            layout_d(preload_n=D_PRELOAD_N_COMPARE),
+            "動画 24 番台（予荷重 10N・外形箱）",
+            {"B1・B2 の加速度 [g]": 0.3, "敷居の高さ [mm]": 10, "接近速度 [m/s]": 0.13},
+        ),
+        "30": (
+            _r(layout_d(), duck_shape="hull"),
+            "動画 30 番台（予荷重 5N・実形状の凸包）",
+            {
+                "通常走行の加減速 [g]": 0.2,
+                "敷居の高さ [mm]": 10,
+                "接近速度 [m/s]": 0.13,
+                "走行中の脚の切断の速さ [m/s]": 0.3,
+            },
+        ),
     }
-    (out / "videos-conditions.json").write_text(
-        json.dumps(to_json(conds, meta), indent=1, ensure_ascii=False) + "\n"
-    )
-    (out / "videos-conditions.md").write_text(to_markdown(conds, meta))
+    for k, (p, note, sw) in sets.items():
+        conds = conditions(p, load_duck(), SERVO, sw)
+        meta = {**run_meta(), "注記": note}
+        (out / f"videos-conditions-{k}.json").write_text(
+            json.dumps(to_json(conds, meta), indent=1, ensure_ascii=False) + "\n"
+        )
+        (out / f"videos-conditions-{k}.md").write_text(to_markdown(conds, meta))
 
 
 def main() -> None:

@@ -15,10 +15,8 @@ from .model import G, CarriageParams, Duck, layout
 from .servo import SERVO_SOURCES, Servo
 
 # ---- 配置 D のバネの予荷重（1 か所） --------------------------------------------------------
-D_PRELOAD_N = (
-    10.0  # キャスター 1 個の静荷重 [N]。2026-12-12 に 5N → 10N（オーナーの決定）
-)
-D_PRELOAD_N_OLD = 5.0  # 変更前の値。旧結果の比較用にだけ残す
+D_PRELOAD_N = 5.0  # キャスター 1 個の静荷重 [N]（暫定。2026-12-12 に、10N から 5N に戻した。運用の加速度は 0.2 g 以下）
+D_PRELOAD_N_COMPARE = 10.0  # 比較用（10N の結果を残す）。受け入れ試験の既定ではない
 
 SRC_OWNER = "出典あり（オーナーの候補表 #22。ラベル照合は未了）"
 SRC_UPSTREAM = "出典あり（上流 Open_Duck_Mini v2 robot.xml、Apache-2.0）"
@@ -79,6 +77,20 @@ def _inertia_diag(duck: Duck) -> tuple[float, float, float]:
         iyy += i[1][1] + m * (dx * dx + dz * dz)
         izz += i[2][2] + m * (dx * dx + dy * dy)
     return ixx, iyy, izz
+
+
+def _shape_desc(p: CarriageParams, duck: Duck) -> str:
+    if p.duck_shape != "hull":
+        return "外形箱（box）"
+    import json as _json
+
+    from .model import HULLS
+
+    h = _json.loads(HULLS.read_text())
+    return (
+        f"凸包（hull）: 上流メッシュ 1 つ → 凸包 1 つ（{h['n_hulls']} 個）、1 つあたり頂点 {h['max_hull_vert']} 以下に簡略化"
+        f"（頂点 {h['n_hull_vertices']} 個。元のメッシュとの最大の差 {h['max_simplification_error_m'] * 1000:.1f} mm）"
+    )
 
 
 def servo_conditions(s: Servo) -> list[Cond]:
@@ -156,10 +168,18 @@ def conditions(
             round(f0, 3),
             "N",
             ASSUME,
-            f"2026-12-12 に 5N → 10N（オーナーの決定）。旧値 {D_PRELOAD_N_OLD:g}N",
+            f"暫定 5N（運用の加速度は 0.2 g 以下）。10N は比較用（{D_PRELOAD_N_COMPARE:g}N）。履歴は conditions-log.md",
         ),
         Cond("配置", "バネの可動量", p.caster_travel * 1000, "mm", ASSUME),
         Cond("配置", "バネのダンパ", p.caster_damping, "N·s/m", ASSUME),
+        Cond(
+            "形状",
+            "機体の衝突形状",
+            _shape_desc(p, duck),
+            "",
+            SRC_UPSTREAM if p.duck_shape == "hull" else ASSUME,
+            "hull: 上流 STL から作った凸包（形状は出典あり、凸包の分割・簡略化は本ツールの方法）。box: 外形箱（従来。実形状より大きめ）",
+        ),
         Cond("質量", "機体の質量", round(duck.mass, 4), "kg", SRC_UPSTREAM),
         Cond(
             "質量",

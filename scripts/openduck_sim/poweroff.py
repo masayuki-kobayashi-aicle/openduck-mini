@@ -59,7 +59,7 @@ class use:
 
 def layout_d(preload_n: float | None = None) -> CarriageParams:
     """推奨配置 D: 車輪径 100mm、キャスター径 60mm、前後 160mm、バネ 1000N/m、トレッド 280mm。
-    予荷重は sim_conditions.D_PRELOAD_N（1 か所。2026-12-12 に 5N → 10N）。preload_n で上書きできる（比較用）。
+    予荷重は sim_conditions.D_PRELOAD_N（1 か所。暫定 5N）。preload_n で上書きできる（比較用）。
     """
     if _CTX["p"] and preload_n is None:
         return _CTX["p"]

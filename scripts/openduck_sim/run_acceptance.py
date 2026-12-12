@@ -41,6 +41,10 @@ def overall(results: list[CaseResult]) -> dict:
         return rs, all(r.ok for r in rs)
 
     out = {}
+    base = [
+        r for r in results if not r.id.endswith("'")
+    ]  # B1'・B2' は追加ケース（運用上限 0.2 g）
+    results_all, results = results, base
     for g in "ABD":
         rs, ok = grp(g)
         out[g] = {"ok": ok, "ng": [r.id for r in rs if not r.ok]}
@@ -54,6 +58,14 @@ def overall(results: list[CaseResult]) -> dict:
         "ng": [r.id for r in results if r.id.startswith("E1") and r.ok is False],
     }
     out["adopt"] = out["A"]["ok"] and out["B"]["ok"] and out["D"]["ok"]
+    # 暫定決定（予荷重 5N・運用 0.2 g 以下）: B1・B2（0.3 g）の NG を許容し、B1'・B2'（0.2 g）で見る
+    bop = [
+        r
+        for r in results_all
+        if r.id in ("B1'", "B2'", "B3", "B4") and r.ok is not None
+    ]
+    out["B_op"] = {"ok": all(r.ok for r in bop), "ng": [r.id for r in bop if not r.ok]}
+    out["adopt_op"] = out["A"]["ok"] and out["B_op"]["ok"] and out["D"]["ok"]
     return out
 
 
@@ -121,6 +133,9 @@ def tables(
         f"- E1 机上との一致: {'OK' if summary['E']['ok'] else '**NG**（' + '、'.join(summary['E']['ng']) + '）'}"
     )
     out.append(
+        f"- B 通常走行（暫定: B1・B2 を許容し、運用 0.2 g 以下の B1'・B2' で見る）: {'OK' if summary['B_op']['ok'] else '**NG**（' + '、'.join(summary['B_op']['ng']) + '）'}"
+    )
+    out.append(
         f"- **A・B・D の判定: {'すべて OK → 配置 D を採用して BOM へ' if summary['adopt'] else 'NG あり → 配置 D は、そのままでは採用できない'}**"
     )
     return "\n".join(out)
@@ -141,12 +156,15 @@ def main() -> None:
         help="予荷重 [N]（既定: 現行の D_PRELOAD_N）",
     )
     ap.add_argument(
+        "--shape", default="box", choices=("box", "hull"), help="機体の衝突形状"
+    )
+    ap.add_argument(
         "--suffix",
         default="",
         help="出力ファイル名の後ろ（例: -preload5N。旧条件の結果用）",
     )
     a = ap.parse_args()
-    env = default_env(quick=a.quick, preload_n=a.preload)
+    env = default_env(quick=a.quick, preload_n=a.preload, shape=a.shape)
     c = CRITERIA
     conds = conditions(
         env.p,

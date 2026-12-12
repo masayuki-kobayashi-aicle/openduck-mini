@@ -26,13 +26,12 @@ KNOWN_NG = {
     "A2-動き-nose_down": "電源オフで車輪が自由に回り、坂を転がる。機械的なブレーキ（またはセルフロックする減速機）が要る",
     "A2-動き-nose_up": "同上（後ろ向きに転がり下る）",
     "D6-坂-動き": "A2 と同じ基準・同じ結果",
-    "C1-前進": "予荷重 10N では、5mm も越えない（成功率 0%）。キャスター 2 個が静荷重の約 8 割（20N）を受け、車輪の荷重が足りない。予荷重 5N では 100% だった",
-    "C1-後退": "同上（後退）",
-    "C2": "予荷重 10N では、10mm も越えない（成功率 0%。5N では 100%）。浮かない（B1・B2）と両立する予荷重は、6〜10N の掃引では見つからなかった（docs/wheel-sim/preload-sweep.md）",
+    "B1": "ばね予荷重 5N（暫定。2026-12-12 のオーナー決定: 運用の加減速は 0.2 g 以下）では、0.22 g で支えが浮く。10N なら浮かないが、5mm・10mm の敷居を越えない（docs/wheel-sim/preload-sweep.md）。許容した NG",
+    "B2": "同上（減速側）",
 }
 SMOKE_IDS = [
     "A1", "A2-転倒-nose_down", "A2-動き-nose_down", "A2-転倒-nose_up", "A2-動き-nose_up", "A2-転倒-side", "A2-動き-side", "A3",
-    "B1", "B2", "B3", "B4",
+    "B1", "B2", "B1'", "B2'", "B3", "B4",
     "C1-前進", "C1-後退", "C2", "C3", "C4-15mm-前進", "C4-15mm-後退", "C4-20mm-前進", "C4-20mm-後退", "C5",
     "D1", "D2", "D3", "D4", "D5", "D6-脚", "D6-坂-転倒", "D6-坂-動き",
 ]  # fmt: skip
@@ -119,14 +118,14 @@ def test_layout_d_matches_the_approved_configuration():
 
 
 def test_layout_d_preload_is_the_single_defined_value():
-    """予荷重は sim_conditions.D_PRELOAD_N の 1 か所（2026-12-12 に 5N → 10N）。旧値は比較用にだけ残す。"""
+    """予荷重は sim_conditions.D_PRELOAD_N の 1 か所（暫定 5N。10N は比較用に残す）。"""
     from openduck_sim import sim_conditions as sc
 
-    assert (sc.D_PRELOAD_N, sc.D_PRELOAD_N_OLD) == (10.0, 5.0)
+    assert (sc.D_PRELOAD_N, sc.D_PRELOAD_N_COMPARE) == (5.0, 10.0)
     p = acc.po.layout_d()
     assert p.caster_spring * p.caster_preload == pytest.approx(sc.D_PRELOAD_N)
-    old = acc.po.layout_d(preload_n=sc.D_PRELOAD_N_OLD)
-    assert old.caster_spring * old.caster_preload == pytest.approx(5.0)
+    alt = acc.po.layout_d(preload_n=sc.D_PRELOAD_N_COMPARE)
+    assert alt.caster_spring * alt.caster_preload == pytest.approx(10.0)
 
 
 def test_conditions_are_recorded_with_basis_and_match_the_model():
@@ -136,7 +135,7 @@ def test_conditions_are_recorded_with_basis_and_match_the_model():
     conds = sc.conditions(env.p, env.duck, env.servo, sweeps={"速度": [0.1]})
     by = {c.key: c for c in conds}
     assert all(c.basis == sc.ASSUME or c.basis.startswith("出典あり") for c in conds)
-    assert by["バネの予荷重（キャスター 1 個の静荷重）"].value == pytest.approx(10.0)
+    assert by["バネの予荷重（キャスター 1 個の静荷重）"].value == pytest.approx(5.0)
     assert by["バネの予荷重（キャスター 1 個の静荷重）"].basis == "仮定"
     assert by["機体の質量"].sourced and not by["車輪と床の摩擦係数 μ"].sourced
     assert by["停動電流"].basis == "仮定"  # 使うサーボは 1:191（電流の出典なし）
@@ -173,7 +172,6 @@ def test_sill_time_limit_scales_with_slow_approach():
     """遅い接近速度（0.06 m/s）を、時間切れで「越えられない」と数えない（長い軸間でも）。"""
     from openduck_sim.scenarios import cross_sill
 
-    # 打ち切り時間の試験なので、5mm を越える旧い予荷重（5N）で行う（10N は C1 が NG で、時間に関係なく越えない）
     env = acc.default_env(quick=True, preload_n=5.0)
     r = cross_sill(env.p, env.duck, env.servo, 0.005, 1, speed=0.06)
     assert r.passed
@@ -205,10 +203,77 @@ def test_sensitivity_flips_are_documented():
 
 
 # 全組み合わせ（slow）だけで NG になるもの、感度で変わるもの。docs/wheel-sim-acceptance.md と同じ
-KNOWN_NG_FULL: dict[str, str] = {}
-DOCUMENTED_SENSITIVE: dict[str, str] = {
-    "A2-動き-side": "横向きの坂で動くかが、重心位置 ±20mm と μ 0.6 で NG になる",
-    "B1": "加速で浮かないかが、機体質量 −20% で NG になる（軽いと、同じ予荷重で浮きやすい）",
-    "B2": "同上（減速側）",
-    "B3": "その場旋回の判定が、機体質量 −20% で変わる",
+KNOWN_NG_FULL: dict[str, str] = {
+    "E1-2": "減速の転倒限界が、机上値より 31% 低い（基準は ±30%）。バネ式キャスターが縮んで傾くため、剛体の机上式より早く荷重が抜ける。E1-1（加速）は −29.4% でぎりぎり OK",
 }
+DOCUMENTED_SENSITIVE: dict[str, str] = {
+    "C2": "10mm（前進）の成否が、バネ +50% と機体質量 −20% で NG になる。バネの硬さと質量は実測が要る",
+    "B1'": "0.2 g で浮かないかが、機体質量 +20% と重心 −20mm で NG になる（浮き始めが 0.22 g で、余裕が小さい）",
+    "B2'": "同上（減速側。機体質量 +20% と重心 +20mm）",
+}
+
+
+# ---- 実形状（上流 STL の凸包）-------------------------------------------------------------
+
+
+def test_hull_data_matches_the_inertial_data_and_is_small():
+    import json
+
+    from openduck_sim import model
+
+    h = json.loads(model.HULLS.read_text())
+    d = json.loads(model.DATA.read_text())
+    assert h["pose"] == d["pose"]  # 同じ姿勢
+    assert set(h["bodies"]) == {b["name"] for b in d["bodies"]}  # 質量・慣性と同じ部品
+    assert h["max_hull_vert"] == 24 and h["n_hulls"] == 131
+    assert max(len(v) for hs in h["bodies"].values() for v in hs) <= 24
+    assert h["max_simplification_error_m"] < 0.005  # 元のメッシュとの最大の差 3.1 mm
+
+
+def test_hull_shape_keeps_mass_and_inertia():
+    """形状だけを差し替える。質量・慣性は、箱と同じ。"""
+    import mujoco
+    from dataclasses import replace
+
+    from openduck_sim.model import build_mjcf, load_duck
+
+    duck = load_duck()
+    p = acc.po.layout_d()
+    ms = []
+    for sh in ("box", "hull"):
+        for legs in (None, {"friction": 0.0}):
+            m = mujoco.MjModel.from_xml_string(
+                build_mjcf(replace(p, duck_shape=sh), duck, passive_legs=legs)
+            )
+            ms.append(float(m.body_subtreemass[m.body("chassis").id]))
+    assert max(ms) - min(ms) < 1e-6
+
+
+def test_hull_clearances_are_positive_at_rest():
+    """脚と車輪・デッキ・キャスターは、静止の姿勢で食い込まない。デッキと脚の隙間は 2.0 mm（箱と同じ）。"""
+    from openduck_sim.model import load_duck
+    from openduck_sim.run_hull_check import static_table
+
+    rows = {
+        (r["part"], r["target"]): r["gap_mm"]
+        for r in static_table(acc.po.layout_d(), load_duck())
+    }
+    assert rows[("脚", "wheel_l")] > 5 and rows[("脚", "wheel_r")] > 5
+    assert 1.0 < rows[("脚", "deck")] < 3.5
+    assert rows[("脚", "caster0")] > 30 and rows[("脚", "caster1")] > 30
+
+
+@pytest.mark.parametrize("cid", ["A1", "A3", "B1'", "B2'", "B3", "D1", "D6-脚"])
+def test_hull_shape_gives_the_same_verdict_as_box(cid):
+    envs = [acc.default_env(quick=True, shape=sh) for sh in ("box", "hull")]
+    groups = {
+        "A1": ["A1"],
+        "A3": ["A3"],
+        "B1'": ["B12"],
+        "B2'": ["B12"],
+        "B3": ["B3"],
+        "D1": ["D"],
+        "D6-脚": ["D"],
+    }[cid]
+    res = [{r.id: r for r in acc.evaluate(e, groups)}[cid] for e in envs]
+    assert res[0].ok == res[1].ok, (cid, res[0].value, res[1].value)
