@@ -305,6 +305,8 @@ def cross_sill(
     speed: float = 0.1,
     width: float = 0.06,
     t_max: float = 12.0,
+    ramp: float = 0.0,
+    soft: bool = False,
 ) -> StepResult:
     """敷居（幅 width、高さ height）を、速度 speed [m/s]（サーボの許す範囲）で乗り越えられるか。direction=+1 前進、-1 後退。"""
     lead = (
@@ -319,7 +321,7 @@ def cross_sill(
     )
     gap = 0.25
     sill_x = direction * (lead + gap + width / 2)
-    sim = Sim(p, duck, servo, steps=((sill_x, width, height),))
+    sim = Sim(p, duck, servo, steps=((sill_x, width, height, ramp, soft),))
     sim.settle(0.6)
     dt = sim.m.opt.timestep
     done_x = direction * (abs(sill_x) + width / 2 + rear + 0.05)
@@ -337,3 +339,48 @@ def cross_sill(
     return StepResult(
         t_pass is not None, t_pass, tq, servo.current(tq), None if t_pass else sim.x
     )
+
+
+def tips_on_slope(
+    p: CarriageParams, duck: Duck, alpha_deg: float, direction: str, t_run: float = 2.0
+) -> bool:
+    """傾斜 alpha_deg の坂に置いたとき（重力の向きを傾けて表す）、車輪を保持した状態で倒れるか。
+
+    direction: 'nose_down'（機首が坂の下）、'nose_up'、'side'（横向き）。車輪は、強いサーボで速度 0 に保持（滑り・転がりを除き、
+    転倒だけを見る）。キャスターは滑る球（摩擦 0.03）なので、坂を下る向きの滑りは、転倒の判定に含めない（ピッチ・ロールの大きさで見る）。
+    倒れた = 機体の傾きが 30° を超えた。
+    """
+    q = ideal_params(p)
+    sim = Sim(q, duck, ideal_servo())
+    a = math.radians(alpha_deg)
+    u = {"nose_down": (1.0, 0.0), "nose_up": (-1.0, 0.0), "side": (0.0, 1.0)}[direction]
+    sim.m.opt.gravity[:] = (
+        G * math.sin(a) * u[0],
+        G * math.sin(a) * u[1],
+        -G * math.cos(a),
+    )
+    # 滑らないように、キャスターにも摩擦を持たせる（転倒だけを見る）
+    for n in sim.supports:
+        sim.m.geom_friction[sim.m.geom(n).id][0] = 3.0
+    dt = sim.m.opt.timestep
+    worst = 0.0
+    for _ in range(int(t_run / dt)):
+        sim.step(0.0, 0.0)
+        worst = max(worst, abs(sim.pitch_deg), abs(sim.roll_deg))
+    return worst > 30.0
+
+
+def slope_threshold(
+    p: CarriageParams, duck: Duck, direction: str, tol: float = 0.5
+) -> float:
+    """倒れ始める坂の角度 [°]（二分法。傾きが 30° を超えたら倒れたとする）。1° でも倒れるなら 0。"""
+    if tips_on_slope(p, duck, 1.0, direction):
+        return 0.0
+    lo, hi = 1.0, 70.0
+    while hi - lo > tol:
+        mid = 0.5 * (lo + hi)
+        if tips_on_slope(p, duck, mid, direction):
+            hi = mid
+        else:
+            lo = mid
+    return 0.5 * (lo + hi)

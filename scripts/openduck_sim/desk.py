@@ -132,18 +132,19 @@ def clearances(p: CarriageParams, duck: Duck) -> dict:
     leg_low = z_base + legs["min"][2]
     leg_rear = dx + legs["min"][0]
     # 車輪（x: ±r、y: track/2 ± 幅/2）と、脚の部品の箱との、y 方向の間隔（x が重なるものだけ）
-    wheel_outer = p.track / 2 + p.wheel_halfwidth
+    w0, w1 = p.track / 2 - p.wheel_halfwidth, p.track / 2 + p.wheel_halfwidth
     gaps = []
     for name, bb in duck.leg_parts.items():
         x0, x1 = dx + bb["min"][0], dx + bb["max"][0]
-        y_in = min(
-            abs(bb["min"][1]), abs(bb["max"][1])
-        )  # 左脚の箱の、体の中心に近いほうの y
+        y_lo, y_hi = (
+            bb["min"][1],
+            bb["max"][1],
+        )  # 左脚の箱の y の範囲（左の車輪と比べる）
         z0 = z_base + bb["min"][2]
         if (
             x1 > -p.wheel_r and x0 < p.wheel_r and z0 < 2 * p.wheel_r
         ):  # 車輪と、x・z が重なる
-            gaps.append(y_in - wheel_outer)
+            gaps.append(max(w0 - y_hi, y_lo - w1))  # 負なら、y が重なる（干渉）
     rear_support = min([0.0] + list(p.caster_xs))
     # 後ろへ倒れる向き（機首上げ）に、後ろの支えを軸に回したとき、脚が床に着く角度
     corners = []
@@ -184,3 +185,34 @@ def max_wheel_step(wheel_r: float, mu: float) -> float:
     よって h ≤ r·(1 − 1/√(1+μ²))。他の部品が押してくれる分は含まない（車輪が先頭のときの下限）。
     """
     return wheel_r * (1.0 - 1.0 / math.sqrt(1.0 + mu * mu))
+
+
+def static_stability(p: CarriageParams, duck: Duck) -> dict:
+    """電源オフ（サーボのトルクなし、車輪は固定されているとみなす）の静的な安定。
+
+    余裕 d [mm]: 重心の足元から、接地点の凸包の辺までの水平距離（前・後・横、最も近い辺）。
+    傾斜面で倒れない最大角: 斜面の向きごとに atan(d/h)（h: 重心高さ）。滑り・車輪の転がりは含まない（別に見る）。
+    重心高さ h・位置は、機体の脚を後ろへ水平に伸ばした姿勢のもの（脚の関節はロックされている前提）。
+    """
+    cx, cz, mass = static_com(p, duck)
+    poly = hull(support_points(p))
+    o = (cx, 0.0)
+    d_front = ray_distance(poly, o, (1.0, 0.0))
+    d_back = ray_distance(poly, o, (-1.0, 0.0))
+    d_side = ray_distance(poly, o, (0.0, 1.0))
+    d_min = edge_distance(poly, o) if d_front > 0 and d_back > 0 else 0.0
+
+    def ang(d):
+        return math.degrees(math.atan2(d, cz))
+
+    return {
+        "margin_front_mm": d_front * 1000,
+        "margin_back_mm": d_back * 1000,
+        "margin_side_mm": d_side * 1000,
+        "margin_min_mm": d_min * 1000,
+        "slope_nose_down_deg": ang(d_front),  # 機首を下にして坂に置いたとき
+        "slope_nose_up_deg": ang(d_back),
+        "slope_sideways_deg": ang(d_side),
+        "slope_worst_deg": ang(d_min),
+        "com_height_mm": cz * 1000,
+    }

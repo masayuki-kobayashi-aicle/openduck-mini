@@ -257,6 +257,54 @@ class DynamicsTest(unittest.TestCase):
 
 
 @unittest.skipUnless(HAVE_MUJOCO, "mujoco がない")
+@unittest.skipUnless(HAVE_MUJOCO, "mujoco が必要")
+class StaticStabilityTest(unittest.TestCase):
+    """電源オフの静的安定（台車の支持多角形と重心）。"""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.duck = model.load_duck()
+
+    def test_front_caster_layout_is_weak_backwards(self):
+        p = model.CarriageParams(caster_xs=(0.12,), com_offset=0.04)
+        s = desk.static_stability(p, self.duck)
+        self.assertGreater(s["margin_min_mm"], 0)
+        self.assertLess(s["slope_nose_up_deg"], s["slope_nose_down_deg"])
+
+    def test_wide_track_improves_side_margin(self):
+        base = dict(caster_xs=(-0.12, 0.12), com_offset=0.0)
+        narrow = desk.static_stability(
+            model.CarriageParams(track=0.11, **base), self.duck
+        )
+        wide = desk.static_stability(
+            model.CarriageParams(track=0.28, **base), self.duck
+        )
+        self.assertGreater(wide["slope_sideways_deg"], narrow["slope_sideways_deg"])
+
+    def test_longer_caster_span_improves_pitch_margin(self):
+        s = [
+            desk.static_stability(
+                model.CarriageParams(caster_xs=(-L, L), com_offset=0.0), self.duck
+            )
+            for L in (0.08, 0.16)
+        ]
+        self.assertGreater(s[1]["slope_nose_down_deg"], s[0]["slope_nose_down_deg"])
+
+    def test_tips_on_slope_matches_analytic_for_front_caster(self):
+        p = model.CarriageParams(caster_xs=(0.12,), com_offset=0.04)
+        s = desk.static_stability(p, self.duck)
+        self.assertFalse(
+            scenarios.tips_on_slope(
+                p, self.duck, s["slope_nose_up_deg"] - 4.0, "nose_up"
+            )
+        )
+        self.assertTrue(
+            scenarios.tips_on_slope(
+                p, self.duck, s["slope_nose_up_deg"] + 4.0, "nose_up"
+            )
+        )
+
+
 class RenderHelpersTest(unittest.TestCase):
     """動画用の補助。描画（EGL）には依存しない。"""
 

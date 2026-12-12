@@ -1,0 +1,2076 @@
+{
+ "static": [
+  {
+   "name": "F1 (PR#42 推奨: 前に1個, c=+40mm, 径80)",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     0.12
+    ],
+    "com_offset": 0.04
+   },
+   "margin_front_mm": 80.00000008212274,
+   "margin_back_mm": 39.99999991787726,
+   "margin_side_mm": 36.66666670430626,
+   "margin_min_mm": 33.332376873673915,
+   "slope_nose_down_deg": 25.282687119786285,
+   "slope_nose_up_deg": 13.287742224817183,
+   "slope_sideways_deg": 12.215112417550634,
+   "slope_worst_deg": 11.133406809201679,
+   "com_height_mm": 169.3737522233989,
+   "desk_accel_g": 0.23616410094710816,
+   "desk_brake_g": 0.47232820334879955,
+   "sim_tip_accel_g": 0.17401179042431192,
+   "sim_tip_brake_g": 0.4091533073713048,
+   "sim_slope_nose_down_deg": 23.775390625,
+   "sim_slope_nose_up_deg": 12.724609375,
+   "sim_slope_side_deg": 12.994140625,
+   "wheel_leg_gap_mm": 5.199999999999997,
+   "leg_lowest_mm": 70.6
+  },
+  {
+   "name": "S2-k2000 (PR#42: 径80, rc12.5, L120, 狭)",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 2000,
+    "caster_preload": 0.0025,
+    "caster_travel": 0.02
+   },
+   "margin_front_mm": 120.00000006389084,
+   "margin_back_mm": 119.99999993610916,
+   "margin_side_mm": 54.999999970716694,
+   "margin_min_mm": 49.99856523256521,
+   "slope_nose_down_deg": 35.53444587013979,
+   "slope_nose_up_deg": 35.53444584128423,
+   "slope_sideways_deg": 18.125440541329688,
+   "slope_worst_deg": 16.57169013180898,
+   "com_height_mm": 168.02003767879708,
+   "desk_accel_g": 0.7142005298529479,
+   "desk_brake_g": 0.7142005306134624,
+   "sim_tip_accel_g": 0.49547107941513746,
+   "sim_tip_brake_g": 0.48356517982288477,
+   "sim_slope_nose_down_deg": 28.896484375,
+   "sim_slope_nose_up_deg": 28.896484375,
+   "sim_slope_side_deg": 15.958984375,
+   "wheel_leg_gap_mm": 5.199999999999997,
+   "leg_lowest_mm": 70.6
+  },
+  {
+   "name": "A: 径80, rc20, L80, k1000, 広",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "margin_front_mm": 80.00000006389084,
+   "margin_back_mm": 79.99999993610916,
+   "margin_side_mm": 139.99999988819104,
+   "margin_min_mm": 69.45945131448396,
+   "slope_nose_down_deg": 25.4496283326665,
+   "slope_nose_up_deg": 25.449628297156202,
+   "slope_sideways_deg": 39.78818982879267,
+   "slope_worst_deg": 22.45012771114513,
+   "com_height_mm": 168.10366547675744,
+   "desk_accel_g": 0.47589682062685434,
+   "desk_brake_g": 0.47589682138699047,
+   "sim_tip_accel_g": 0.2811648867545872,
+   "sim_tip_brake_g": 0.27818841185652393,
+   "sim_slope_nose_down_deg": 13.533203125,
+   "sim_slope_nose_up_deg": 13.533203125,
+   "sim_slope_side_deg": 35.365234375,
+   "wheel_leg_gap_mm": 9.000000000000007,
+   "leg_lowest_mm": 70.6
+  },
+  {
+   "name": "A': A のトレッド狭",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "margin_front_mm": 80.00000006389084,
+   "margin_back_mm": 79.99999993610916,
+   "margin_side_mm": 54.999999956075044,
+   "margin_min_mm": 45.322305794769214,
+   "slope_nose_down_deg": 25.4496283326665,
+   "slope_nose_up_deg": 25.449628297156202,
+   "slope_sideways_deg": 18.117012797466188,
+   "slope_worst_deg": 15.088706791365766,
+   "com_height_mm": 168.10366547675744,
+   "desk_accel_g": 0.47589682062685434,
+   "desk_brake_g": 0.47589682138699047,
+   "sim_tip_accel_g": 0.2692589871623343,
+   "sim_tip_brake_g": 0.2737236995094291,
+   "sim_slope_nose_down_deg": 13.533203125,
+   "sim_slope_nose_up_deg": 13.533203125,
+   "sim_slope_side_deg": 14.341796875,
+   "wheel_leg_gap_mm": 5.199999999999997,
+   "leg_lowest_mm": 70.6
+  },
+  {
+   "name": "B: 径80, rc30, L80, k1000, 広",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "margin_front_mm": 80.00000006389084,
+   "margin_back_mm": 79.99999993610916,
+   "margin_side_mm": 139.99999988819104,
+   "margin_min_mm": 69.45945131448396,
+   "slope_nose_down_deg": 25.427526563804783,
+   "slope_nose_up_deg": 25.427526528316758,
+   "slope_sideways_deg": 39.76017331874788,
+   "slope_worst_deg": 22.430024992520686,
+   "com_height_mm": 168.27092107267808,
+   "desk_accel_g": 0.47542379530659534,
+   "desk_brake_g": 0.47542379606597596,
+   "sim_tip_accel_g": 0.30795316083715596,
+   "sim_tip_brake_g": 0.29307078634684,
+   "sim_slope_nose_down_deg": 14.072265625,
+   "sim_slope_nose_up_deg": 14.072265625,
+   "sim_slope_side_deg": 35.365234375,
+   "wheel_leg_gap_mm": 9.000000000000007,
+   "leg_lowest_mm": 70.6
+  },
+  {
+   "name": "C: 径100, rc30, L120, k1000, 広",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "margin_front_mm": 120.00000006389084,
+   "margin_back_mm": 119.99999993610915,
+   "margin_side_mm": 139.9999999254607,
+   "margin_min_mm": 91.11079223532604,
+   "slope_nose_down_deg": 32.593520975267616,
+   "slope_nose_up_deg": 32.593520947578185,
+   "slope_sideways_deg": 36.72030985774668,
+   "slope_worst_deg": 25.893971467343828,
+   "com_height_mm": 187.68552648695587,
+   "desk_accel_g": 0.6393673618964387,
+   "desk_brake_g": 0.6393673625772675,
+   "sim_tip_accel_g": 0.4225474444125893,
+   "sim_tip_brake_g": 0.41064154482033643,
+   "sim_slope_nose_down_deg": 23.775390625,
+   "sim_slope_nose_up_deg": 23.775390625,
+   "sim_slope_side_deg": 32.669921875,
+   "wheel_leg_gap_mm": 9.000000000000007,
+   "leg_lowest_mm": 90.60000000000001
+  },
+  {
+   "name": "D: 径100, rc30, L160, k1000, 広",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.16,
+     0.16
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "margin_front_mm": 160.00000006389084,
+   "margin_back_mm": 159.99999993610916,
+   "margin_side_mm": 139.99999994409555,
+   "margin_min_mm": 105.3607372168905,
+   "slope_nose_down_deg": 40.44725403517862,
+   "slope_nose_up_deg": 40.447254012587706,
+   "slope_sideways_deg": 36.720309861401724,
+   "slope_worst_deg": 29.30848066419172,
+   "com_height_mm": 187.68552648695587,
+   "desk_accel_g": 0.8524898159753899,
+   "desk_brake_g": 0.8524898166562185,
+   "sim_tip_accel_g": 0.5996477008473496,
+   "sim_tip_brake_g": 0.5862535638060653,
+   "sim_slope_nose_down_deg": 34.287109375,
+   "sim_slope_nose_up_deg": 34.287109375,
+   "sim_slope_side_deg": 32.669921875,
+   "wheel_leg_gap_mm": 9.000000000000007,
+   "leg_lowest_mm": 90.60000000000001
+  },
+  {
+   "name": "E: 径100, rc30, L120, k300, 広",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 300,
+    "caster_preload": 0.016666666666666666,
+    "caster_travel": 0.04166666666666667
+   },
+   "margin_front_mm": 120.00000006389084,
+   "margin_back_mm": 119.99999993610915,
+   "margin_side_mm": 139.9999999254607,
+   "margin_min_mm": 91.11079223532604,
+   "slope_nose_down_deg": 32.620576522028834,
+   "slope_nose_up_deg": 32.62057649432733,
+   "slope_sideways_deg": 36.748878872976896,
+   "slope_worst_deg": 25.917394266532025,
+   "com_height_mm": 187.4903893831952,
+   "desk_accel_g": 0.6400328055794456,
+   "desk_brake_g": 0.6400328062609829,
+   "sim_tip_accel_g": 0.337717909817788,
+   "sim_tip_brake_g": 0.3987356452280836,
+   "sim_slope_nose_down_deg": 19.462890625,
+   "sim_slope_nose_up_deg": 19.462890625,
+   "sim_slope_side_deg": 28.357421875,
+   "wheel_leg_gap_mm": 9.000000000000007,
+   "leg_lowest_mm": 90.60000000000001
+  }
+ ],
+ "sill": [
+  {
+   "name": "F1 (PR#42 推奨: 前に1個, c=+40mm, 径80)",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     0.12
+    ],
+    "com_offset": 0.04
+   },
+   "h": 0.005,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "F1 (PR#42 推奨: 前に1個, c=+40mm, 径80)",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     0.12
+    ],
+    "com_offset": 0.04
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "F1 (PR#42 推奨: 前に1個, c=+40mm, 径80)",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     0.12
+    ],
+    "com_offset": 0.04
+   },
+   "h": 0.015,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "F1 (PR#42 推奨: 前に1個, c=+40mm, 径80)",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     0.12
+    ],
+    "com_offset": 0.04
+   },
+   "h": 0.02,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "F1 (PR#42 推奨: 前に1個, c=+40mm, 径80)",
+   "case": "mu0.6",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     0.12
+    ],
+    "com_offset": 0.04,
+    "mu_wheel": 0.6
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "F1 (PR#42 推奨: 前に1個, c=+40mm, 径80)",
+   "case": "mu1.2",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     0.12
+    ],
+    "com_offset": 0.04,
+    "mu_wheel": 1.2
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "F1 (PR#42 推奨: 前に1個, c=+40mm, 径80)",
+   "case": "ramp10",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     0.12
+    ],
+    "com_offset": 0.04
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.01
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "F1 (PR#42 推奨: 前に1個, c=+40mm, 径80)",
+   "case": "ramp20",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     0.12
+    ],
+    "com_offset": 0.04
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.02
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "F1 (PR#42 推奨: 前に1個, c=+40mm, 径80)",
+   "case": "soft",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     0.12
+    ],
+    "com_offset": 0.04
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "soft": true
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "S2-k2000 (PR#42: 径80, rc12.5, L120, 狭)",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 2000,
+    "caster_preload": 0.0025,
+    "caster_travel": 0.02
+   },
+   "h": 0.005,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "S2-k2000 (PR#42: 径80, rc12.5, L120, 狭)",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 2000,
+    "caster_preload": 0.0025,
+    "caster_travel": 0.02
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "S2-k2000 (PR#42: 径80, rc12.5, L120, 狭)",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 2000,
+    "caster_preload": 0.0025,
+    "caster_travel": 0.02
+   },
+   "h": 0.015,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "S2-k2000 (PR#42: 径80, rc12.5, L120, 狭)",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 2000,
+    "caster_preload": 0.0025,
+    "caster_travel": 0.02
+   },
+   "h": 0.02,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "S2-k2000 (PR#42: 径80, rc12.5, L120, 狭)",
+   "case": "mu0.6",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.6,
+    "caster_spring": 2000,
+    "caster_preload": 0.0025,
+    "caster_travel": 0.02
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "S2-k2000 (PR#42: 径80, rc12.5, L120, 狭)",
+   "case": "mu1.2",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 1.2,
+    "caster_spring": 2000,
+    "caster_preload": 0.0025,
+    "caster_travel": 0.02
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "S2-k2000 (PR#42: 径80, rc12.5, L120, 狭)",
+   "case": "ramp10",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 2000,
+    "caster_preload": 0.0025,
+    "caster_travel": 0.02
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.01
+   },
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "S2-k2000 (PR#42: 径80, rc12.5, L120, 狭)",
+   "case": "ramp20",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 2000,
+    "caster_preload": 0.0025,
+    "caster_travel": 0.02
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.02
+   },
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "S2-k2000 (PR#42: 径80, rc12.5, L120, 狭)",
+   "case": "soft",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.0125,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 2000,
+    "caster_preload": 0.0025,
+    "caster_travel": 0.02
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "soft": true
+   },
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "A: 径80, rc20, L80, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.005,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A: 径80, rc20, L80, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A: 径80, rc20, L80, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.015,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "A: 径80, rc20, L80, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.02,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "A: 径80, rc20, L80, k1000, 広",
+   "case": "mu0.6",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.6,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "A: 径80, rc20, L80, k1000, 広",
+   "case": "mu1.2",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 1.2,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A: 径80, rc20, L80, k1000, 広",
+   "case": "ramp10",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.01
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A: 径80, rc20, L80, k1000, 広",
+   "case": "ramp20",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.02
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A: 径80, rc20, L80, k1000, 広",
+   "case": "soft",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "soft": true
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A': A のトレッド狭",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.005,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A': A のトレッド狭",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A': A のトレッド狭",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.015,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "A': A のトレッド狭",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.02,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "A': A のトレッド狭",
+   "case": "mu0.6",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.6,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A': A のトレッド狭",
+   "case": "mu1.2",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 1.2,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A': A のトレッド狭",
+   "case": "ramp10",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.01
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A': A のトレッド狭",
+   "case": "ramp20",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.02
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "A': A のトレッド狭",
+   "case": "soft",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.02,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.11,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "soft": true
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "B: 径80, rc30, L80, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.005,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "B: 径80, rc30, L80, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "B: 径80, rc30, L80, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.015,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "B: 径80, rc30, L80, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.02,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "B: 径80, rc30, L80, k1000, 広",
+   "case": "mu0.6",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.6,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    true
+   ]
+  },
+  {
+   "name": "B: 径80, rc30, L80, k1000, 広",
+   "case": "mu1.2",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 1.2,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "B: 径80, rc30, L80, k1000, 広",
+   "case": "ramp10",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.01
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "B: 径80, rc30, L80, k1000, 広",
+   "case": "ramp20",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.02
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "B: 径80, rc30, L80, k1000, 広",
+   "case": "soft",
+   "kw": {
+    "wheel_r": 0.04,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.08,
+     0.08
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "soft": true
+   },
+   "ok": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "C: 径100, rc30, L120, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.005,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "C: 径100, rc30, L120, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "C: 径100, rc30, L120, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.015,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "C: 径100, rc30, L120, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.02,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "C: 径100, rc30, L120, k1000, 広",
+   "case": "mu0.6",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.6,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "C: 径100, rc30, L120, k1000, 広",
+   "case": "mu1.2",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 1.2,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "C: 径100, rc30, L120, k1000, 広",
+   "case": "ramp10",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.01
+   },
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "C: 径100, rc30, L120, k1000, 広",
+   "case": "ramp20",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.02
+   },
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "C: 径100, rc30, L120, k1000, 広",
+   "case": "soft",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "soft": true
+   },
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "D: 径100, rc30, L160, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.16,
+     0.16
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.005,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "D: 径100, rc30, L160, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.16,
+     0.16
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "D: 径100, rc30, L160, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.16,
+     0.16
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.015,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "D: 径100, rc30, L160, k1000, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.16,
+     0.16
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.02,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "D: 径100, rc30, L160, k1000, 広",
+   "case": "mu0.6",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.16,
+     0.16
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.6,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "D: 径100, rc30, L160, k1000, 広",
+   "case": "mu1.2",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.16,
+     0.16
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 1.2,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "D: 径100, rc30, L160, k1000, 広",
+   "case": "ramp10",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.16,
+     0.16
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.01
+   },
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "D: 径100, rc30, L160, k1000, 広",
+   "case": "ramp20",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.16,
+     0.16
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.02
+   },
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "D: 径100, rc30, L160, k1000, 広",
+   "case": "soft",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.16,
+     0.16
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 1000,
+    "caster_preload": 0.005,
+    "caster_travel": 0.030000000000000002
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "soft": true
+   },
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "E: 径100, rc30, L120, k300, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 300,
+    "caster_preload": 0.016666666666666666,
+    "caster_travel": 0.04166666666666667
+   },
+   "h": 0.005,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "E: 径100, rc30, L120, k300, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 300,
+    "caster_preload": 0.016666666666666666,
+    "caster_travel": 0.04166666666666667
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "E: 径100, rc30, L120, k300, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 300,
+    "caster_preload": 0.016666666666666666,
+    "caster_travel": 0.04166666666666667
+   },
+   "h": 0.015,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "E: 径100, rc30, L120, k300, 広",
+   "case": "hard",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 300,
+    "caster_preload": 0.016666666666666666,
+    "caster_travel": 0.04166666666666667
+   },
+   "h": 0.02,
+   "sill_kw": {},
+   "ok": [
+    false,
+    false,
+    false
+   ]
+  },
+  {
+   "name": "E: 径100, rc30, L120, k300, 広",
+   "case": "mu0.6",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.6,
+    "caster_spring": 300,
+    "caster_preload": 0.016666666666666666,
+    "caster_travel": 0.04166666666666667
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "E: 径100, rc30, L120, k300, 広",
+   "case": "mu1.2",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 1.2,
+    "caster_spring": 300,
+    "caster_preload": 0.016666666666666666,
+    "caster_travel": 0.04166666666666667
+   },
+   "h": 0.01,
+   "sill_kw": {},
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "E: 径100, rc30, L120, k300, 広",
+   "case": "ramp10",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 300,
+    "caster_preload": 0.016666666666666666,
+    "caster_travel": 0.04166666666666667
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.01
+   },
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "E: 径100, rc30, L120, k300, 広",
+   "case": "ramp20",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 300,
+    "caster_preload": 0.016666666666666666,
+    "caster_travel": 0.04166666666666667
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "ramp": 0.02
+   },
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "name": "E: 径100, rc30, L120, k300, 広",
+   "case": "soft",
+   "kw": {
+    "wheel_r": 0.05,
+    "caster_r": 0.03,
+    "caster_xs": [
+     -0.12,
+     0.12
+    ],
+    "com_offset": 0.0,
+    "track": 0.28,
+    "mu_wheel": 0.8,
+    "caster_spring": 300,
+    "caster_preload": 0.016666666666666666,
+    "caster_travel": 0.04166666666666667
+   },
+   "h": 0.01,
+   "sill_kw": {
+    "soft": true
+   },
+   "ok": [
+    false,
+    true,
+    true
+   ]
+  }
+ ]
+}

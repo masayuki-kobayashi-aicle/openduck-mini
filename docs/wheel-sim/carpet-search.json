@@ -1,0 +1,7454 @@
+[
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.04,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.045,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.0125,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.02,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   true,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.08,
+    0.08
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.12,
+    0.12
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.03166666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 300,
+   "caster_preload": 0.016666666666666666,
+   "caster_travel": 0.04166666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.02
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 1000,
+   "caster_preload": 0.005,
+   "caster_travel": 0.030000000000000002
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   true,
+   true
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.016666666666666666
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.005,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ },
+ {
+  "kw": {
+   "wheel_r": 0.05,
+   "caster_r": 0.03,
+   "caster_xs": [
+    -0.16,
+    0.16
+   ],
+   "com_offset": 0.0,
+   "track": 0.28,
+   "mu_wheel": 0.8,
+   "caster_spring": 3000,
+   "caster_preload": 0.0016666666666666668,
+   "caster_travel": 0.02666666666666667
+  },
+  "h": 0.01,
+  "sill_kw": {},
+  "ok": [
+   false,
+   false,
+   false
+  ]
+ }
+]

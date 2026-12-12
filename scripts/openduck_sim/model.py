@@ -161,7 +161,7 @@ def _visual_geoms(p: CarriageParams, duck: Duck) -> str:
 def build_mjcf(
     p: CarriageParams,
     duck: Duck,
-    steps: tuple[tuple[float, float, float], ...] = (),
+    steps: tuple[tuple, ...] = (),
     servo_forcerange: float = 100.0,
     armature: float = 0.0,
     start_x: float = 0.0,
@@ -211,10 +211,28 @@ def build_mjcf(
         f'<geom type="box" size="0.012 0.0115 0.0143" pos="0 {s * (p.track / 2 - 0.02):.4f} {deck_z - 0.0143 - 0.003:.4f}" mass="{p.servo_mass}" contype="0" conaffinity="0"/>'
         for s in (1, -1)
     )
-    step_geoms = "".join(
-        f'<geom name="step{i}" type="box" size="{w / 2} 0.5 {h / 2}" pos="{x} 0 {h / 2}" friction="1.0 0.005 0.0001" solref="0.004 1"/>'
-        for i, (x, w, h) in enumerate(steps)
-    )
+    step_geoms = ""
+    for i, st in enumerate(steps):
+        x, w, h = st[:3]
+        ramp = (
+            st[3] if len(st) > 3 else 0.0
+        )  # 手前に、長さ ramp のスロープ（縁の面取り・毛足の近似）
+        soft = (
+            st[4] if len(st) > 4 else False
+        )  # やわらかい接触（カーペットの沈みの近似）
+        solref = "0.02 1" if soft else "0.004 1"
+        step_geoms += (
+            f'<geom name="step{i}" type="box" size="{w / 2} 0.5 {h / 2}" pos="{x} 0 {h / 2}" '
+            f'friction="1.0 0.005 0.0001" solref="{solref}"/>'
+        )
+        if ramp > 0:
+            ln = math.hypot(ramp, h)
+            ang = math.degrees(math.atan2(h, ramp))
+            step_geoms += (
+                f'<geom name="stepramp{i}" type="box" size="{ln / 2} 0.5 0.002" '
+                f'pos="{x - w / 2 - ramp / 2} 0 {h / 2 - 0.002}" euler="0 {-ang} 0" '
+                f'friction="1.0 0.005 0.0001" solref="{solref}"/>'
+            )
     ticks = (
         "".join(
             f'<geom type="box" size="0.002 0.3 0.0005" pos="{x / 10:.1f} 0 0.0005" rgba="0.3 0.3 0.3 1" contype="0" conaffinity="0"/>'
