@@ -129,6 +129,35 @@ def layout(p: CarriageParams, duck: Duck) -> dict:
     }
 
 
+def _box(bb: dict, dx: float, dz: float, rgba: str, mirror: bool = False) -> str:
+    lo, hi = bb["min"], bb["max"]
+    y0, y1 = (-hi[1], -lo[1]) if mirror else (lo[1], hi[1])
+    c = (dx + (lo[0] + hi[0]) / 2, (y0 + y1) / 2, dz + (lo[2] + hi[2]) / 2)
+    h = ((hi[0] - lo[0]) / 2, (y1 - y0) / 2, (hi[2] - lo[2]) / 2)
+    return (
+        f'<geom type="box" size="{_fmt(h)}" pos="{_fmt(c)}" rgba="{rgba}" '
+        'contype="0" conaffinity="0" mass="0"/>'
+    )
+
+
+def _visual_geoms(p: CarriageParams, duck: Duck) -> str:
+    """動画用: 胴体・頭・脚の外形箱を、質量のない body に入れる（衝突・慣性に影響しない）。"""
+    lay = layout(p, duck)
+    dx, dz = lay["duck_x"], lay["base_z"]
+    out = [
+        _box(duck.bbox_trunk, dx, dz, "0.55 0.6 0.7 1"),
+        _box(duck.bbox_head, dx, dz, "0.95 0.8 0.2 1"),
+    ]
+    for bb in duck.leg_parts.values():
+        out.append(_box(bb, dx, dz, "0.9 0.5 0.15 1"))
+        out.append(_box(bb, dx, dz, "0.9 0.5 0.15 1", mirror=True))
+    return (
+        '<body name="vis"><inertial pos="0 0 0" mass="1e-9" diaginertia="1e-12 1e-12 1e-12"/>'
+        + "".join(out)
+        + "</body>"
+    )
+
+
 def build_mjcf(
     p: CarriageParams,
     duck: Duck,
@@ -136,8 +165,9 @@ def build_mjcf(
     servo_forcerange: float = 100.0,
     armature: float = 0.0,
     start_x: float = 0.0,
+    visual: bool = False,
 ) -> str:
-    """steps: (x の中心, 幅, 高さ) の敷居。y は ±0.5m。"""
+    """steps: (x の中心, 幅, 高さ) の敷居。y は ±0.5m。visual=True は、動画用の見た目の箱（衝突・質量なし）を足す。"""
     lay = layout(p, duck)
     r, rc = p.wheel_r, p.caster_r
     z0 = r  # 台車の原点の高さ（車輪軸）
@@ -185,11 +215,28 @@ def build_mjcf(
         f'<geom name="step{i}" type="box" size="{w / 2} 0.5 {h / 2}" pos="{x} 0 {h / 2}" friction="1.0 0.005 0.0001" solref="0.004 1"/>'
         for i, (x, w, h) in enumerate(steps)
     )
+    ticks = (
+        "".join(
+            f'<geom type="box" size="0.002 0.3 0.0005" pos="{x / 10:.1f} 0 0.0005" rgba="0.3 0.3 0.3 1" contype="0" conaffinity="0"/>'
+            for x in range(-20, 41)
+        )
+        if visual
+        else ""
+    )
+    vis_opts = (
+        '<visual><headlight ambient="0.5 0.5 0.5" diffuse="0.7 0.7 0.7" specular="0.1 0.1 0.1"/>'
+        '<global offwidth="640" offheight="400"/></visual>'
+        if visual
+        else ""
+    )
+    floor_rgba = ' rgba="0.82 0.84 0.86 1"' if visual else ""
     return f"""<mujoco model="duck_cart">
   <option timestep="0.0005" gravity="0 0 -{G}" integrator="implicitfast" cone="elliptic" impratio="5"/>
+  {vis_opts}
   <worldbody>
-    <geom name="floor" type="plane" size="20 5 0.1" friction="1.0 0.005 0.0001" solref="0.004 1"/>
+    <geom name="floor" type="plane" size="20 5 0.1" friction="1.0 0.005 0.0001" solref="0.004 1"{floor_rgba}/>
     {step_geoms}
+    {ticks}
     <body name="chassis" pos="{start_x} 0 {z0}">
       <freejoint name="root"/>
       <geom type="box" size="{p.deck_length / 2} {p.deck_halfwidth} 0.003" pos="0 0 {deck_z:.5f}" mass="{p.deck_mass}" contype="0" conaffinity="0"/>
@@ -197,6 +244,7 @@ def build_mjcf(
       {casters}
       {wheels}
       {"".join(body_lines)}
+      {_visual_geoms(p, duck) if visual else ""}
     </body>
   </worldbody>
   <actuator>{acts}</actuator>

@@ -23,6 +23,7 @@ class Sim:
         servo: Servo,
         steps=(),
         start_x: float = 0.0,
+        visual: bool = False,
     ):
         self.p, self.servo = p, servo
         self.m = mujoco.MjModel.from_xml_string(
@@ -33,6 +34,7 @@ class Sim:
                 servo_forcerange=servo.stall_nm,
                 armature=servo.armature,
                 start_x=start_x,
+                visual=visual,
             )
         )
         self.d = mujoco.MjData(self.m)

@@ -256,5 +256,62 @@ class DynamicsTest(unittest.TestCase):
         self.assertTrue(math.isfinite(q.kv))
 
 
+@unittest.skipUnless(HAVE_MUJOCO, "mujoco がない")
+class RenderHelpersTest(unittest.TestCase):
+    """動画用の補助。描画（EGL）には依存しない。"""
+
+    def test_visual_geoms_do_not_change_mass_or_com(self):
+        duck = model.load_duck()
+        p = model.CarriageParams(caster_xs=(0.12,), com_offset=0.04)
+        import mujoco
+
+        res = []
+        for vis in (False, True):
+            m = mujoco.MjModel.from_xml_string(model.build_mjcf(p, duck, visual=vis))
+            d = mujoco.MjData(m)
+            mujoco.mj_forward(m, d)
+            b = m.body("chassis").id
+            res.append((float(m.body_subtreemass[b]), d.subtree_com[b].copy()))
+        self.assertAlmostEqual(res[0][0], res[1][0], places=6)
+        for a, b in zip(res[0][1], res[1][1]):
+            self.assertAlmostEqual(a, b, places=6)
+
+    def test_speed_profile(self):
+        from openduck_sim.render_videos import speed_profile
+
+        self.assertEqual(speed_profile(-1, 0.3, 1.5, 2.0), 0.0)
+        self.assertAlmostEqual(speed_profile(0.1, 0.3, 1.5, 2.0), 0.15)
+        self.assertAlmostEqual(speed_profile(1.0, 0.3, 1.5, 2.0), 0.3)
+        self.assertAlmostEqual(speed_profile(2.0 + 0.1, 0.3, 1.5, 2.0), 0.15)
+        self.assertEqual(speed_profile(5.0, 0.3, 1.5, 2.0), 0.0)
+
+    def test_save_gif_and_overlay(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("Pillow がない")
+        import tempfile
+
+        from openduck_sim import render_videos as rv
+
+        frames = [
+            rv.overlay(Image.new("RGB", (rv.W, rv.H), (c, c, c)), ["test"])
+            for c in (0, 80, 160)
+        ]
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "a.gif"
+            rv.save_gif(frames, path)
+            self.assertEqual(Image.open(path).n_frames, 3)
+
+    def test_refuses_output_inside_repo(self):
+        from openduck_sim import render_videos as rv
+
+        repo = Path(__file__).resolve().parents[1]
+        sys.argv = ["render_videos", "--out", str(repo / "videos_tmp")]
+        with self.assertRaises(SystemExit):
+            rv.main()
+        self.assertFalse((repo / "videos_tmp").exists())
+
+
 if __name__ == "__main__":
     unittest.main()
