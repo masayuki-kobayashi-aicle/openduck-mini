@@ -473,6 +473,182 @@ def clip_po_slope(alpha: float, facing: str) -> Clip:
     )
 
 
+# ---- 受け入れ試験の NG ケース（番号 20〜）。配置 D --------------------------------------------------------------
+
+
+def _lift_frames(
+    f0: float,
+    a_g: float,
+    direction: str,
+    head: str,
+    width_labels: bool = True,
+    T: float = 0.3,
+):
+    """B1/B2: 加速（accel）／減速（brake）a_g [g] を理想モータで与え、浮いた支え（荷重が体重の 1% 未満、10 ms 平均）を赤くする。"""
+    from collections import deque
+
+    from .acceptance import G
+    from .run_carpet_study import spring_kw
+    from .scenarios import ideal_params
+    from .servo import ideal_servo
+
+    p = CarriageParams(**spring_kw(0.05, 0.03, 0.16, 1000, 0.025, f0=f0))
+    q = ideal_params(p)
+    sim = Sim(q, load_duck(), ideal_servo(), visual=True)
+    sim.settle(0.5)
+    r, a = q.wheel_r, a_g * G
+    v0 = a * T if direction == "brake" else 0.0
+    if direction == "brake":
+        sim.d.qvel[0] = v0
+        for v in sim.vadr:
+            sim.d.qvel[v] = v0 / r
+    pre, post = 0.5, 3.0
+    names = {
+        "caster0": "後キャスター",
+        "caster1": "前キャスター",
+        "wheel_l": "左車輪",
+        "wheel_r": "右車輪",
+    }
+    gid = {n: sim.m.geom(n).id for n in names}
+    base = {n: sim.m.geom_rgba[g].copy() for n, g in gid.items()}
+    win = deque(maxlen=2)
+    st = {
+        "until": {n: -1.0 for n in names},
+        "mean": {n: 0.0 for n in names},
+        "ever": set(),
+        "k": 0,
+    }
+
+    def control(t, s):
+        if direction == "accel":
+            v_ref = 0.0 if t < pre else min(a * (t - pre), a * T)
+        else:
+            v_ref = v0 if t < pre else max(v0 - a * (t - pre), 0.0)
+        w = v_ref / r
+        s.step(w, w)
+        st["k"] += 1
+        if st["k"] % 10 == 0:
+            win.append(s.normal_forces())
+            if len(win) == 2:
+                for n in names:
+                    st["mean"][n] = (win[0][n] + win[1][n]) / 2
+                    if st["mean"][n] < 0.01 * s.weight and t > pre:
+                        st["until"][n] = t + 0.25
+                        st["ever"].add(n)
+        for n, g in gid.items():
+            s.m.geom_rgba[g] = (0.95, 0.1, 0.1, 1.0) if t < st["until"][n] else base[n]
+
+    def labels(t, s):
+        cmd = (
+            "指令: 一定速"
+            if (t < pre and direction == "brake")
+            else (
+                "指令: 停止中"
+                if t < pre
+                else f"指令: {'加速' if direction == 'accel' else '減速'} {a_g:g} g"
+            )
+        )
+        if direction == "accel" and t > pre + T:
+            cmd = "指令: 一定速"
+        if direction == "brake" and t > pre + T:
+            cmd = "指令: 停止中"
+        lifted = [names[n] for n in names if t < st["until"][n]]
+        m = st["mean"]
+        return [
+            head,
+            f"予荷重{f0:g}N/個（仮定）・理想モータ・赤=浮き（荷重<体重の1%）",
+            f"t={t:4.1f}s(0.5倍速) {cmd}  速さ {abs(s.vx):.2f} m/s",
+            f"荷重[N] 後C {m['caster0']:.1f} 前C {m['caster1']:.1f} 車輪 {m['wheel_l']:.1f}  浮き: {'・'.join(lifted) if lifted else 'なし'}",
+        ]
+
+    return sim, control, labels, pre + T + post
+
+
+def _lift_clip(title, head, f0, a_g, direction, azimuth=60.0, distance=1.5) -> Clip:
+    sim, control, labels, dur = _lift_frames(f0, a_g, direction, head)
+    return Clip(title, record(sim, control, dur, labels, azimuth, distance))
+
+
+def clip_lift(num: str, direction: str, a_g: float, tag: str) -> Clip:
+    name = "B1 加速" if direction == "accel" else "B2 減速"
+    note = {
+        0.22: "（浮き始めの限界 0.223 g の直前。浮かない）",
+        0.3: "（運用上限。基準 NG: 浮く）",
+    }[a_g]
+    return _lift_clip(
+        f"{num}_{'b1_accel' if direction == 'accel' else 'b2_brake'}_{tag}",
+        f"{num[:2]}. 配置D {name} {a_g:g} g {note}",
+        5.0,
+        a_g,
+        direction,
+    )
+
+
+def clip_preload_compare() -> Clip:
+    from PIL import Image
+
+    out = []
+    for f0 in (5.0, 10.0):
+        sim, control, labels, dur = _lift_frames(
+            f0,
+            0.3,
+            "accel",
+            f"22. 加速 0.3 g・予荷重 {f0:g} N/個（{'現状の仮定' if f0 == 5 else '提案'}）",
+        )
+        out.append(record(sim, control, dur, labels, 60.0, 1.5))
+    n = min(len(out[0]), len(out[1]))
+    frames = []
+    for i in range(n):
+        im = Image.new("RGB", (2 * W, H))
+        im.paste(out[0][i], (0, 0))
+        im.paste(out[1][i], (W, 0))
+        frames.append(im)
+    return Clip("22_preload_5N_vs_10N_accel0p3g", frames)
+
+
+def clip_slope_roll(alpha: float, facing: str) -> Clip:
+    po = _po()
+    up = facing == "up"
+    case = po.slope_cut(alpha, facing, visual=True)
+    case.t_end = 4.5
+
+    def labels(t, s):
+        if case.t_cut is None:
+            state, after = "電源ON（車輪で保持）", ""
+        else:
+            state = f"電源OFF {t - case.t_cut:.1f}s後"
+            after = f"  転がった距離 {case.path:.2f} m  速さ {_speed(s):.2f} m/s"
+        return [
+            f"23. {alpha:g}°の坂（機首{'上' if up else '下'}）で電源オフ → 車輪が転がる（A2/D6 の NG）",
+            "車輪は自由（転がり抵抗0.02=仮定・逆駆動の抵抗なし=仮定）。基準: 10°まで動かない",
+            "配置D: 車輪径100・キャスター径60×2・k1000N/m・幅280mm",
+            f"t={t:4.1f}s(0.5倍速) {state}{after}",
+        ]
+
+    return Clip(
+        f"23{'bdf'[(5, 10, 15).index(int(alpha))] if up else 'ace'[(5, 10, 15).index(int(alpha))]}_slope{alpha:g}_{'nose_up' if up else 'nose_down'}_roll",
+        record(case.sim, case.control, case.t_end, labels, 70.0, 1.8, -15.0),
+    )
+
+
+NG_CLIPS = {
+    "20": [
+        lambda: clip_lift("20a", "accel", 0.22, "0p22g"),
+        lambda: clip_lift("20b", "accel", 0.3, "0p30g"),
+    ],
+    "21": [
+        lambda: clip_lift("21a", "brake", 0.22, "0p22g"),
+        lambda: clip_lift("21b", "brake", 0.3, "0p30g"),
+    ],
+    "22": [clip_preload_compare],
+    "23": [
+        lambda a=a, f=f: clip_slope_roll(a, f)
+        for f in ("down", "up")
+        for a in (5.0, 10.0, 15.0)
+    ],
+}
+
+
 CLIPS = {
     "1": [clip_gentle],
     "2": [clip_full_throttle],
@@ -491,6 +667,7 @@ CLIPS = {
     "15": [clip_po_legs, clip_po_legs_moving],
     "16": [lambda: clip_po_slope(10, "down"), lambda: clip_po_slope(10, "up")],
 }
+CLIPS.update(NG_CLIPS)
 
 
 def main() -> None:

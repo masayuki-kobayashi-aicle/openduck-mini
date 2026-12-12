@@ -301,7 +301,7 @@ def build_mjcf(
         f'<body euler="{euler}">'
         + "".join(
             f'<geom type="box" size="0.002 0.3 0.0005" pos="{x / 10:.1f} 0 0.0005" rgba="0.3 0.3 0.3 1" contype="0" conaffinity="0"/>'
-            for x in range(-20, 41)
+            for x in range(-20, 121)
         )
         + "</body>"
         if visual
