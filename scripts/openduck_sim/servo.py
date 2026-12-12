@@ -1,0 +1,72 @@
+"""駆動サーボ（Feetech STS3215）の候補と、直流モータの近似モデル。
+
+数字の確度（このファイルの値は、すべてどちらかに分けて書く）:
+  出典あり  : オーナーが Issue #22 に挙げた候補表のトルク（kg·cm）とギア比。実物のラベルとの照合は未了。
+  仮定      : 無負荷回転数（rpm）、停動電流（A）、ロータ慣性。出典は未確認。
+              rpm は、別の AI の整理（#22）にある C001=約45、C044=約86、C046=約112 を仮置きしたもので、
+              公式の表を確認していない。手持ちのサーボは、ラベルと、無負荷回転数の実測で確定する。
+モデル: 直流モータの直線近似  τ_max(ω) = τ_stall · (1 - ω/ω_0)。電流は I = I_stall · τ/τ_stall（トルクに比例）。
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+KGCM_TO_NM = 0.0980665  # 1 kg·cm = 0.0980665 N·m（定義値）
+
+
+@dataclass(frozen=True)
+class Servo:
+    name: str
+    stall_kgcm: float  # 出典あり（オーナーの候補表。ラベル照合は未了）
+    gear: int  # 出典あり（同上）
+    noload_rpm: float  # 仮定
+    stall_current_a: float = (
+        2.7  # 仮定（出典未確認。電流は、トルクに比例すると近似する）
+    )
+    rotor_armature_at_345: float = (
+        0.01  # 仮定: 上流 robot.xml の joint armature 0.01 kg·m²（出力軸換算）を 1:345 相当とみなす
+    )
+    armature_fixed: float | None = None  # 理想モータ用: ギア比によらず固定
+
+    @property
+    def stall_nm(self) -> float:
+        return self.stall_kgcm * KGCM_TO_NM
+
+    @property
+    def noload_rad_s(self) -> float:
+        return self.noload_rpm * 2 * math.pi / 60
+
+    @property
+    def armature(self) -> float:
+        """出力軸換算のロータ慣性。ギア比の 2 乗に比例（仮定: ロータが同じ）。"""
+        if self.armature_fixed is not None:
+            return self.armature_fixed
+        return self.rotor_armature_at_345 * (self.gear / 345) ** 2
+
+    def torque_limits(self, omega: float) -> tuple[float, float]:
+        """角速度 omega（rad/s）で出せるトルクの (下限, 上限)。上限は ω の向きへ押す側。"""
+        w0 = self.noload_rad_s
+        hi = min(self.stall_nm, self.stall_nm * (1 - omega / w0))
+        lo = max(-self.stall_nm, -self.stall_nm * (1 + omega / w0))
+        return lo, hi
+
+    def current(self, torque_nm: float) -> float:
+        return self.stall_current_a * abs(torque_nm) / self.stall_nm
+
+    def top_speed(self, wheel_radius: float) -> float:
+        return self.noload_rad_s * wheel_radius
+
+
+# 7.4V 系の候補（#22）。12V 版（30 kg·cm）は、電源が 7.4V 系（NP-F550、#8・#13）のため対象外。
+CANDIDATES = (
+    Servo("19kgcm_1:345", 19.0, 345, 45.0),
+    Servo("16kgcm_1:191", 16.0, 191, 86.0),
+    Servo("14.4kgcm_1:147", 14.4, 147, 112.0),
+)
+
+
+def ideal_servo() -> Servo:
+    """トルク・速度の制限がほぼない理想モータ（転倒の幾何だけを見る試験用）。"""
+    return Servo("ideal", 1000.0 / KGCM_TO_NM, 1, 1e6, armature_fixed=0.002)

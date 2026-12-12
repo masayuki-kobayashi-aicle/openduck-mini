@@ -62,6 +62,7 @@ python3 -m pytest -q scripts/test_openduck_*.py
 - [docs/bom.md](docs/bom.md) — 現状の部品表（この実機）
 - [docs/references.md](docs/references.md) — 参考リンク（ライセンスつき）
 - [docs/runtime-modifications.md](docs/runtime-modifications.md) — 公式 Runtime への修正内容
+- [docs/wheel-sim.md](docs/wheel-sim.md) — 差動二輪＋キャスター台車の移動シミュレーション（Issue #22）
 
 ## 参加するには
 

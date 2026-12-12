@@ -1,0 +1,203 @@
+"""差動二輪＋ボールキャスターの台車に、機体（脚を後ろへ水平に伸ばした姿勢）を載せた MuJoCo モデルを作る。
+
+座標: x 前, y 左, z 上。台車の原点は「車輪軸の真下の床」ではなく、車輪軸の中心（高さ r）。
+機体は、上流 robot.xml の質量・慣性を、脚の関節をロックした剛体（関節なし）として台車に固定する。
+床・敷居は priority 0、車輪・キャスターは priority 1（接触の摩擦は、優先度の高い側＝車輪・キャスターの値を使う。
+既定の「大きいほう」だと、キャスターが床の摩擦係数 1.0 になってしまう）。
+機体の形状（メッシュ）は衝突に使わない（接触は、車輪・キャスター・段差だけ）。脚と床・台車の干渉は、別に外形で調べる。
+
+数字の確度:
+  出典あり : 機体の質量・重心・慣性・外形（上流 robot.xml v2。data/duck_v2_legs_back.json）
+  仮定     : 台車の部品の質量、デッキの高さ、トレッド、摩擦係数、キャスターの転がり抵抗（下の CarriageParams と ASSUMPTIONS）
+"""
+
+from __future__ import annotations
+
+import json
+import math
+from dataclasses import dataclass, field, replace
+from pathlib import Path
+
+DATA = Path(__file__).resolve().parent / "data" / "duck_v2_legs_back.json"
+G = 9.81
+
+ASSUMPTIONS = {
+    "サーボ 1 台の質量": "0.055 kg（仮定。実測する）",
+    "車輪（タイヤ込み）の質量": "0.03 kg 1 個（仮定）",
+    "デッキ＋ブラケットの質量": "0.12 kg（仮定）",
+    "キャスター 1 個の質量": "0.02 kg（仮定）",
+    "車輪の幅": "16 mm（仮定）",
+    "トレッド（左右の車輪の中心間）": "110 mm（仮定。脚の最内側 |y|≈68mm の内側に収める）",
+    "デッキの上面の高さ": "2r + 10 mm（仮定。車輪をデッキの下に収める）",
+    "車輪と床の摩擦係数": "0.8（仮定。ゴムのタイヤと室内の床）",
+    "キャスターの転がり抵抗": "0.03（仮定。ボールを、滑る球として、摩擦係数で近似する）",
+    "サーボの速度ループのゲイン": "3 N·m·s/rad（仮定）",
+    "ロータ慣性": "servo.py を参照（仮定）",
+}
+
+
+@dataclass(frozen=True)
+class Duck:
+    mass: float
+    bodies: list
+    bbox_trunk: dict
+    bbox_legs: dict
+    bbox_head: dict
+    leg_parts: dict
+    pose: dict
+    com: tuple[float, float, float]
+    group_mass: dict
+
+    @property
+    def com_x(self) -> float:
+        return self.com[0]
+
+
+def load_duck(path: Path = DATA) -> Duck:
+    d = json.loads(path.read_text())
+    m = sum(b["mass"] for b in d["bodies"])
+    com = tuple(sum(b["mass"] * b["com"][i] for b in d["bodies"]) / m for i in range(3))
+    return Duck(
+        m,
+        d["bodies"],
+        d["bbox"]["trunk"],
+        d["bbox"]["legs"],
+        d["bbox"]["head"],
+        d["left_leg_parts_bbox"],
+        d["pose"],
+        com,
+        d["group_mass_kg"],
+    )
+
+
+@dataclass(frozen=True)
+class CarriageParams:
+    wheel_r: float = 0.035
+    caster_r: float = 0.0125
+    caster_xs: tuple[float, ...] = (-0.12, 0.12)  # 車輪軸からの前後位置（前が +）
+    com_offset: float = 0.0  # 全体の重心の x − 車輪軸の x（+ で重心が前）
+    track: float = 0.11
+    wheel_halfwidth: float = 0.008
+    wheel_mass: float = 0.03
+    servo_mass: float = 0.055
+    deck_mass: float = 0.12
+    caster_mass: float = 0.02
+    mu_wheel: float = 0.8
+    mu_caster: float = 0.03
+    kv: float = 3.0
+    caster_spring: float | None = (
+        None  # N/m。None=剛結合。値があれば、キャスターを上下にバネで支える（仮定）
+    )
+    caster_preload: float = 0.0025  # バネ式の初期の伸び（m）。静荷重 = バネ定数 × 伸び
+    caster_travel: float = 0.020  # バネ式の可動量（m）
+    caster_damping: float = 30.0  # N·s/m（仮定）
+    deck_margin: float = 0.010
+    deck_halfwidth: float = 0.065
+    deck_length: float = 0.30
+
+    @property
+    def deck_top(self) -> float:
+        return 2 * self.wheel_r + self.deck_margin
+
+
+def _fmt(v) -> str:
+    return " ".join(f"{x:.9g}" for x in v)
+
+
+def layout(p: CarriageParams, duck: Duck) -> dict:
+    """機体の取り付け位置（車輪軸が x=0、高さ r を原点とする台車座標）と、全体の重心を返す。"""
+    base_z = (
+        p.deck_top + 0.0351 - p.wheel_r
+    )  # 胴体の底が、デッキ上面に載る（原点は軸の高さ）
+    m_other = (
+        p.deck_mass
+        + 2 * p.servo_mass
+        + 2 * p.wheel_mass
+        + len(p.caster_xs) * p.caster_mass
+    )
+    mx_other = sum(
+        p.caster_mass * x for x in p.caster_xs
+    )  # デッキ・サーボ・車輪は軸の真上
+    total = duck.mass + m_other
+    # (duck_x + duck.com_x) * M_duck + mx_other = (c) * total
+    duck_x = (p.com_offset * total - mx_other) / duck.mass - duck.com_x
+    return {
+        "duck_x": duck_x,
+        "base_z": base_z,
+        "total_mass": total,
+        "other_mass": m_other,
+    }
+
+
+def build_mjcf(
+    p: CarriageParams,
+    duck: Duck,
+    steps: tuple[tuple[float, float, float], ...] = (),
+    servo_forcerange: float = 100.0,
+    armature: float = 0.0,
+    start_x: float = 0.0,
+) -> str:
+    """steps: (x の中心, 幅, 高さ) の敷居。y は ±0.5m。"""
+    lay = layout(p, duck)
+    r, rc = p.wheel_r, p.caster_r
+    z0 = r  # 台車の原点の高さ（車輪軸）
+    body_lines = []
+    for i, b in enumerate(duck.bodies):
+        I = b["inertia_about_com"]
+        full = (I[0][0], I[1][1], I[2][2], I[0][1], I[0][2], I[1][2])
+        pos = (lay["duck_x"] + b["com"][0], b["com"][1], lay["base_z"] + b["com"][2])
+        body_lines.append(
+            f'<body name="duck{i}" pos="{_fmt(pos)}">'
+            f'<inertial pos="0 0 0" mass="{b["mass"]:.9g}" fullinertia="{_fmt(full)}"/></body>'
+        )
+    casters = ""
+    for i, x in enumerate(p.caster_xs):
+        geom = (
+            f'<geom name="caster{i}" type="sphere" size="{rc}" mass="{p.caster_mass}" '
+            f'friction="{p.mu_caster} 0.0005 0.0001" solref="0.004 1" margin="0.001" gap="0.001" priority="1"/>'
+        )
+        if p.caster_spring is None:
+            casters += f'<body name="cb{i}" pos="{x:.6f} 0 {rc - r:.6f}">{geom}</body>'
+        else:  # バネ式: 伸びきった位置（q=0）が、剛結合の位置より preload だけ低い。q は縮み（上向き）
+            casters += (
+                f'<body name="cb{i}" pos="{x:.6f} 0 {rc - r - p.caster_preload:.6f}">'
+                f'<joint name="cj{i}" type="slide" axis="0 0 1" range="0 {p.caster_travel}" limited="true" '
+                f'stiffness="{p.caster_spring}" damping="{p.caster_damping}"/>{geom}</body>'
+            )
+    wheels = ""
+    acts = ""
+    for side, y in (("l", p.track / 2), ("r", -p.track / 2)):
+        wheels += (
+            f'<body name="w{side}" pos="0 {y} 0"><joint name="j{side}" axis="0 1 0" armature="{armature}" damping="0.0005"/>'
+            f'<geom name="wheel_{side}" type="cylinder" size="{r} {p.wheel_halfwidth}" euler="90 0 0" mass="{p.wheel_mass}" '
+            f'friction="{p.mu_wheel} 0.003 0.0001" solref="0.004 1" margin="0.001" gap="0.001" priority="1"/></body>'
+        )
+        acts += (
+            f'<velocity name="a{side}" joint="j{side}" kv="{p.kv}" ctrllimited="true" ctrlrange="-200 200" '
+            f'forcelimited="true" forcerange="-{servo_forcerange} {servo_forcerange}"/>'
+        )
+    deck_z = p.deck_top - r - 0.003  # デッキ板の中心の高さ（厚さ 6mm）
+    servo_boxes = "".join(
+        f'<geom type="box" size="0.012 0.0115 0.0143" pos="0 {s * (p.track / 2 - 0.02):.4f} {deck_z - 0.0143 - 0.003:.4f}" mass="{p.servo_mass}" contype="0" conaffinity="0"/>'
+        for s in (1, -1)
+    )
+    step_geoms = "".join(
+        f'<geom name="step{i}" type="box" size="{w / 2} 0.5 {h / 2}" pos="{x} 0 {h / 2}" friction="1.0 0.005 0.0001" solref="0.004 1"/>'
+        for i, (x, w, h) in enumerate(steps)
+    )
+    return f"""<mujoco model="duck_cart">
+  <option timestep="0.0005" gravity="0 0 -{G}" integrator="implicitfast" cone="elliptic" impratio="5"/>
+  <worldbody>
+    <geom name="floor" type="plane" size="20 5 0.1" friction="1.0 0.005 0.0001" solref="0.004 1"/>
+    {step_geoms}
+    <body name="chassis" pos="{start_x} 0 {z0}">
+      <freejoint name="root"/>
+      <geom type="box" size="{p.deck_length / 2} {p.deck_halfwidth} 0.003" pos="0 0 {deck_z:.5f}" mass="{p.deck_mass}" contype="0" conaffinity="0"/>
+      {servo_boxes}
+      {casters}
+      {wheels}
+      {"".join(body_lines)}
+    </body>
+  </worldbody>
+  <actuator>{acts}</actuator>
+</mujoco>"""

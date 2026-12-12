@@ -1,0 +1,337 @@
+"""台車の試験: 加減速での接地の抜け、サーボ制限での加速・停止・旋回、敷居の乗り越え、トルクと電流。
+
+実機は動かさない（MuJoCo の中だけ）。サーボは servo.py の直線近似（トルク-速度）で制限する。
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass, replace
+
+import mujoco
+import numpy as np
+
+from .model import G, CarriageParams, Duck, build_mjcf
+from .servo import Servo, ideal_servo
+
+
+class Sim:
+    def __init__(
+        self,
+        p: CarriageParams,
+        duck: Duck,
+        servo: Servo,
+        steps=(),
+        start_x: float = 0.0,
+    ):
+        self.p, self.servo = p, servo
+        self.m = mujoco.MjModel.from_xml_string(
+            build_mjcf(
+                p,
+                duck,
+                steps,
+                servo_forcerange=servo.stall_nm,
+                armature=servo.armature,
+                start_x=start_x,
+            )
+        )
+        self.d = mujoco.MjData(self.m)
+        mujoco.mj_forward(self.m, self.d)
+        m = self.m
+        self.chassis = m.body("chassis").id
+        self.qadr = [m.joint(f"j{s}").qposadr[0] for s in "lr"]
+        self.vadr = [m.joint(f"j{s}").dofadr[0] for s in "lr"]
+        self.supports = {
+            n: m.geom(n).id
+            for n in ["wheel_l", "wheel_r"]
+            + [f"caster{i}" for i in range(len(p.caster_xs))]
+        }
+        self.floor_like = {m.geom("floor").id} | {
+            g for g in range(m.ngeom) if m.geom(g).name.startswith("step")
+        }
+        self.weight = float(m.body_subtreemass[self.chassis]) * G
+        self.f6 = np.zeros(6)
+
+    # 1 ステップ: ω の目標を与え、サーボのトルク制限（ω に依存）を更新してから進める
+    def step(self, w_ref_l: float, w_ref_r: float) -> None:
+        m, d = self.m, self.d
+        for i, w in enumerate((w_ref_l, w_ref_r)):
+            lo, hi = self.servo.torque_limits(float(d.qvel[self.vadr[i]]))
+            m.actuator_forcerange[i] = (lo, hi)
+            d.ctrl[i] = w
+        mujoco.mj_step(m, d)
+
+    @property
+    def yaw(self) -> float:
+        R = self.d.xmat[self.chassis].reshape(3, 3)
+        return math.atan2(R[1, 0], R[0, 0])
+
+    def step_straight(self, w_ref: float, kp: float = 20.0, kd: float = 4.0) -> None:
+        """直進。機首の向きを保つ（左右の速度差で補正。実機の制御でも、向きの保持は要る）。"""
+        c = (
+            kp * self.yaw + kd * self.yaw_rate
+        )  # 左へそれた（yaw>0）なら、左を速くして右へ戻す
+        self.step(w_ref + c, w_ref - c)
+
+    def normal_forces(self) -> dict[str, float]:
+        out = {n: 0.0 for n in self.supports}
+        by_geom = {g: n for n, g in self.supports.items()}
+        for i in range(self.d.ncon):
+            c = self.d.contact[i]
+            for a, b in ((c.geom1, c.geom2), (c.geom2, c.geom1)):
+                if a in by_geom and b in self.floor_like:
+                    mujoco.mj_contactForce(self.m, self.d, i, self.f6)
+                    out[by_geom[a]] += float(self.f6[0])
+        return out
+
+    @property
+    def x(self) -> float:
+        return float(self.d.xpos[self.chassis][0])
+
+    @property
+    def vx(self) -> float:
+        return float(self.d.qvel[0])
+
+    @property
+    def pitch_deg(self) -> float:  # 機首上げが +
+        R = self.d.xmat[self.chassis].reshape(3, 3)
+        return math.degrees(math.asin(max(-1.0, min(1.0, R[2, 0]))))
+
+    @property
+    def roll_deg(self) -> float:
+        R = self.d.xmat[self.chassis].reshape(3, 3)
+        return math.degrees(math.asin(max(-1.0, min(1.0, -R[2, 1]))))
+
+    @property
+    def yaw_rate(self) -> float:
+        return float(self.d.qvel[5])
+
+    def wheel_torques(self) -> tuple[float, float]:
+        return float(self.d.actuator_force[0]), float(self.d.actuator_force[1])
+
+    def settle(self, t: float = 0.5) -> None:
+        for _ in range(int(t / self.m.opt.timestep)):
+            self.step(0.0, 0.0)
+
+
+def ideal_params(p: CarriageParams) -> CarriageParams:
+    """転倒の幾何だけを見る試験用: 牽引・トルクに制限をかけない（摩擦を大きく、サーボを強く）。"""
+    return replace(p, mu_wheel=3.0, mu_caster=0.0, kv=20.0)
+
+
+def probe(p: CarriageParams, duck: Duck, a: float, direction: str) -> tuple[bool, bool]:
+    """a [m/s²] の加速（direction='accel'）または減速（'brake'）を、理想モータで与える。
+
+    戻り値: (どれかの支えが浮いた, 倒れた)。
+      浮いた: 10 ms 平均の垂直抗力が、どれかの支えで体重の 1% を下回る（4 点支持だと、倒れる前に、内側の支えが先に浮く）
+      倒れた: 荷重の中心（CoP）が、接地点の前後の端から 1 mm 以内に来る（端の支えだけで支えている＝倒れる辺に載った）
+    """
+    q = ideal_params(p)
+    sim = Sim(q, duck, ideal_servo())
+    sim.settle(0.5)
+    dt = sim.m.opt.timestep
+    r = q.wheel_r
+    T = 0.3
+    v0 = a * T if direction == "brake" else 0.0
+    if direction == "brake":  # 減速の間に止まる速さから始める
+        sim.d.qvel[0] = v0
+        for v in sim.vadr:
+            sim.d.qvel[v] = v0 / r
+    xs = {
+        "wheel_l": 0.0,
+        "wheel_r": 0.0,
+        **{f"caster{i}": x for i, x in enumerate(q.caster_xs)},
+    }
+    x_lo, x_hi = min(xs.values()), max(xs.values())
+    win_n = int(0.01 / dt)
+    window: list[dict[str, float]] = []
+    lifted = tipped = False
+    for k in range(int(T / dt)):
+        t = (k + 1) * dt
+        v_ref = (v0 + a * t) if direction == "accel" else max(v0 - a * t, 0.0)
+        w = v_ref / r
+        sim.step(w, w)
+        if k > int(0.04 / dt):  # 立ち上がりの 40 ms は見ない（接地の揺れ）
+            window.append(sim.normal_forces())
+            window = window[-win_n:]
+            if len(window) == win_n:
+                mean = {n: float(np.mean([f[n] for f in window])) for n in xs}
+                if min(mean.values()) < 0.01 * sim.weight:
+                    lifted = True
+                tot = sum(mean.values())
+                if tot > 0:
+                    cop = sum(mean[n] * xs[n] for n in xs) / tot
+                    if cop < x_lo + 0.001 or cop > x_hi - 0.001:
+                        tipped = True
+        if tipped:
+            break
+    return lifted, tipped
+
+
+def lift_threshold(
+    p: CarriageParams,
+    duck: Duck,
+    direction: str,
+    which: str = "tip",
+    a_max: float = 15.0,
+    tol: float = 0.02,
+) -> float | None:
+    """倒れる（which='tip'）／どれかの支えが浮き始める（'lift'）加減速度 [m/s²]（二分法）。a_max でも起きなければ None。"""
+    idx = 1 if which == "tip" else 0
+    if not probe(p, duck, a_max, direction)[idx]:
+        return None
+    lo, hi = 0.05, a_max
+    if probe(p, duck, lo, direction)[idx]:
+        return 0.0
+    while hi - lo > tol:
+        mid = 0.5 * (lo + hi)
+        if probe(p, duck, mid, direction)[idx]:
+            hi = mid
+        else:
+            lo = mid
+    return 0.5 * (lo + hi)
+
+
+@dataclass
+class DriveResult:
+    top_speed: float
+    accel_0_15: float  # 起動後 0.15 s の平均加速度
+    t90: float | None  # 最高速の 90% に達する時間
+    peak_torque: float
+    peak_current: float
+    cruise_torque: float  # 最高速で巡航中の、車輪 1 個のトルク（平均）
+    brake_decel: float  # 最高速から全開で止めるときの平均減速度
+    max_pitch_deg: float
+    traction_limited: bool
+
+
+def full_drive(
+    p: CarriageParams, duck: Duck, servo: Servo, t_run: float = 3.0
+) -> DriveResult:
+    """直進の全開加速（速度指令をステップ）。トルク・速度の制限と、牽引の限界が効く。"""
+    sim = Sim(p, duck, servo)
+    sim.settle(0.5)
+    dt = sim.m.opt.timestep
+    w_cmd = (
+        servo.noload_rad_s * 1.2
+    )  # 無負荷回転数より高く指令 → トルク制限の直線に沿って全開
+    v_hist, tq, cr = [], 0.0, []
+    max_pitch = 0.0
+    slip = False
+    t90 = None
+    for k in range(int(t_run / dt)):
+        sim.step_straight(w_cmd)
+        t = (k + 1) * dt
+        v_hist.append(sim.vx)
+        tq = max(tq, abs(sim.wheel_torques()[0]))
+        if t > t_run - 0.3:
+            cr.append(abs(sim.wheel_torques()[0]))
+        if k % 10 == 0:
+            max_pitch = max(max_pitch, abs(sim.pitch_deg))
+            wv = sim.d.qvel[sim.vadr[0]] * p.wheel_r
+            if t < 0.3 and wv - sim.vx > 0.05:
+                slip = True
+    vmax = max(v_hist)
+    top = float(np.mean(v_hist[-int(0.3 / dt) :]))
+    for i, v in enumerate(v_hist):
+        if v >= 0.9 * top:
+            t90 = (i + 1) * dt
+            break
+    a15 = v_hist[int(0.15 / dt) - 1] / 0.15
+    # 全開で止める（最高速の 90% から 10% まで落ちる間の平均減速度。停止直前の揺れを除く）
+    v_start = sim.vx
+    t_b = None
+    for k in range(int(2.0 / dt)):
+        sim.step_straight(0.0)
+        if t_b is None and sim.vx < 0.1 * v_start:
+            t_b = (k + 1) * dt
+            break
+    decel = 0.9 * v_start / t_b if t_b else 0.0
+    return DriveResult(
+        top, a15, t90, tq, servo.current(tq), float(np.mean(cr)), decel, max_pitch, slip
+    )
+
+
+@dataclass
+class SpinResult:
+    yaw_rate_max: float
+    peak_torque: float
+    peak_current: float
+    max_roll_deg: float
+    yaw_rate_cmd: float
+
+
+def spin_in_place(
+    p: CarriageParams,
+    duck: Duck,
+    servo: Servo,
+    yaw_cmd: float = 2.0,
+    t_run: float = 2.0,
+) -> SpinResult:
+    """その場旋回: 左右の車輪を逆回転。指令の旋回速度は、サーボの最高速で頭打ちになる。"""
+    sim = Sim(p, duck, servo)
+    sim.settle(0.5)
+    dt = sim.m.opt.timestep
+    w_wheel = min(yaw_cmd * (p.track / 2) / p.wheel_r, servo.noload_rad_s * 0.95)
+    tq, roll, yaw = 0.0, 0.0, 0.0
+    for k in range(int(t_run / dt)):
+        ramp = min(1.0, (k + 1) * dt / 0.3)  # 0.3 s かけて立ち上げる
+        sim.step(-w_wheel * ramp, w_wheel * ramp)  # 左を逆、右を正 → 反時計回り（+yaw）
+        tq = max(tq, *(abs(x) for x in sim.wheel_torques()))
+        roll = max(roll, abs(sim.roll_deg))
+        yaw = max(yaw, abs(sim.yaw_rate))
+    return SpinResult(
+        yaw, tq, servo.current(tq), roll, w_wheel * p.wheel_r / (p.track / 2)
+    )
+
+
+@dataclass
+class StepResult:
+    passed: bool
+    time_s: float | None
+    peak_torque: float
+    peak_current: float
+    stuck_at_m: float | None
+
+
+def cross_sill(
+    p: CarriageParams,
+    duck: Duck,
+    servo: Servo,
+    height: float,
+    direction: int = 1,
+    speed: float = 0.1,
+    width: float = 0.06,
+    t_max: float = 12.0,
+) -> StepResult:
+    """敷居（幅 width、高さ height）を、速度 speed [m/s]（サーボの許す範囲）で乗り越えられるか。direction=+1 前進、-1 後退。"""
+    lead = (
+        max(p.caster_xs + (p.wheel_r,))
+        if direction > 0
+        else max(-x for x in p.caster_xs + (-p.wheel_r,))
+    )
+    rear = (
+        max(-x for x in p.caster_xs + (-p.wheel_r,))
+        if direction > 0
+        else max(p.caster_xs + (p.wheel_r,))
+    )
+    gap = 0.25
+    sill_x = direction * (lead + gap + width / 2)
+    sim = Sim(p, duck, servo, steps=((sill_x, width, height),))
+    sim.settle(0.6)
+    dt = sim.m.opt.timestep
+    done_x = direction * (abs(sill_x) + width / 2 + rear + 0.05)
+    tq, t_pass = 0.0, None
+    peak_x = 0.0
+    w_final = direction * min(speed / p.wheel_r, servo.noload_rad_s * 0.95)
+    for k in range(int(t_max / dt)):
+        t = (k + 1) * dt
+        w = w_final * min(1.0, t / 0.5)
+        sim.step_straight(w)
+        tq = max(tq, *(abs(x) for x in sim.wheel_torques()))
+        if direction * sim.x >= direction * done_x:
+            t_pass = t
+            break
+    return StepResult(
+        t_pass is not None, t_pass, tq, servo.current(tq), None if t_pass else sim.x
+    )
