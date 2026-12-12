@@ -140,6 +140,19 @@ def main() -> None:
                     chunksize=2,
                 )
             )
+            from .sim_conditions import write_sidecar
+
+            write_sidecar(
+                out / "carpet-search.json",
+                CarriageParams(**spring_kw(0.05, 0.03, 0.16, 1000, 0.025)),
+                load_duck(),
+                SERVO,
+                {
+                    "接近速度 [m/s]": list(SPEEDS),
+                    "キャスターの予荷重 [N]（この調査）": F0,
+                },
+                "この調査は、キャスター 1 個の静荷重 5N（F0）で行った。掃引した配置は各行にある",
+            )
             (out / "carpet-search.json").write_text(
                 json.dumps(res, indent=1, ensure_ascii=False) + "\n"
             )

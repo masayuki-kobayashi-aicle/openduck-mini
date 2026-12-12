@@ -186,6 +186,16 @@ def main() -> None:
         "sill": sills,
         "elapsed_s": time.time() - t0,
     }
+    from .model import CarriageParams, load_duck
+    from .servo import CANDIDATES
+    from .sim_conditions import conditions, run_meta, to_json
+
+    data["conditions"] = to_json(
+        conditions(CarriageParams(), load_duck(), CANDIDATES[1]), run_meta()
+    )
+    data["conditions"][
+        "note"
+    ] = "掃引した車輪径・キャスター配置・サーボは各結果の行にある。ここは、掃引しない既定の条件"
     (out / "results.json").write_text(
         json.dumps(data, indent=1, ensure_ascii=False, default=float) + "\n"
     )

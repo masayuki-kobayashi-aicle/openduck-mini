@@ -103,8 +103,11 @@ class CaseResult:
         return {True: "OK", False: "NG", None: "参考"}[self.ok]
 
 
-def default_env(quick: bool = False, servo: Servo | None = None) -> Env:
-    return Env(po.layout_d(), load_duck(), servo or po.SERVO, CRITERIA, quick)
+def default_env(
+    quick: bool = False, servo: Servo | None = None, preload_n: float | None = None
+) -> Env:
+    """preload_n=None は、現行の予荷重（sim_conditions.D_PRELOAD_N）。旧値との比較には 5.0 を渡す。"""
+    return Env(po.layout_d(preload_n), load_duck(), servo or po.SERVO, CRITERIA, quick)
 
 
 def _vmax(env: Env) -> float:
@@ -643,6 +646,7 @@ def perturbations(env: Env) -> dict[str, Callable[[Env], Env]]:
             0.025,
             track=p.track,
             mu=p.mu_wheel,
+            f0=p.caster_spring * p.caster_preload,
         )
         return lambda e: replace(e, p=CarriageParams(**kw))
 

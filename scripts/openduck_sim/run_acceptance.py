@@ -13,6 +13,7 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
+from .sim_conditions import conditions, run_meta, to_json, to_markdown
 from .acceptance import (
     CRITERIA,
     DETAIL,
@@ -133,17 +134,49 @@ def main() -> None:
         "--quick", action="store_true", help="軽量なスモーク版（感度は走らせない）"
     )
     ap.add_argument("--no-sensitivity", action="store_true")
+    ap.add_argument(
+        "--preload",
+        type=float,
+        default=None,
+        help="予荷重 [N]（既定: 現行の D_PRELOAD_N）",
+    )
+    ap.add_argument(
+        "--suffix",
+        default="",
+        help="出力ファイル名の後ろ（例: -preload5N。旧条件の結果用）",
+    )
     a = ap.parse_args()
-    env = default_env(quick=a.quick)
+    env = default_env(quick=a.quick, preload_n=a.preload)
+    c = CRITERIA
+    conds = conditions(
+        env.p,
+        env.duck,
+        env.servo,
+        sweeps={
+            "段差への接近速度": list(c.c_speeds),
+            "車輪の摩擦係数 μ": list(c.c_mus),
+            "段差の高さ（C1・C2・C4）": [c.c1_h, c.c2_h, *c.c4_heights],
+            "坂の傾き": list(c.a2_slopes),
+            "感度（E2）の摂動幅": {
+                "機体質量": c.e2_mass,
+                "重心 [m]": c.e2_com_m,
+                "バネ": c.e2_spring,
+                "回転数": c.e2_rpm,
+                "台車質量": c.e2_cart_mass,
+            },
+        },
+    )
+    meta = run_meta()
     results = evaluate(env)
     sens = None if (a.quick or a.no_sensitivity) else sensitivity(env, results, a.jobs)
     d1 = None if a.quick else d1_distance_sensitivity(env)
     summary = overall(results)
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "acceptance.json").write_text(
+    (out / f"acceptance{a.suffix}.json").write_text(
         json.dumps(
             {
+                "conditions": to_json(conds, meta),
                 "criteria": asdict(CRITERIA),
                 "basis": DETAIL,
                 "quick": a.quick,
@@ -159,7 +192,14 @@ def main() -> None:
         + "\n"
     )
     md = tables(results, sens, summary, d1)
-    (out / "acceptance-tables.md").write_text(md + "\n")
+    cmd = to_markdown(conds, meta)
+    (out / f"acceptance-tables{a.suffix}.md").write_text(
+        "#### シミュレーション条件（この結果を出したときの条件）\n\n"
+        + cmd
+        + "\n"
+        + md
+        + "\n"
+    )
     print(md)
 
 

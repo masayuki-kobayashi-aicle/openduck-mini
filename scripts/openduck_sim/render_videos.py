@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import sys
 from dataclasses import dataclass, replace
@@ -483,6 +484,7 @@ def _lift_frames(
     head: str,
     width_labels: bool = True,
     T: float = 0.3,
+    cond_lines: list[str] | None = None,
 ):
     """B1/B2: 加速（accel）／減速（brake）a_g [g] を理想モータで与え、浮いた支え（荷重が体重の 1% 未満、10 ms 平均）を赤くする。"""
     from collections import deque
@@ -559,13 +561,18 @@ def _lift_frames(
             f"予荷重{f0:g}N/個（仮定）・理想モータ・赤=浮き（荷重<体重の1%）",
             f"t={t:4.1f}s(0.5倍速) {cmd}  速さ {abs(s.vx):.2f} m/s",
             f"荷重[N] 後C {m['caster0']:.1f} 前C {m['caster1']:.1f} 車輪 {m['wheel_l']:.1f}  浮き: {'・'.join(lifted) if lifted else 'なし'}",
+            *(cond_lines or []),
         ]
 
     return sim, control, labels, pre + T + post
 
 
-def _lift_clip(title, head, f0, a_g, direction, azimuth=60.0, distance=1.5) -> Clip:
-    sim, control, labels, dur = _lift_frames(f0, a_g, direction, head)
+def _lift_clip(
+    title, head, f0, a_g, direction, azimuth=60.0, distance=1.5, cond_lines=None
+) -> Clip:
+    sim, control, labels, dur = _lift_frames(
+        f0, a_g, direction, head, cond_lines=cond_lines
+    )
     return Clip(title, record(sim, control, dur, labels, azimuth, distance))
 
 
@@ -631,6 +638,74 @@ def clip_slope_roll(alpha: float, facing: str) -> Clip:
     )
 
 
+# ---- 予荷重 10N（2026-12-12 の変更）の動画（番号 24〜）。条件を画面に出す -----------------------------------------
+
+
+def _d_cond_lines(f0: float, ideal: bool) -> list[str]:
+    from .poweroff import layout_d
+    from .servo import ideal_servo
+    from .sim_conditions import overlay_lines
+
+    lines = overlay_lines(layout_d(preload_n=f0), po_servo())
+    if ideal:  # B1・B2 は理想モータ（接地の幾何だけを見る）
+        lines[1] = lines[1].split(" 転がり")[0] + " 理想モータ（トルク制限なし）"
+    return lines
+
+
+def po_servo():
+    return _po().SERVO
+
+
+def clip_preload10_lift(num: str, direction: str) -> Clip:
+    name = "B1 加速" if direction == "accel" else "B2 減速"
+    return _lift_clip(
+        f"{num}_{'b1_accel' if direction == 'accel' else 'b2_brake'}_0p30g_preload10N",
+        f"{num[:2]}. 配置D 予荷重10N {name} 0.3 g（浮かない＝基準 OK）",
+        10.0,
+        0.3,
+        direction,
+        cond_lines=_d_cond_lines(10.0, True),
+    )
+
+
+def clip_preload10_sill(h: float = 0.010, v: float = 0.13) -> Clip:
+    from .poweroff import layout_d
+    from .scenarios import Sim as _Sim
+
+    p = layout_d(preload_n=10.0)
+    po = _po()
+    lead = max(p.caster_xs + (p.wheel_r,))
+    sim = _Sim(
+        p, load_duck(), po.SERVO, steps=((lead + 0.25 + 0.03, 0.06, h),), visual=True
+    )
+    sim.settle(0.6)
+    w_final = v / p.wheel_r
+    cond = _d_cond_lines(10.0, False)
+
+    def control(t, s):
+        s.step_straight(w_final * min(1.0, t / 0.5))
+
+    def labels(t, s):
+        return [
+            f"24c. 配置D 予荷重10N 敷居{h * 1000:.0f}mm（前進 {v:g} m/s）→ 越えられない（C1・C2 が NG）",
+            f"t={t:4.1f}s(0.5倍速)  位置 {s.x * 100:+.0f} cm  速さ {s.vx:+.2f} m/s",
+            *cond,
+        ]
+
+    return Clip(
+        "24c_sill10_preload10N",
+        record(sim, control, 5.5, labels, azimuth=30.0, distance=1.3),
+    )
+
+
+NEW_CLIPS = {
+    "24": [
+        lambda: clip_preload10_lift("24a", "accel"),
+        lambda: clip_preload10_lift("24b", "brake"),
+        clip_preload10_sill,
+    ],
+}
+
 NG_CLIPS = {
     "20": [
         lambda: clip_lift("20a", "accel", 0.22, "0p22g"),
@@ -668,6 +743,29 @@ CLIPS = {
     "16": [lambda: clip_po_slope(10, "down"), lambda: clip_po_slope(10, "up")],
 }
 CLIPS.update(NG_CLIPS)
+CLIPS.update(NEW_CLIPS)
+
+
+def _write_video_conditions(out: Path) -> None:
+    """動画と同じ場所に、条件（現行の配置 D・予荷重）を書く。動画 24 以降の条件。画面にも主要な値を出している。"""
+    from .poweroff import SERVO, layout_d
+    from .sim_conditions import conditions, run_meta, to_json, to_markdown
+
+    p = layout_d()
+    conds = conditions(
+        p,
+        load_duck(),
+        SERVO,
+        {"B1・B2 の加速度 [g]": 0.3, "敷居の高さ [mm]": 10, "接近速度 [m/s]": 0.13},
+    )
+    meta = {
+        **run_meta(),
+        "注記": "動画 24 以降（予荷重 10N）の条件。動画 01〜23 は、予荷重 5N の時点で作った（画面に予荷重を出している動画 20〜22 を参照）",
+    }
+    (out / "videos-conditions.json").write_text(
+        json.dumps(to_json(conds, meta), indent=1, ensure_ascii=False) + "\n"
+    )
+    (out / "videos-conditions.md").write_text(to_markdown(conds, meta))
 
 
 def main() -> None:
@@ -700,6 +798,7 @@ def main() -> None:
         sys.exit(
             f"オフスクリーン描画を初期化できません: {e}\nMUJOCO_GL=egl か osmesa を試し、libEGL / libOSMesa が無ければ報告してください"
         )
+    _write_video_conditions(out)
     for k in a.only.split(",") if a.only else CLIPS:
         for fn in CLIPS[k]:
             clip = fn()

@@ -18,6 +18,7 @@ from typing import Callable
 
 from .model import CarriageParams, G, load_duck
 from .run_carpet_study import spring_kw
+from .sim_conditions import D_PRELOAD_N
 from .scenarios import Sim
 from .servo import CANDIDATES, Servo
 
@@ -56,9 +57,14 @@ class use:
         _CTX.update(self.old)
 
 
-def layout_d() -> CarriageParams:
-    """推奨配置 D: 車輪径 100mm、キャスター径 60mm、前後 160mm、バネ 1000N/m、トレッド 280mm。"""
-    return _CTX["p"] or CarriageParams(**spring_kw(0.05, 0.03, 0.16, 1000, 0.025))
+def layout_d(preload_n: float | None = None) -> CarriageParams:
+    """推奨配置 D: 車輪径 100mm、キャスター径 60mm、前後 160mm、バネ 1000N/m、トレッド 280mm。
+    予荷重は sim_conditions.D_PRELOAD_N（1 か所。2026-12-12 に 5N → 10N）。preload_n で上書きできる（比較用）。
+    """
+    if _CTX["p"] and preload_n is None:
+        return _CTX["p"]
+    f0 = D_PRELOAD_N if preload_n is None else preload_n
+    return CarriageParams(**spring_kw(0.05, 0.03, 0.16, 1000, 0.025, f0=f0))
 
 
 def rolling_resist(p: CarriageParams, mass: float) -> float:
@@ -583,4 +589,13 @@ if __name__ == "__main__":
     with open(path, "w") as f:
         json.dump(res, f, indent=1, ensure_ascii=False)
         f.write("\n")
-    print(f"{len(res)} 場面 → {path}")
+    from .sim_conditions import write_sidecar
+
+    write_sidecar(
+        path,
+        layout_d(),
+        load_duck(),
+        SERVO,
+        {"巡航速度 [m/s]": [0.3, "vmax"], "加減速 [m/s²]": ACCEL},
+    )
+    print(f"{len(res)} 場面 → {path}（条件: 同名の .conditions.json/.md）")

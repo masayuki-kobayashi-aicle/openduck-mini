@@ -26,8 +26,9 @@ KNOWN_NG = {
     "A2-動き-nose_down": "電源オフで車輪が自由に回り、坂を転がる。機械的なブレーキ（またはセルフロックする減速機）が要る",
     "A2-動き-nose_up": "同上（後ろ向きに転がり下る）",
     "D6-坂-動き": "A2 と同じ基準・同じ結果",
-    "B1": "ばね予荷重 5N（仮定）では、0.22 g で支えが浮く。予荷重を 8〜10N にすると 0.3 g で浮かない（仮定の範囲内の設計余地）",
-    "B2": "同上（減速側）",
+    "C1-前進": "予荷重 10N では、5mm も越えない（成功率 0%）。キャスター 2 個が静荷重の約 8 割（20N）を受け、車輪の荷重が足りない。予荷重 5N では 100% だった",
+    "C1-後退": "同上（後退）",
+    "C2": "予荷重 10N では、10mm も越えない（成功率 0%。5N では 100%）。浮かない（B1・B2）と両立する予荷重は、6〜10N の掃引では見つからなかった（docs/wheel-sim/preload-sweep.md）",
 }
 SMOKE_IDS = [
     "A1", "A2-転倒-nose_down", "A2-動き-nose_down", "A2-転倒-nose_up", "A2-動き-nose_up", "A2-転倒-side", "A2-動き-side", "A3",
@@ -117,6 +118,49 @@ def test_layout_d_matches_the_approved_configuration():
     assert p.caster_xs == (-0.16, 0.16) and p.caster_spring == 1000
 
 
+def test_layout_d_preload_is_the_single_defined_value():
+    """予荷重は sim_conditions.D_PRELOAD_N の 1 か所（2026-12-12 に 5N → 10N）。旧値は比較用にだけ残す。"""
+    from openduck_sim import sim_conditions as sc
+
+    assert (sc.D_PRELOAD_N, sc.D_PRELOAD_N_OLD) == (10.0, 5.0)
+    p = acc.po.layout_d()
+    assert p.caster_spring * p.caster_preload == pytest.approx(sc.D_PRELOAD_N)
+    old = acc.po.layout_d(preload_n=sc.D_PRELOAD_N_OLD)
+    assert old.caster_spring * old.caster_preload == pytest.approx(5.0)
+
+
+def test_conditions_are_recorded_with_basis_and_match_the_model():
+    from openduck_sim import sim_conditions as sc
+
+    env = acc.default_env(quick=True)
+    conds = sc.conditions(env.p, env.duck, env.servo, sweeps={"速度": [0.1]})
+    by = {c.key: c for c in conds}
+    assert all(c.basis == sc.ASSUME or c.basis.startswith("出典あり") for c in conds)
+    assert by["バネの予荷重（キャスター 1 個の静荷重）"].value == pytest.approx(10.0)
+    assert by["バネの予荷重（キャスター 1 個の静荷重）"].basis == "仮定"
+    assert by["機体の質量"].sourced and not by["車輪と床の摩擦係数 μ"].sourced
+    assert by["停動電流"].basis == "仮定"  # 使うサーボは 1:191（電流の出典なし）
+    j = sc.to_json(conds)
+    assert {"meta", "items"} <= set(j) and {
+        "MuJoCo",
+        "スクリプトの git ハッシュ",
+    } <= set(j["meta"])
+    md = sc.to_markdown(conds)
+    assert "予荷重" in md and "仮定" in md and "出典あり" in md
+
+
+def test_servo_sources_follow_the_owner_decision():
+    from openduck_sim.servo import CANDIDATES, SERVO_SOURCES
+
+    s345, s191, s147 = CANDIDATES
+    assert (
+        s345.stall_current_a == 2.5
+        and "Waveshare" in SERVO_SOURCES[s345.name]["current"][0]
+    )
+    assert s191.stall_kgcm == 16.0 and "27.4" in SERVO_SOURCES[s191.name]["torque"][1]
+    assert SERVO_SOURCES[s147.name]["torque"][0] == "仮定"
+
+
 def test_support_margin_is_positive_at_rest_and_negative_when_outside():
     env = acc.default_env(quick=True)
     sim = acc.po._mk(env.p, env.servo)
@@ -129,7 +173,8 @@ def test_sill_time_limit_scales_with_slow_approach():
     """遅い接近速度（0.06 m/s）を、時間切れで「越えられない」と数えない（長い軸間でも）。"""
     from openduck_sim.scenarios import cross_sill
 
-    env = acc.default_env(quick=True)
+    # 打ち切り時間の試験なので、5mm を越える旧い予荷重（5N）で行う（10N は C1 が NG で、時間に関係なく越えない）
+    env = acc.default_env(quick=True, preload_n=5.0)
     r = cross_sill(env.p, env.duck, env.servo, 0.005, 1, speed=0.06)
     assert r.passed
 
@@ -160,9 +205,10 @@ def test_sensitivity_flips_are_documented():
 
 
 # 全組み合わせ（slow）だけで NG になるもの、感度で変わるもの。docs/wheel-sim-acceptance.md と同じ
-KNOWN_NG_FULL: dict[str, str] = {
-    "E1-2": "減速の転倒限界が、机上値より 31% 低い（基準は ±30%）。バネ式キャスターが縮んで傾くため、剛体の机上式より早く荷重が抜ける。E1-1（加速）は −29.4% でぎりぎり OK",
-}
+KNOWN_NG_FULL: dict[str, str] = {}
 DOCUMENTED_SENSITIVE: dict[str, str] = {
-    "C2": "10mm（前進）の成否が、バネ +50% と機体質量 −20% で NG になる。バネの硬さと質量は実測が要る",
+    "A2-動き-side": "横向きの坂で動くかが、重心位置 ±20mm と μ 0.6 で NG になる",
+    "B1": "加速で浮かないかが、機体質量 −20% で NG になる（軽いと、同じ予荷重で浮きやすい）",
+    "B2": "同上（減速側）",
+    "B3": "その場旋回の判定が、機体質量 −20% で変わる",
 }
