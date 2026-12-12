@@ -277,3 +277,59 @@ def test_hull_shape_gives_the_same_verdict_as_box(cid):
     }[cid]
     res = [{r.id: r for r in acc.evaluate(e, groups)}[cid] for e in envs]
     assert res[0].ok == res[1].ok, (cid, res[0].value, res[1].value)
+
+
+# ---- キャスターのストローク（予荷重つきの型。BOM: TSS-55200）-------------------------------
+
+
+def _stroke_env(stroke, load, prot=0.5, fric=1.0):
+    from openduck_sim.run_stroke_study import caster_kw
+
+    return acc.default_env(
+        quick=True,
+        preload_n=load,
+        caster=caster_kw(stroke, load, fric, 1000.0, 0.0, prot),
+    )
+
+
+def test_preloaded_stop_model_rests_at_the_stop_with_the_static_load():
+    from openduck_sim.scenarios import Sim
+
+    env = _stroke_env(10, 5.0)
+    sim = Sim(env.p, env.duck, env.servo)
+    sim.settle(1.0)
+    f = sim.normal_forces()
+    assert f["caster0"] == pytest.approx(5.0, abs=0.3) and f[
+        "caster1"
+    ] == pytest.approx(5.0, abs=0.3)
+    q = [float(sim.d.qpos[sim.m.joint(f"cj{i}").qposadr[0]]) for i in (0, 1)]
+    assert max(q) < 0.001  # 下端のすぐ上（突き出し 0.5 mm）。下向きの余裕はほぼない
+
+
+def test_stroke_10mm_clears_a_10mm_sill_at_5N_but_not_at_10N():
+    """発注前の確認: BOM の構成（ストローク 10mm、予荷重 5N）は 10mm を越える。10N は車輪の荷重が足りず越えない。"""
+    from openduck_sim.scenarios import cross_sill
+
+    ok = _stroke_env(10, 5.0)
+    r = cross_sill(ok.p, ok.duck, ok.servo, 0.010, 1, speed=0.10)
+    assert r.passed and not r.caster_bottomed and r.caster_q_max < 0.010
+    ng = _stroke_env(10, 10.0)
+    assert not cross_sill(ng.p, ng.duck, ng.servo, 0.010, 1, speed=0.10).passed
+
+
+def test_a_short_stroke_bottoms_out_on_the_hard_stop():
+    from openduck_sim.scenarios import cross_sill
+
+    env = _stroke_env(5, 5.0)
+    r = cross_sill(env.p, env.duck, env.servo, 0.010, 1, speed=0.30)
+    assert r.caster_bottomed and r.caster_q_max >= 0.0047
+
+
+def test_stroke_conditions_record_the_spring_part_and_its_basis():
+    from openduck_sim import sim_conditions as sc
+
+    env = _stroke_env(10, 5.0)
+    by = {c.key: c for c in sc.conditions(env.p, env.duck, env.servo)}
+    assert by["バネの可動量（ストローク）"].value == pytest.approx(10.0)
+    assert by["許容荷重"].value == 21.97 and by["許容荷重"].sourced
+    assert by["ブッシュのクーロン摩擦"].basis == "仮定"

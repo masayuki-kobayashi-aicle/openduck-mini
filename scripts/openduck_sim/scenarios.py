@@ -404,6 +404,12 @@ class StepResult:
     max_tilt_deg: float = (
         0.0  # 走行中の、ピッチ・ロールの最大（床に対する。基準の「転倒」判定用）
     )
+    caster_q_max: float = (
+        0.0  # バネ式キャスターの縮みの最大 [m]（下端 = 0。ストロークに達したら底付き）
+    )
+    caster_bottomed: bool = (
+        False  # 上端のストッパに当たった（縮み ≥ ストローク − 0.3mm）
+    )
 
 
 def cross_sill(
@@ -449,10 +455,18 @@ def cross_sill(
     w_final = direction * min(speed / p.wheel_r, servo.noload_rad_s * 0.95)
     if t_max is None:
         t_max = max(12.0, 1.5 * abs(done_x) / (abs(w_final) * p.wheel_r) + 3.0)
+    cq = (
+        [sim.m.joint(f"cj{i}").qposadr[0] for i in range(len(p.caster_xs))]
+        if p.caster_spring is not None
+        else []
+    )
+    qmax = 0.0
     for k in range(int(t_max / dt)):
         t = (k + 1) * dt
         w = w_final * min(1.0, t / 0.5)
         sim.step_straight(w)
+        if cq and k % 4 == 0:
+            qmax = max(qmax, *(float(sim.d.qpos[a]) for a in cq))
         tq = max(tq, *(abs(x) for x in sim.wheel_torques()))
         if k % 20 == 0:
             tilt = max(tilt, abs(sim.pitch_deg), abs(sim.roll_deg))
@@ -466,6 +480,8 @@ def cross_sill(
         servo.current(tq),
         None if t_pass else sim.x,
         tilt,
+        qmax,
+        bool(cq) and qmax >= p.caster_travel - 0.0003,
     )
 
 

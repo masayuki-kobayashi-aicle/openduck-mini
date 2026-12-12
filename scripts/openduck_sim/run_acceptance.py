@@ -159,12 +159,25 @@ def main() -> None:
         "--shape", default="box", choices=("box", "hull"), help="機体の衝突形状"
     )
     ap.add_argument(
+        "--stroke", type=float, help="予荷重つきの型: ストローク [mm]（全可動量）"
+    )
+    ap.add_argument("--friction", type=float, default=1.0, help="ブッシュの摩擦 [N]")
+    ap.add_argument(
+        "--prot", type=float, default=0.5, help="下端での突き出し（下向きの余裕）[mm]"
+    )
+    ap.add_argument("--k", type=float, default=1000.0, help="バネ定数 [N/m]")
+    ap.add_argument(
         "--suffix",
         default="",
         help="出力ファイル名の後ろ（例: -preload5N。旧条件の結果用）",
     )
     a = ap.parse_args()
-    env = default_env(quick=a.quick, preload_n=a.preload, shape=a.shape)
+    caster = None
+    if a.stroke:
+        from .run_stroke_study import caster_kw
+
+        caster = caster_kw(a.stroke, a.preload or 5.0, a.friction, a.k, 0.0, a.prot)
+    env = default_env(quick=a.quick, preload_n=a.preload, shape=a.shape, caster=caster)
     c = CRITERIA
     conds = conditions(
         env.p,

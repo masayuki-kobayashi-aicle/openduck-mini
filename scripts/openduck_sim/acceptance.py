@@ -111,9 +111,10 @@ def default_env(
     servo: Servo | None = None,
     preload_n: float | None = None,
     shape: str = "box",
+    caster: dict | None = None,
 ) -> Env:
     """preload_n=None は、現行の予荷重（sim_conditions.D_PRELOAD_N、暫定 5N）。shape は機体の衝突形状（box / hull）。"""
-    p = replace(po.layout_d(preload_n), duck_shape=shape)
+    p = replace(po.layout_d(preload_n), duck_shape=shape, **(caster or {}))
     return Env(p, load_duck(), servo or po.SERVO, CRITERIA, quick)
 
 

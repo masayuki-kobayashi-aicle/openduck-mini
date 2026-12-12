@@ -24,6 +24,7 @@ SRC_OWNER_SPEC = "出典あり（オーナーの指定）"
 SRC_WAVESHARE = (
     "出典あり（Waveshare ST3215 Servo 文書: https://docs.waveshare.com/ST3215_Servo）"
 )
+SRC_BOM = "出典あり（アスクル TRUSCO の製品ページ。BOM PR #43 の記載）"
 SRC_DEF = "出典あり（MuJoCo の設定・本スクリプトの定義値）"
 ASSUME = "仮定"
 
@@ -93,6 +94,13 @@ def _shape_desc(p: CarriageParams, duck: Duck) -> str:
     )
 
 
+def _static_load(p: CarriageParams) -> float:
+    """キャスター 1 個の静荷重 [N]。予荷重つきの型は、その値。従来の型は k × 初期の伸び。"""
+    if p.caster_static_load is not None:
+        return p.caster_static_load
+    return (p.caster_spring or 0.0) * p.caster_preload
+
+
 def servo_conditions(s: Servo) -> list[Cond]:
     src = SERVO_SOURCES.get(s.name, {})
     return [
@@ -147,7 +155,7 @@ def conditions(
 
     lay = layout(p, duck)
     ixx, iyy, izz = _inertia_diag(duck)
-    f0 = (p.caster_spring or 0.0) * p.caster_preload
+    f0 = _static_load(p)
     out = [
         Cond(
             "配置", "車輪の直径", 2 * p.wheel_r * 1000, "mm", ASSUME, "配置 D の設計値"
@@ -170,8 +178,90 @@ def conditions(
             ASSUME,
             f"暫定 5N（運用の加速度は 0.2 g 以下）。10N は比較用（{D_PRELOAD_N_COMPARE:g}N）。履歴は conditions-log.md",
         ),
-        Cond("配置", "バネの可動量", p.caster_travel * 1000, "mm", ASSUME),
-        Cond("配置", "バネのダンパ", p.caster_damping, "N·s/m", ASSUME),
+        Cond(
+            "配置",
+            "バネの可動量（ストローク）",
+            p.caster_travel * 1000,
+            "mm",
+            ASSUME,
+            "予荷重つきの型では、下端から上端までの全可動量（静止時は、下端から「突き出し」だけ上）。上端は硬いストッパ（底付き）。BOM の短いバネでは 10〜15mm（設計の計算。出典なし）",
+        ),
+        Cond(
+            "配置",
+            "バネのダンパ",
+            p.caster_damping,
+            "N·s/m",
+            ASSUME,
+            "ダンパなしの設計は 0",
+        ),
+        Cond(
+            "配置",
+            "バネの型",
+            (
+                "予荷重つき（下端に静止。上へストローク）"
+                if p.caster_static_load is not None
+                else "従来（自由長が q=0。静荷重 = k × 初期の伸び、下へ余裕あり）"
+            ),
+            "",
+            ASSUME,
+            "予荷重つきの型は、BOM（PR #43）の組み付け方（スペーサーで予荷重、可動板は下端）に合わせた。従来の型は受け入れ試験（PR #42）で使った",
+        ),
+        *(
+            [
+                Cond(
+                    "配置",
+                    "下端でのキャスターの突き出し（下向きの余裕）",
+                    p.caster_protrusion * 1000,
+                    "mm",
+                    ASSUME,
+                    "静荷重 = 予荷重 P' + k × 突き出し。これだけ下へ追従できる",
+                ),
+                Cond(
+                    "配置",
+                    "ブッシュのクーロン摩擦",
+                    p.caster_friction,
+                    "N",
+                    ASSUME,
+                    "ダンパなしの設計の減衰（出典なし）。0.5・1・2N を振る",
+                ),
+                Cond(
+                    "配置",
+                    "底付きのストッパ",
+                    "硬い（拘束の時定数 0.004 s）",
+                    "",
+                    ASSUME,
+                    "MuJoCo の関節範囲（solreflimit）。ストッパの実際の硬さは未確認",
+                ),
+            ]
+            if p.caster_static_load is not None
+            else []
+        ),
+        *(
+            [
+                Cond(
+                    "バネ（部品）",
+                    "型番と k",
+                    (
+                        "TRUSCO TSS-55200（k 1.000 N/mm、自由長 36mm）"
+                        if p.caster_spring >= 900
+                        else "TRUSCO TSS-55180（k 0.530 N/mm、自由長 35mm）"
+                    ),
+                    "",
+                    SRC_BOM,
+                    "BOM（PR #43 docs/bom.md）の候補。k はシミュレーションでは仮定の値として与える（実機は実測）",
+                ),
+                Cond(
+                    "バネ（部品）",
+                    "許容荷重",
+                    21.97 if p.caster_spring >= 900 else 11.4,
+                    "N",
+                    SRC_BOM,
+                    "超えない設計にする（実際は、上限の 85〜90% 以内）",
+                ),
+            ]
+            if p.caster_static_load is not None and p.caster_spring
+            else []
+        ),
         Cond(
             "形状",
             "機体の衝突形状",
@@ -363,7 +453,7 @@ def overlay_lines(
     """動画の画面に出す 2 行（主要な条件。確度つき）。値は p・servo から読む。"""
     from . import poweroff as po
 
-    f0 = (p.caster_spring or 0.0) * p.caster_preload
+    f0 = _static_load(p)
     return [
         f"条件: 輪径{2 * p.wheel_r * 1000:.0f} キャスター径{2 * p.caster_r * 1000:.0f} "
         f"±{p.caster_xs[1] * 1000:.0f}mm k{p.caster_spring:g}N/m 予荷重{f0:g}N（仮定）",

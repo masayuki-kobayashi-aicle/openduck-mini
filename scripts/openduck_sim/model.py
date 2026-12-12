@@ -96,6 +96,18 @@ class CarriageParams:
     caster_preload: float = 0.0025  # バネ式の初期の伸び（m）。静荷重 = バネ定数 × 伸び
     caster_travel: float = 0.020  # バネ式の可動量（m）
     caster_damping: float = 30.0  # N·s/m（仮定）
+    # 組み付けたバネ（予荷重のスペーサー）の型。None なら従来の型（バネの自由長が q=0。静荷重 = k × caster_preload）。
+    # 値があれば、予荷重つきの型: 可動板は下端（q=0）で、バネは P' = 静荷重 − k × 突き出し だけ押している。
+    # 静荷重 F の下で、q=caster_protrusion だけ縮み、さらに上へ caster_travel（ストローク）まで動く。上端に当たると硬いストッパ
+    caster_static_load: float | None = (
+        None  # 静止時の荷重 [N]（= 予荷重。オーナーの設計の考え方。仮定）
+    )
+    caster_protrusion: float = (
+        0.0005  # 下端でのキャスターの突き出し [m]（仮定。静荷重 = P' + k × 突き出し）
+    )
+    caster_friction: float = (
+        0.0  # ブッシュのクーロン摩擦 [N]（仮定。ダンパなしの設計ではこれが減衰）
+    )
     deck_margin: float = 0.010
     deck_halfwidth: float = 0.065
     deck_length: float = 0.30
@@ -325,11 +337,21 @@ def build_mjcf(
         if p.caster_spring is None:
             casters += f'<body name="cb{i}" pos="{x:.6f} 0 {rc - r:.6f}">{geom}</body>'
         else:  # バネ式: 伸びきった位置（q=0）が、剛結合の位置より preload だけ低い。q は縮み（上向き）
-            casters += (
-                f'<body name="cb{i}" pos="{x:.6f} 0 {rc - r - p.caster_preload:.6f}">'
-                f'<joint name="cj{i}" type="slide" axis="0 0 1" range="0 {p.caster_travel}" limited="true" '
-                f'stiffness="{p.caster_spring}" damping="{p.caster_damping}"/>{geom}</body>'
-            )
+            if p.caster_static_load is not None:  # 予荷重つきの型
+                p0 = p.caster_static_load - p.caster_spring * p.caster_protrusion
+                assert p0 >= 0, "静荷重が、k × 突き出しより小さい"
+                casters += (
+                    f'<body name="cb{i}" pos="{x:.6f} 0 {rc - r - p.caster_protrusion:.6f}">'
+                    f'<joint name="cj{i}" type="slide" axis="0 0 1" range="0 {p.caster_travel}" limited="true" '
+                    f'stiffness="{p.caster_spring}" springref="{-p0 / p.caster_spring:.9f}" damping="{p.caster_damping}" '
+                    f'frictionloss="{p.caster_friction}" solreflimit="0.004 1"/>{geom}</body>'
+                )
+            else:
+                casters += (
+                    f'<body name="cb{i}" pos="{x:.6f} 0 {rc - r - p.caster_preload:.6f}">'
+                    f'<joint name="cj{i}" type="slide" axis="0 0 1" range="0 {p.caster_travel}" limited="true" '
+                    f'stiffness="{p.caster_spring}" damping="{p.caster_damping}"/>{geom}</body>'
+                )
     wheels = ""
     acts = ""
     for side, y in (("l", p.track / 2), ("r", -p.track / 2)):

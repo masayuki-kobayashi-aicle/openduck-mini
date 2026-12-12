@@ -819,6 +819,82 @@ HULL_CLIPS = {
     ]
 }
 
+# ---- キャスターのストローク 10mm の検討の動画（番号 40〜）。予荷重つきの型・ダンパなし --------------------------------
+
+
+def _stroke_clip(title, head, stroke, load, fric, prot, v, h=0.010, t_end=5.5) -> Clip:
+    from dataclasses import replace as _r
+
+    from .run_stroke_study import caster_kw
+    from .sim_conditions import overlay_lines
+
+    po = _po()
+    p = _r(
+        po.layout_d(preload_n=load),
+        duck_shape="hull",
+        **caster_kw(stroke, load, fric, 1000.0, 0.0, prot),
+    )
+    lead = max(p.caster_xs + (p.wheel_r,))
+    sim = Sim(
+        p, load_duck(), po.SERVO, steps=((lead + 0.25 + 0.03, 0.06, h),), visual=True
+    )
+    sim.settle(0.6)
+    w = v / p.wheel_r
+    adr = [sim.m.joint(f"cj{i}").qposadr[0] for i in range(2)]
+    st = {"qmax": 0.0, "bottom": False}
+    cond = overlay_lines(p, po.SERVO)
+
+    def control(t, s):
+        s.step_straight(w * min(1.0, t / 0.5))
+        q = max(float(s.d.qpos[a]) for a in adr)
+        st["qmax"] = max(st["qmax"], q)
+        st["bottom"] = st["bottom"] or q >= p.caster_travel - 0.0003
+
+    def labels(t, s):
+        q = [float(s.d.qpos[a]) * 1000 for a in adr]
+        return [
+            head,
+            f"t={t:4.1f}s 速さ{s.vx:+.2f}m/s 縮み 後{q[0]:.1f}/前{q[1]:.1f}mm（上限{stroke:g}）",
+            f"縮み最大{st['qmax'] * 1000:.1f}mm 底付き:{'あり' if st['bottom'] else 'なし'} 摩擦{fric:g}N（仮定）ダンパなし",
+            *cond,
+        ]
+
+    return Clip(title, record(sim, control, t_end, labels, azimuth=30.0, distance=1.3))
+
+
+STROKE_CLIPS = {
+    "40": [
+        lambda: _stroke_clip(
+            "40a_stroke10_P5_sill10",
+            "40a. ストローク10mm・予荷重5N・敷居10mm（前進 0.13 m/s）→ 越える",
+            10,
+            5,
+            1.0,
+            0.5,
+            0.13,
+        ),
+        lambda: _stroke_clip(
+            "40b_stroke8_bottoming_0p3",
+            "40b. 底付き: ストローク8mm（参考。BOM の範囲外）・敷居10mm・0.3 m/s",
+            8,
+            5,
+            1.0,
+            0.5,
+            0.30,
+            t_end=4.0,
+        ),
+        lambda: _stroke_clip(
+            "40c_stroke15_d5_P0_sill10",
+            "40c. B1'・B2' も OK の構成: 下へ5mm・上へ10mm（計15mm）・スペーサーなし・敷居10mm",
+            15,
+            5,
+            1.0,
+            5.0,
+            0.13,
+        ),
+    ]
+}
+
 NG_CLIPS = {
     "20": [
         lambda: clip_lift("20a", "accel", 0.22, "0p22g"),
@@ -858,6 +934,7 @@ CLIPS = {
 CLIPS.update(NG_CLIPS)
 CLIPS.update(NEW_CLIPS)
 CLIPS.update(HULL_CLIPS)
+CLIPS.update(STROKE_CLIPS)
 
 
 def _write_video_conditions(out: Path) -> None:
