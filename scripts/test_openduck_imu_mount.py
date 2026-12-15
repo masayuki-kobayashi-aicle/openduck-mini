@@ -119,19 +119,80 @@ class LoadAndApply(unittest.TestCase):
 
 
 class Api(unittest.TestCase):
-    def test_measure_returns_candidate_without_saving(self):
+    RAW_LEVEL = [-0.55, -0.49, -9.74]  # 実機のストリームの水平時の生値（並べ替え前）
+
+    def fake_stream(self, accs, ok=True):
+        """呼ばれるたびに次のサンプルを返す、ImuStreamManager.get_latest の代わり。最後は同じ値を返し続ける。"""
+        state = {"i": 0}
+
+        def get_latest():
+            i = min(state["i"], len(accs) - 1)
+            state["i"] += 1
+            if not ok:
+                return {"ok": False, "ready": False, "error": "ssh: 接続できません"}
+            return {"ok": True, "ready": True, "sample": {"t": float(i), "accel": list(accs[i])}}
+
+        return get_latest
+
+    def fake_clock(self):
+        now = {"t": 0.0}
+        return {"clock": lambda: now["t"], "sleep": lambda dt: now.__setitem__("t", now["t"] + dt)}
+
+    def config_pi(self, upside_down=True):
         calls = []
 
         def run_pi(script, args=None, timeout=0):
             calls.append(script)
-            return {"ok": True, "level_acc": LEVEL_RUN, "std": [0.02, 0.03, 0.02], "samples": 50,
-                    "imu_upside_down": True, "chip_remap": "runtime"}
+            return {"ok": True, "imu_upside_down": upside_down}
 
-        body, status = api.measure(run_pi)
+        return run_pi, calls
+
+    def noisy(self, base, n=50, sd=0.02, seed=0):
+        rng = np.random.default_rng(seed)
+        return [list(np.asarray(base) + rng.normal(scale=sd, size=3)) for _ in range(n)]
+
+    def test_raw_to_obs_matches_raw_imu_remap(self):
+        np.testing.assert_allclose(api.raw_to_obs(self.RAW_LEVEL, True), LEVEL_RUN)
+        self.assertEqual(api.raw_to_obs([1, 2, 3], False), [-2.0, 1.0, 3.0])
+
+    def test_measure_uses_stream_and_remaps(self):
+        run_pi, calls = self.config_pi(True)
+        body, status = api.measure(self.fake_stream(self.noisy(self.RAW_LEVEL)), run_pi, **self.fake_clock())
         self.assertEqual(status, 200, body)
-        self.assertEqual(calls, [api.MEASURE_REMOTE_SCRIPT])
-        self.assertAlmostEqual(body["tilt_deg"], 4.3, delta=0.1)
-        np.testing.assert_allclose(body["corrected_acc"], [0, 0, round(np.linalg.norm(LEVEL_RUN), 4)], atol=1e-3)
+        self.assertEqual(calls, [api.CONFIG_REMOTE_SCRIPT])  # Pi では設定を読むだけ（I2C は開かない）
+        self.assertEqual(body["samples"], 50)
+        np.testing.assert_allclose(body["level_acc"], LEVEL_RUN, atol=0.02)
+        np.testing.assert_allclose(body["raw_mean"], self.RAW_LEVEL, atol=0.02)
+        self.assertAlmostEqual(body["tilt_deg"], 4.3, delta=0.2)
+        self.assertLess(max(body["std"]), api.MEASURE_MAX_STD)
+        np.testing.assert_allclose(body["corrected_acc"][:2], [0, 0], atol=1e-3)
+        self.assertGreater(body["corrected_acc"][2], 9.0)
+
+    def test_measure_counts_only_new_samples(self):
+        # 同じ t のサンプルは 1 回と数える（ストリームの更新より速く見に行っても水増ししない）
+        accs = self.noisy(self.RAW_LEVEL, n=10)
+        run_pi, _ = self.config_pi(True)
+        body, status = api.measure(self.fake_stream(accs), run_pi, **self.fake_clock())
+        self.assertEqual(status, 502)
+        self.assertIn("10/50", body["error"])
+
+    def test_measure_skips_zero_samples(self):
+        accs = [[0.0, 0.0, 0.0]] * 5 + self.noisy(self.RAW_LEVEL)
+        run_pi, _ = self.config_pi(True)
+        body, status = api.measure(self.fake_stream(accs), run_pi, **self.fake_clock())
+        self.assertEqual(status, 200, body)
+
+    def test_measure_rejects_shaking(self):
+        run_pi, _ = self.config_pi(True)
+        body, status = api.measure(self.fake_stream(self.noisy(self.RAW_LEVEL, sd=0.6)), run_pi, **self.fake_clock())
+        self.assertEqual(status, 409)
+        self.assertIn("揺れて", body["error"])
+
+    def test_measure_rejects_negative_z_after_remap(self):
+        # 並べ替えの前提が違う（例: imu_upside_down の設定が逆）と補正後の z が負になり、保存できる値にならない
+        run_pi, _ = self.config_pi(False)
+        body, status = api.measure(self.fake_stream(self.noisy(self.RAW_LEVEL)), run_pi, **self.fake_clock())
+        self.assertEqual(status, 409, body)
 
     def test_measure_rejects_shaking_or_tilted(self):
         shaky = {"ok": True, "level_acc": LEVEL_RUN, "std": [0.5, 0.0, 0.0], "samples": 50}
@@ -139,10 +200,15 @@ class Api(unittest.TestCase):
         tilt = {"ok": True, "level_acc": list(tilted(25, 0)), "std": [0, 0, 0], "samples": 50}
         self.assertEqual(api.evaluate_measurement(tilt)[1], 409)
 
-    def test_measure_passes_pi_error(self):
-        body, status = api.measure(lambda *a, **k: {"ok": False, "error": "実行中のため測りません"})
+    def test_measure_passes_errors(self):
+        body, status = api.measure(self.fake_stream([self.RAW_LEVEL]),
+                                   lambda *a, **k: {"ok": False, "error": "ssh 失敗"}, **self.fake_clock())
         self.assertEqual(status, 502)
         self.assertFalse(body["ok"])
+        run_pi, _ = self.config_pi(True)
+        body, status = api.measure(self.fake_stream([self.RAW_LEVEL], ok=False), run_pi, **self.fake_clock())
+        self.assertEqual(status, 502)
+        self.assertIn("ssh: 接続できません", body["error"])
 
     def test_save_requires_confirm(self):
         def never(*_a, **_k):
@@ -199,74 +265,8 @@ class Api(unittest.TestCase):
     def test_save_script_needs_existing_config(self):
         self.assertFalse(self.run_save_script(Path(tempfile.mkdtemp()), {"level_acc": LEVEL_RUN})["ok"])
 
-    STUB_BNO = """
-AXIS_REMAP_X, AXIS_REMAP_Y, AXIS_REMAP_Z = 0, 1, 2
-AXIS_REMAP_POSITIVE, AXIS_REMAP_NEGATIVE = 0, 1
-import json, os
-class BNO055_I2C:
-    axis_remap = tuple(json.loads(os.environ["STUB_REMAP"]))
-    acceleration = tuple(json.loads(os.environ["STUB_ACC"]))
-
-    def _read_register(self, register):
-        return json.loads(os.environ.get("STUB_REGS", "{}")).get(str(register), 0)
-"""
-
-    def run_measure_script(self, home: Path, chip_remap, chip_acc) -> dict:
-        stubs = home / "stubs"
-        (stubs / "adafruit_bus_device").mkdir(parents=True, exist_ok=True)
-        (stubs / "adafruit_bno055.py").write_text(self.STUB_BNO, encoding="utf-8")
-        (stubs / "board.py").write_text("SCL = SDA = None\n", encoding="utf-8")
-        (stubs / "busio.py").write_text("def I2C(*_a):\n    return None\n", encoding="utf-8")
-        (stubs / "adafruit_bus_device" / "__init__.py").write_text("", encoding="utf-8")
-        (stubs / "adafruit_bus_device" / "i2c_device.py").write_text("def I2CDevice(*_a):\n    return None\n",
-                                                                    encoding="utf-8")
-        env = {**os.environ, "HOME": str(home), "PYTHONPATH": str(stubs),
-               "STUB_REMAP": json.dumps(chip_remap), "STUB_ACC": json.dumps(chip_acc)}
-        proc = subprocess.run([sys.executable, "-", "5", "0"], input=api.MEASURE_REMOTE_SCRIPT,
-                              capture_output=True, text=True, check=True, env=env)
-        return json.loads(proc.stdout)
-
-    def test_measure_script_maps_chip_values_to_obs_frame(self):
-        home = Path(tempfile.mkdtemp())
-        (home / "duck_config.json").write_text(json.dumps({"imu_upside_down": True}), encoding="utf-8")
-        raw = [-0.55, -0.49, -9.74]  # 実機の水平時のチップ生値
-        res = self.run_measure_script(home, [0, 1, 2, 0, 0, 0], raw)  # チップは初期の割り当て
-        self.assertTrue(res["ok"], res)
-        self.assertEqual(res["chip_remap"], "default")
-        np.testing.assert_allclose(res["level_acc"], LEVEL_RUN)
-        res = self.run_measure_script(home, [1, 0, 2, 1, 1, 1], LEVEL_RUN)  # raw_imu.py の割り当て済み
-        self.assertEqual(res["chip_remap"], "runtime")
-        np.testing.assert_allclose(res["level_acc"], LEVEL_RUN)
-        self.assertFalse(self.run_measure_script(home, [2, 1, 0, 0, 0, 0], raw)["ok"])
-
-    def test_measure_script_treats_unreadable_remap_as_default(self):
-        # 実機で観測: OPR_MODE・AXIS_MAP_CONFIG・AXIS_MAP_SIGN がすべて 0 と読め、axis_remap が (0,0,0,0,0,0)。
-        # ストリームは並べ替え前の生値 [-0.55,-0.49,-9.74] を出していた → 初期値と同じソフトの並べ替えをする
-        home = Path(tempfile.mkdtemp())
-        (home / "duck_config.json").write_text(json.dumps({"imu_upside_down": True}), encoding="utf-8")
-        res = self.run_measure_script(home, [0, 0, 0, 0, 0, 0], [-0.55, -0.49, -9.74])
-        self.assertTrue(res["ok"], res)
-        self.assertEqual(res["chip_remap"], "unreadable")
-        self.assertEqual(res["chip_map"], [0, 0, 0, 0, 0, 0])
-        self.assertEqual(res["registers"], {"0x07": 0, "0x3d": 0, "0x41": 0, "0x42": 0})
-        np.testing.assert_allclose(res["level_acc"], LEVEL_RUN)
-        body, status = api.evaluate_measurement({**res, "std": [0.02, 0.02, 0.02]})
-        self.assertEqual(status, 200, body)
-        self.assertEqual(body["chip_remap"], "unreadable")
-        np.testing.assert_allclose(body["corrected_acc"], [0, 0, round(np.linalg.norm(LEVEL_RUN), 4)], atol=1e-3)
-        # 同じ並べ替えでも、実は並べ替え済みの値（z>0）だった場合は z が負になり、保存できる値にならない
-        wrong = self.run_measure_script(home, [0, 0, 0, 0, 0, 0], LEVEL_RUN)
-        self.assertEqual(api.evaluate_measurement({**wrong, "std": [0, 0, 0]})[1], 409)
-
-    def test_measure_script_refuses_while_walking(self):
-        home = Path(tempfile.mkdtemp())
-        (home / "walk_tool.pid").write_text(str(os.getpid()), encoding="utf-8")
-        res = self.run_measure_script(home, [0, 1, 2, 0, 0, 0], [0, 0, -G])
-        self.assertFalse(res["ok"])
-        self.assertIn("walk_tool.pid", res["error"])
-
     def test_remote_scripts_compile(self):
-        for src in (api.MEASURE_REMOTE_SCRIPT, api.SAVE_REMOTE_SCRIPT):
+        for src in (api.CONFIG_REMOTE_SCRIPT, api.SAVE_REMOTE_SCRIPT):
             compile(src, "<remote>", "exec")
 
 

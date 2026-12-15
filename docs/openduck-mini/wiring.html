@@ -3788,14 +3788,14 @@
     </h2>
     <p class="sub">
       IMU が胴体に対してわずかに傾いて付いていると、水平に置いても方策には傾いて見えます。
-      <b>胴体を水平な台に置いて静止させ</b>、「いま水平」を押すと、Pi で加速度を約 1 秒平均し、補正値の候補を表示します（この時点では保存しません）。
+      <b>胴体を水平な台に置いて静止させ</b>、「いま水平」を押すと、ライブ表示と同じ IMU の値を 50 回（約 5 秒）集めて平均し、補正値の候補を表示します（この時点では保存しません）。
       内容を確認してから「この値で保存」を押すと、<code>~/duck_config.json</code> の <code>"imu_mount_correction"</code> に保存します（保存前に確認があります。元のファイルはバックアップされます）。
       次に歩行を開始したときから、方策に渡す前に、水平時の加速度が真上 (0, 0, +g) になるよう回転を掛けます。キーが無ければ補正しません。
     </p>
     <div id="mountSaved" style="font-size:0.85rem; margin-bottom:8px;">保存値: 確認中...</div>
     <div id="mountResult" class="callout info" style="margin-bottom:10px;">まだ測っていません。</div>
     <div class="save-bar">
-      <div style="font-size:0.82rem; color:var(--muted);">測っている間はライブ表示が一時停止します。歩行・吊るしテストの実行中は測れません。</div>
+      <div style="font-size:0.82rem; color:var(--muted);">測っている間も、ライブ表示は止まりません。歩行・吊るしテストの実行中は測らないでください。</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button id="btnMountMeasure" class="btn primary sm" type="button">📏 いま水平（測る）</button>
         <button id="btnMountSave" class="btn sm" type="button" disabled>💾 この値で保存</button>
@@ -4446,7 +4446,7 @@
     $("btnMountSave").disabled = true;
     mountCandidate = null;
     $("mountResult").className = "callout info";
-    $("mountResult").textContent = "測っています（約 1 秒、本体を動かさないでください）...";
+    $("mountResult").textContent = "測っています（約 5 秒、本体を動かさないでください）...";
     try {
       const d = await postJson("/api/imu/mount/measure");
       mountCandidate = d;
@@ -4454,9 +4454,8 @@
       $("mountResult").innerHTML = "測定値（" + d.samples + " 回の平均、方策と同じ座標）: <code>" + vec(d.level_acc) +
         "</code> 標準偏差 <code>" + vec(d.std) + "</code><br>傾き <b>" + d.tilt_deg.toFixed(2) + "°</b>（ロール " +
         d.roll_deg.toFixed(2) + "°・ピッチ " + d.pitch_deg.toFixed(2) + "°）→ 補正後 <code>" + vec(d.corrected_acc) +
-        "</code><br>チップの軸の割り当て: " + (d.chip_remap === "runtime" ? "raw_imu.py の設定どおり" :
-        d.chip_remap === "unreadable" ? "読み値が不正（" + JSON.stringify(d.chip_map) + "）→ 生値として並べ替え" :
-        "初期値 → 生値として並べ替え") + "<br>この値でよければ「この値で保存」を押してください。";
+        "</code><br>チップの生値の平均: <code>" + vec(d.raw_mean) + "</code>（imu_upside_down = " + d.imu_upside_down + " で並べ替え）" +
+        "<br>この値でよければ「この値で保存」を押してください。";
       $("btnMountSave").disabled = false;
     } catch (e) {
       $("mountResult").className = "callout warn";

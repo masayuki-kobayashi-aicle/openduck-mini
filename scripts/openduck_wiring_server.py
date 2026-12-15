@@ -990,13 +990,10 @@ class WiringRequestHandler(SimpleHTTPRequestHandler):
             return
 
         if path in ("/api/imu/mount/measure", "/api/imu/mount/save", "/api/imu/mount/clear"):
-            # measure は I2C を使うのでライブ表示を止めて測る。save/clear は duck_config.json だけを書く
+            # measure は I2C を自分で開かず、ライブ表示のストリーム（止まっていれば起動する）の値を使う。
+            # save/clear は duck_config.json だけを書く
             if path.endswith("measure"):
-                IMU_STREAM.pause()
-                try:
-                    body, status = imu_mount_api.measure(run_pi_python)
-                finally:
-                    IMU_STREAM.resume()
+                body, status = imu_mount_api.measure(IMU_STREAM.get_latest, run_pi_python)
             else:
                 fn = imu_mount_api.save if path.endswith("save") else imu_mount_api.clear
                 body, status = fn(data, run_pi_python)
