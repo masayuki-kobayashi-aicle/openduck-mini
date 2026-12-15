@@ -12,6 +12,11 @@ hang_test.py との違い（ユーザー厳命 2026-11-30）:
   series_NNNN.npz: 毎周期の生データ（10 秒ごとに追記保存）。t/target/present/gyro/acc/cmd/action/dt_ms/imu_ok/hold/obs
   summary.json   : 終了時の要約（ループ時間・追従誤差・入力の最大値・警告数）
 ~/walk_tool_status.json は GUI 表示用（約 5Hz で更新）。
+
+IMU の取り付け角補正（~/duck_config.json の "imu_mount_correction"。無ければ補正しない）:
+  本体を水平にしたときの加速度（方策の obs と同じ座標）を level_acc に保存しておくと、
+  その向きを真上（+z）に合わせる回転を obs のジャイロと加速度に掛けてから方策に渡す。
+  記録する obs（gyro/acc/obs）は補正後の値。値が壊れていれば、ロボットを動かす前にエラーで止める。
 """
 
 from __future__ import annotations
@@ -43,6 +48,12 @@ OVER_BUDGET_MS = 25.0  # 50Hz の周期 20ms に対する超過の目安
 TILT_WARN_DEG = 25.0  # 開始直後の加速度の向きからの傾き。警告のログのみ（自動では止めない）
 STOP_ESCALATE_SEC = 3.0
 OBS_DOF_POS = slice(13, 27)
+OBS_GYRO = slice(0, 3)
+OBS_ACC = slice(3, 6)
+DUCK_CONFIG = HOME / "duck_config.json"
+MOUNT_KEY = "imu_mount_correction"
+MOUNT_MAX_TILT_DEG = 10.0  # これより大きい取り付け角は、水平でない所で測ったとみなして受け付けない
+MOUNT_ACC_NORM_RANGE = (8.8, 10.8)  # 静止時の加速度の大きさ（m/s^2）。外れたら動いている・読み違い
 SERIES_KEYS = ("t", "target", "present", "gyro", "acc", "cmd", "action", "dt_ms", "imu_ok", "hold", "obs")
 
 if str(RUNTIME_SCRIPTS) not in sys.path:
@@ -63,6 +74,53 @@ def tilt_deg(acc: np.ndarray, ref: np.ndarray | None) -> float | None:
     if na < 1e-6 or nr < 1e-6:
         return None
     return float(np.degrees(np.arccos(np.clip(float(acc @ ref) / (na * nr), -1.0, 1.0))))
+
+
+def level_rotation(level_acc) -> np.ndarray:
+    """水平時の加速度 level_acc の向きを +z に合わせる最小回転（3x3）。値がおかしければ ValueError。"""
+    v = np.asarray(level_acc, dtype=float)
+    if v.shape != (3,) or not np.all(np.isfinite(v)):
+        raise ValueError(f"level_acc は有限の数 3 つにしてください: {level_acc!r}")
+    norm = float(np.linalg.norm(v))
+    lo, hi = MOUNT_ACC_NORM_RANGE
+    if not lo <= norm <= hi:
+        raise ValueError(f"level_acc の大きさ {norm:.2f} m/s^2 が範囲 {lo}〜{hi} の外です（静止していない・読み違い）")
+    a = v / norm
+    tilt = float(np.degrees(np.arccos(np.clip(a[2], -1.0, 1.0))))
+    if tilt > MOUNT_MAX_TILT_DEG:
+        raise ValueError(f"level_acc の傾き {tilt:.1f}° が上限 {MOUNT_MAX_TILT_DEG}° を超えています（水平でない・向きの設定違い）")
+    k = np.cross(a, [0.0, 0.0, 1.0])
+    s, c = float(np.linalg.norm(k)), float(a[2])
+    if s < 1e-12:
+        return np.eye(3)
+    kx = np.array([[0.0, -k[2], k[1]], [k[2], 0.0, -k[0]], [-k[1], k[0], 0.0]])
+    return np.eye(3) + kx + kx @ kx * ((1.0 - c) / (s * s))
+
+
+def load_mount_rotation(cfg: dict[str, Any]) -> np.ndarray | None:
+    """duck_config の中身から取り付け角補正の回転を作る。キーが無い・null なら None（補正しない）。"""
+    entry = cfg.get(MOUNT_KEY)
+    if entry is None:
+        return None
+    if not isinstance(entry, dict) or "level_acc" not in entry:
+        raise ValueError(f"{MOUNT_KEY} は {{\"level_acc\": [ax, ay, az]}} の形にしてください: {entry!r}")
+    return level_rotation(entry["level_acc"])
+
+
+def read_mount_rotation(path: Path = DUCK_CONFIG) -> np.ndarray | None:
+    if not path.exists():
+        return None
+    return load_mount_rotation(json.loads(path.read_text(encoding="utf-8")))
+
+
+def apply_mount(obs: np.ndarray, rot: np.ndarray | None) -> np.ndarray:
+    """obs のジャイロと加速度に回転を掛けた新しい配列を返す。rot が None なら obs をそのまま返す。"""
+    if rot is None:
+        return obs
+    out = np.array(obs, dtype=float, copy=True)
+    out[OBS_GYRO] = rot @ out[OBS_GYRO]
+    out[OBS_ACC] = rot @ out[OBS_ACC]
+    return out
 
 
 class RunLog:
@@ -173,8 +231,8 @@ class Monitor:
                 "acc": None if o is None else np.round(o[3:6], 2).tolist(), "joints": joints}
 
 
-def install(walk, mon: Monitor) -> None:
-    """公式 RLWalk の関数を差し替えて、値の記録と、トルク切断の無効化を行う。"""
+def install(walk, mon: Monitor, mount: np.ndarray | None = None) -> None:
+    """公式 RLWalk の関数を差し替えて、取り付け角補正・値の記録・トルク切断の無効化を行う。"""
     real_get_obs, real_infer, real_set = walk.get_obs, walk.policy.infer, walk.hwi.set_position_all
     actions = {"last": np.zeros(len(mon.joints))}
     prev = {"safe": mon.init.copy()}
@@ -182,6 +240,7 @@ def install(walk, mon: Monitor) -> None:
     def get_obs():
         obs = real_get_obs()
         if obs is not None:
+            obs = apply_mount(obs, mount)  # 方策に渡す前に回す（mount が None なら従来のまま）
             mon.last_obs = obs
         return obs
 
@@ -286,6 +345,9 @@ def main(argv: list[str] | None = None) -> int:
     log.event("start", params={"action_scale": args.action_scale, "kp": args.kp, "onnx": args.onnx})
     done, mon, error = threading.Event(), None, None
     try:
+        mount = read_mount_rotation()  # 壊れた値はここで止める（RLWalk の前＝トルクを入れる前）
+        log.event("imu_mount_correction", enabled=mount is not None,
+                  rotation=None if mount is None else np.round(mount, 6).tolist())
         from v2_rl_walk_mujoco import RLWalk  # noqa: E402 - sys.path と cwd の設定後に import する
 
         # turn_on（トルク ON）は RLWalk の中で走る。表示用に、先に「ON を指令した」と記録する
@@ -294,7 +356,7 @@ def main(argv: list[str] | None = None) -> int:
         joints = list(walk.hwi.joints.keys())
         init = np.array([walk.hwi.init_pos[j] for j in joints])
         mon = Monitor(joints, init, log, args)
-        install(walk, mon)
+        install(walk, mon, mount)
         threading.Thread(target=background, args=(mon, done), daemon=True).start()
         threading.Thread(target=watch_stop, args=(done, mon), daemon=True).start()
         mon.state = "running"

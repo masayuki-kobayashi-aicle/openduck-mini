@@ -3780,6 +3780,30 @@
     </div>
   </div>
 
+  <!-- Step C: IMU mount angle correction -->
+  <div class="card">
+    <h2>
+      <span>📐 Step C：取り付け角の補正（方策に渡す加速度・ジャイロ）</span>
+      <span id="mountBadge" class="badge muted">確認中...</span>
+    </h2>
+    <p class="sub">
+      IMU が胴体に対してわずかに傾いて付いていると、水平に置いても方策には傾いて見えます。
+      <b>胴体を水平な台に置いて静止させ</b>、「いま水平」を押すと、Pi で加速度を約 1 秒平均し、補正値の候補を表示します（この時点では保存しません）。
+      内容を確認してから「この値で保存」を押すと、<code>~/duck_config.json</code> の <code>"imu_mount_correction"</code> に保存します（保存前に確認があります。元のファイルはバックアップされます）。
+      次に歩行を開始したときから、方策に渡す前に、水平時の加速度が真上 (0, 0, +g) になるよう回転を掛けます。キーが無ければ補正しません。
+    </p>
+    <div id="mountSaved" style="font-size:0.85rem; margin-bottom:8px;">保存値: 確認中...</div>
+    <div id="mountResult" class="callout info" style="margin-bottom:10px;">まだ測っていません。</div>
+    <div class="save-bar">
+      <div style="font-size:0.82rem; color:var(--muted);">測っている間はライブ表示が一時停止します。歩行・吊るしテストの実行中は測れません。</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button id="btnMountMeasure" class="btn primary sm" type="button">📏 いま水平（測る）</button>
+        <button id="btnMountSave" class="btn sm" type="button" disabled>💾 この値で保存</button>
+        <button id="btnMountClear" class="btn sm" type="button">補正を消す</button>
+      </div>
+    </div>
+  </div>
+
 <div id="toast" class="toast"></div>
   </section>
 </div>
@@ -3891,6 +3915,7 @@
       if (!d.ok) throw new Error(d.error || "status error");
       $("savedUpsideDown").textContent = String(d.imu_upside_down);
       setMode(Boolean(d.imu_upside_down));
+      renderMountSaved(d.imu_mount_correction);
       if (d.calib && d.calib.exists) {
         $("savedCalibBadge").innerHTML = '<span class="badge ok">保存済 (' + (d.calib.mtime || "OK") + ')</span>';
         if (d.calib.offsets) {
@@ -4383,6 +4408,88 @@
     } finally {
       btn.textContent = "💾 キャリブレーションを Pi に保存";
       updateSaveCalibBtn();
+    }
+  });
+
+  // Step C: 取り付け角の補正。測る → 画面で確認 → 確認ダイアログ → 保存
+  let mountCandidate = null;
+  const vec = (v) => "(" + v.map((x) => Number(x).toFixed(2)).join(", ") + ")";
+
+  function renderMountSaved(m) {
+    if (m && Array.isArray(m.level_acc)) {
+      $("mountBadge").textContent = "補正あり " + Number(m.tilt_deg).toFixed(1) + "°";
+      $("mountBadge").className = "badge ok";
+      $("mountSaved").innerHTML = "保存値: 水平時の加速度 <code>" + vec(m.level_acc) + "</code>／傾き " +
+        Number(m.tilt_deg).toFixed(2) + "°（ロール " + Number(m.roll_deg).toFixed(2) + "°・ピッチ " +
+        Number(m.pitch_deg).toFixed(2) + "°）／保存 " + (m.saved_at || "—");
+    } else {
+      $("mountBadge").textContent = "補正なし";
+      $("mountBadge").className = "badge muted";
+      $("mountSaved").textContent = "保存値: なし（補正しません）";
+    }
+  }
+
+  async function postJson(url, body) {
+    const r = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body || {}),
+    });
+    const d = await r.json();
+    if (!d.ok) throw new Error(d.error || "error " + r.status);
+    return d;
+  }
+
+  $("btnMountMeasure").addEventListener("click", async () => {
+    const btn = $("btnMountMeasure");
+    btn.disabled = true;
+    $("btnMountSave").disabled = true;
+    mountCandidate = null;
+    $("mountResult").className = "callout info";
+    $("mountResult").textContent = "測っています（約 1 秒、本体を動かさないでください）...";
+    try {
+      const d = await postJson("/api/imu/mount/measure");
+      mountCandidate = d;
+      $("mountResult").className = "callout ok";
+      $("mountResult").innerHTML = "測定値（" + d.samples + " 回の平均、方策と同じ座標）: <code>" + vec(d.level_acc) +
+        "</code> 標準偏差 <code>" + vec(d.std) + "</code><br>傾き <b>" + d.tilt_deg.toFixed(2) + "°</b>（ロール " +
+        d.roll_deg.toFixed(2) + "°・ピッチ " + d.pitch_deg.toFixed(2) + "°）→ 補正後 <code>" + vec(d.corrected_acc) +
+        "</code><br>この値でよければ「この値で保存」を押してください。";
+      $("btnMountSave").disabled = false;
+    } catch (e) {
+      $("mountResult").className = "callout warn";
+      $("mountResult").textContent = "測れませんでした: " + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("btnMountSave").addEventListener("click", async () => {
+    const c = mountCandidate;
+    if (!c) return;
+    const ok = window.confirm("~/duck_config.json の imu_mount_correction に保存します。\n" +
+      "水平時の加速度 " + vec(c.level_acc) + "（傾き " + c.tilt_deg.toFixed(2) + "°）\n" +
+      "次に歩行を開始したときから、方策に渡す加速度・ジャイロをこの分だけ回します。保存しますか？");
+    if (!ok) return;
+    $("btnMountSave").disabled = true;
+    try {
+      const d = await postJson("/api/imu/mount/save", { level_acc: c.level_acc, confirm: true });
+      renderMountSaved(d.imu_mount_correction);
+      showToast("取り付け角の補正を保存しました（バックアップ: " + d.backup_path + "）", "ok");
+    } catch (e) {
+      $("btnMountSave").disabled = false;
+      showToast("保存エラー: " + e.message, "err");
+    }
+  });
+
+  $("btnMountClear").addEventListener("click", async () => {
+    if (!window.confirm("~/duck_config.json から imu_mount_correction を消します（補正なしに戻します）。よろしいですか？")) return;
+    try {
+      const d = await postJson("/api/imu/mount/clear", { confirm: true });
+      renderMountSaved(null);
+      showToast("取り付け角の補正を消しました（バックアップ: " + d.backup_path + "）", "ok");
+    } catch (e) {
+      showToast("削除エラー: " + e.message, "err");
     }
   });
 

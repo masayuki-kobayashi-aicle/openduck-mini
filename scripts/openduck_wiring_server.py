@@ -46,6 +46,7 @@ from pathlib import Path
 from typing import Any
 
 import openduck_hang_api as hang_api
+import openduck_imu_mount_api as imu_mount_api
 import openduck_pose_api as pose_api
 import openduck_walk_api as walk_api
 
@@ -359,10 +360,12 @@ import json, os, pickle
 from datetime import datetime
 
 cfg_path = os.path.expanduser("~/duck_config.json")
-upside_down = False
+upside_down, mount = False, None
 if os.path.exists(cfg_path):
     with open(cfg_path, "r", encoding="utf-8") as f:
-        upside_down = bool(json.load(f).get("imu_upside_down", False))
+        cfg = json.load(f)
+    upside_down = bool(cfg.get("imu_upside_down", False))
+    mount = cfg.get("imu_mount_correction")
 
 calib_path = os.path.expanduser("~/imu_calib_data.pkl")
 calib_info = {"exists": False, "mtime": None, "offsets": None}
@@ -378,7 +381,7 @@ if os.path.exists(calib_path):
         pass
     calib_info = {"exists": True, "mtime": mtime, "offsets": offsets}
 
-print(json.dumps({"ok": True, "imu_upside_down": upside_down, "calib": calib_info}))
+print(json.dumps({"ok": True, "imu_upside_down": upside_down, "imu_mount_correction": mount, "calib": calib_info}))
 """
 
 # BNO055_I2C のコンストラクタは毎回センサーをリセットする（キャリブも消える）。
@@ -984,6 +987,20 @@ class WiringRequestHandler(SimpleHTTPRequestHandler):
             self._send_json(
                 res, HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_GATEWAY
             )
+            return
+
+        if path in ("/api/imu/mount/measure", "/api/imu/mount/save", "/api/imu/mount/clear"):
+            # measure は I2C を使うのでライブ表示を止めて測る。save/clear は duck_config.json だけを書く
+            if path.endswith("measure"):
+                IMU_STREAM.pause()
+                try:
+                    body, status = imu_mount_api.measure(run_pi_python)
+                finally:
+                    IMU_STREAM.resume()
+            else:
+                fn = imu_mount_api.save if path.endswith("save") else imu_mount_api.clear
+                body, status = fn(data, run_pi_python)
+            self._send_json(body, status)
             return
 
         if path == "/api/imu/save-calib":
