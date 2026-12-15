@@ -3464,6 +3464,10 @@
   .pad-grid button { height: 56px; touch-action: none; user-select: none; -webkit-user-select: none; }
   .pad-grid button.held { background: var(--info); color: #fff; border-color: var(--info); }
   #msg { font-size: .88rem; font-weight: 700; } #msg.ng { color: var(--err); } #msg.ok { color: var(--ok); }
+  .callout.alert { background: var(--err-bg); border: 2px solid var(--err); color: #991b1b; font-size: 1rem; font-weight: 800; }
+  button.btn.sel { outline: 3px solid var(--info); outline-offset: 1px; }
+  button.btn.off { opacity: .45; }
+  #pad-state.warn-text { color: var(--warn); font-weight: 800; }
   .stats { display: flex; flex-wrap: wrap; gap: 14px; font-size: .88rem; margin: 6px 0; }
 </style>
 <div class="wrap-body"><div class="wrap">
@@ -3478,6 +3482,7 @@
     <span class="grow"></span>
     <button class="btn" id="stop">■ 停止（トルクは変えない）</button>
   </div>
+  <div class="callout alert" id="input-alert" role="alert" style="display:none"></div>
 
   <div class="callout danger">
     <b>トルク:</b> 「停止」でも、アプリが落ちても、<b>トルクは切れません</b>（サーボは最後の姿勢を保持）。切るのは「トルクを切る」だけ（確認ダイアログつき）。
@@ -3509,6 +3514,7 @@
     <h2>③ 画面リモコンで操作</h2>
     <div class="row"><button class="btn" data-input="screen">画面リモコンを有効にする</button>
       <button class="btn" data-input="none">入力なし（送信を止める）</button></div>
+    <p class="muted" id="pad-state"></p>
     <div class="row">強さ <input type="range" id="pad-level" min="0.2" max="1" step="0.1" value="0.5"> <b id="pad-level-v">0.5</b></div>
     <div class="pad-grid">
       <button class="btn" data-pad="ccw">⟲ 左旋回</button><button class="btn" data-pad="fwd">▲ 前進</button><button class="btn" data-pad="cw">右旋回 ⟳</button>
@@ -4664,12 +4670,40 @@ const ORDER = [
 ];
 const PAD_VECTORS = { fwd: [0, -1, 0], back: [0, 1, 0], left: [-1, 0, 0], right: [1, 0, 0], ccw: [0, 0, -1], cw: [0, 0, 1] };
 const STATE_LABEL = { starting: "起動中", running: "方策を実行中", stopped: "停止済み", error: "エラー" };
+const HTTP_CONFLICT = 409;
+// <input-advice> 入力元の表示と警告を決める純粋関数（scripts/test_openduck_walk_input_ui.py が node で試す）
+const INPUT_NAMES = { none: "なし", screen: "画面リモコン", controller: "実機コントローラ" };
+const inputName = (source) => INPUT_NAMES[source] || INPUT_NAMES.none;
+// source: サーバーの値（GET /api/walk/status の input.source）。known: この画面が最後に知っていた値（未取得は null）。
+// 入力元はサーバーのメモリにしかなく、サーバーを再起動すると「なし」に戻る。表示は常にサーバーの値に合わせ、
+// 画面の知らないうちに変わっていたら changed に警告文を入れる。
+function inputAdvice(source, known) {
+  const src = Object.prototype.hasOwnProperty.call(INPUT_NAMES, source) ? source : "none";
+  const changed = known !== null && known !== undefined && known !== src
+    ? `⚠ 入力元が、サーバー側で「${inputName(known)}」から「${inputName(src)}」に変わっていました（サーバーの再起動など）。表示をサーバーに合わせました。使う入力元のボタンを押して選び直してください。`
+    : "";
+  const padState = src === "screen" ? "画面リモコンは有効です（押している間だけ送ります）。"
+    : src === "controller" ? "⚠ 入力元は実機コントローラです。画面リモコンを使うには「画面リモコンを有効にする」を押してください。"
+    : "⚠ 画面リモコンは無効です（入力元: なし）。「画面リモコンを有効にする」を押すと使えます。";
+  return { source: src, padEnabled: src === "screen", changed, padState };
+}
+function padRejectedText(source) {
+  const now = source ? `（サーバーの入力元: 「${inputName(source)}」）` : "";
+  return `⚠ 入力元が「画面リモコン」になっていません${now}。リモコンの入力は送られていません。「画面リモコンを有効にする」を押して選び直してください。`;
+}
+// 方策の開始の確認ダイアログに足す文。入力元が「なし」なら、入力 0 のまま動くことを知らせる。
+function startInputWarning(source) {
+  return source === "screen" || source === "controller" ? `\n入力元: ${inputName(source)}`
+    : "\n⚠ 入力元が「なし」です。方策は入力 0 のまま動きます（その場で立つだけ。② の直立確認ならこのままでよい）。";
+}
+// </input-advice>
 const $ = (id) => root.getElementById(id);
 const fmt = (v) => (v === null || v === undefined ? "—" : Number(v).toFixed(1));
 let running = false;
 let record = { steps: {}, runs: [] };
 let saveTimer = null;
 let lastRunId = "";
+let knownSource = null;   // この画面が知っている入力元（サーバーの値に合わせる）
 
 function setMsg(text, cls) {
   const el = $("msg");
@@ -4686,7 +4720,11 @@ async function api(method, path, body) {
   });
   let data = {};
   try { data = await res.json(); } catch (e) { data = { ok: false, error: `HTTP ${res.status}` }; }
-  if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`);
+  if (!res.ok || data.ok === false) {
+    const err = new Error(data.error || `HTTP ${res.status}`);
+    err.status = res.status;
+    throw err;
+  }
   return data;
 }
 
@@ -4757,6 +4795,26 @@ function paintVerdicts() {
   });
 }
 
+// ---- 入力元（サーバーの値に表示を合わせる。警告は入力元を選び直すまで残す） ----
+function showInputAlert(text) {
+  $("input-alert").textContent = text;
+  $("input-alert").style.display = text ? "" : "none";
+}
+function applyInput(source) {
+  const adv = inputAdvice(source, knownSource);
+  knownSource = adv.source;
+  if (adv.changed) showInputAlert(adv.changed);
+  pill($("input-pill"), `入力: ${inputName(adv.source)}`, adv.source !== "none" ? "run" : "warn");
+  $("pad-state").textContent = adv.padState;
+  $("pad-state").className = adv.padEnabled ? "muted" : "warn-text";
+  root.querySelectorAll("[data-input]").forEach((b) => {
+    const on = b.dataset.input === adv.source;
+    b.classList.toggle("sel", on);
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+  root.querySelectorAll("[data-pad]").forEach((b) => b.classList.toggle("off", !adv.padEnabled));
+}
+
 // ---- ライブ表示 ----
 function renderJoints(joints) {
   const body = $("joints");
@@ -4811,8 +4869,7 @@ function render(res) {
   const t = (res.torque || {}).state;
   pill($("torque-pill"), t === "on" ? "トルク: ON（最後の指令）" : t === "off" ? "トルク: OFF（最後の指令）" : "トルク: 不明", t === "on" ? "warn" : t === "off" ? "ok" : "");
   const inp = res.input || {};
-  const names = { none: "なし", screen: "画面リモコン", controller: "実機コントローラ" };
-  pill($("input-pill"), `入力: ${names[inp.source] || "なし"}`, inp.source && inp.source !== "none" ? "run" : "");
+  applyInput(inp.source);
   pill($("ctl-pill"), inp.controller_detected ? "コントローラ: 認識済み" : "コントローラ: 未検出", inp.controller_detected ? "ok" : "warn");
   $("ctl-log").textContent = (res.controller_log || []).join("\n");
   const age = st.updated_at ? Math.max(0, Date.now() / 1000 - st.updated_at) : null;
@@ -4875,7 +4932,7 @@ $("start-cancel").addEventListener("click", () => cancelStartWait("方策の開�
 $("start").addEventListener("click", () => {
   if (startWait) return;
   const delay = Math.max(0, Math.min(60, Math.floor(Number($("start-delay").value) || 0)));
-  if (!confirm(`方策を開始します。脚が動きます。${delay ? `\n${delay} 秒後に開始します。` : ""}\nロボットを吊るすか、両手で支えていますか？`)) return;
+  if (!confirm(`方策を開始します。脚が動きます。${delay ? `\n${delay} 秒後に開始します。` : ""}${startInputWarning(knownSource)}\nロボットを吊るすか、両手で支えていますか？`)) return;
   const go = () => action("方策の開始", () => api("POST", "/api/walk/start", {
     supported: $("supported").checked, action_scale: Number($("scale").value), kp: Number($("kp").value), model: $("model").value,
   }));
@@ -4899,7 +4956,13 @@ $("torque-off").addEventListener("click", () => {
   action("トルクを切る", () => api("POST", "/api/pose/torque_off", { confirm: true, supported: $("supported-off").checked }));
 });
 root.querySelectorAll("[data-input]").forEach((b) =>
-  b.addEventListener("click", () => action(`入力元: ${b.dataset.input}`, () => api("POST", "/api/walk/input", { source: b.dataset.input }))));
+  b.addEventListener("click", async () => {
+    const out = await action(`入力元: ${inputName(b.dataset.input)}`, () => api("POST", "/api/walk/input", { source: b.dataset.input }));
+    if (!out) return;
+    knownSource = (out.input || {}).source || b.dataset.input;  // 自分で選んだので、変化の警告は出さない
+    showInputAlert("");
+    applyInput(knownSource);
+  }));
 $("f-log").addEventListener("click", () => {
   const v = $("f-vnow").value, i = $("f-inow").value;
   if (v === "" && i === "") return setMsg("電圧か電流を入れてください", "ng");
@@ -4951,7 +5014,16 @@ function padHold(name, btn) {
   padRelease();
   padVec = PAD_VECTORS[name];
   btn.classList.add("held");
-  const send = () => api("POST", "/api/walk/pad", padPayload(padVec)).catch((e) => { setMsg(e.message, "ng"); padRelease(); });
+  const send = () => api("POST", "/api/walk/pad", padPayload(padVec)).catch((e) => {
+    padRelease();
+    if (e.status !== HTTP_CONFLICT) return setMsg(`画面リモコン: ${e.message}`, "ng");
+    // 入力元が画面リモコンでない（サーバーの再起動で「なし」に戻った など）。目立つ所に出し、表示をサーバーに合わせる
+    showInputAlert(padRejectedText(null));
+    api("GET", "/api/walk/status").then((res) => {
+      applyInput((res.input || {}).source);
+      showInputAlert(padRejectedText(knownSource));
+    }).catch(() => {});
+  });
   send();
   padTimer = setInterval(send, PAD_SEND_MS);
 }
