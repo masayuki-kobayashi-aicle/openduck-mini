@@ -33,7 +33,13 @@ SAVE_TIMEOUT_SEC = 10
 ROUND = 4
 
 # Pi で実行する。BNO055 をリセットせずに接続し（キャリブを消さない）、方策の obs と同じ座標の加速度を平均する。
-# チップの軸の割り当て（axis_remap）が公式 raw_imu.py の設定どおりならそのまま、初期値ならソフトで同じ並べ替えをする。
+# チップの軸の割り当て（axis_remap）が公式 raw_imu.py の設定どおりならそのまま、それ以外はソフトで同じ並べ替えをする。
+# 「それ以外」は、初期値（P1: X,Y,Z・符号すべて正。レジスタ 0x41=0x24, 0x42=0x00）と、レジスタが
+# 軸の並べ替えとして成り立たない値（実機で 0x41=0x00 → (0,0,0,0,0,0) を観測。3 軸とも X になる設定は
+# チップが保持できないので、実際の割り当てではなく読み値が信用できない状態）。どちらも、ライブ表示
+# （/api/imu/latest のストリームと wiring.html の remapVec）と同じ「チップは並べ替え前の生値を出す」前提で扱う。
+# 並べ替えとして成り立つが上の 2 つと違う割り当てだけはエラーにする。並べ替えの前提が違っていれば、
+# 補正後の z が負になるなどで level_rotation（walk_tool.py）が受け付けない。
 MEASURE_REMOTE_SCRIPT = r"""
 import json, os, sys, time
 import adafruit_bno055
@@ -73,14 +79,17 @@ P, N = adafruit_bno055.AXIS_REMAP_POSITIVE, adafruit_bno055.AXIS_REMAP_NEGATIVE
 runtime_map = (Y, X, Z, N, N, N) if upside_down else (Y, X, Z, N, P, P)  # 公式 raw_imu.py と同じ
 default_map = (X, Y, Z, P, P, P)
 sensor = AttachedBNO055(busio.I2C(board.SCL, board.SDA))
+# 診断用に、読み値の元のレジスタ（PAGE_ID, OPR_MODE, AXIS_MAP_CONFIG, AXIS_MAP_SIGN）を残す（読むだけ）
+registers = {"0x%02x" % r: sensor._read_register(r) for r in (0x07, 0x3D, 0x41, 0x42)}
 chip_map = tuple(sensor.axis_remap)
 if chip_map == runtime_map:
     to_obs, chip = (lambda a: a), "runtime"
-elif chip_map == default_map:
+elif chip_map == default_map or sorted(chip_map[:3]) != [X, Y, Z]:
     to_obs = (lambda a: [-a[1], -a[0], -a[2]]) if upside_down else (lambda a: [-a[1], a[0], a[2]])
-    chip = "default"
+    chip = "default" if chip_map == default_map else "unreadable"
 else:
-    print(json.dumps({"ok": False, "error": "BNO055 の軸の割り当てが想定外です: %s" % (chip_map,)}))
+    print(json.dumps({"ok": False, "error": "BNO055 の軸の割り当てが想定外です: %s" % (chip_map,),
+                      "registers": registers}))
     raise SystemExit(0)
 rows, bad = [], 0
 while len(rows) < n and bad < n:
@@ -96,7 +105,8 @@ if len(rows) < n:
 mean = [sum(r[i] for r in rows) / n for i in range(3)]
 std = [(sum((r[i] - mean[i]) ** 2 for r in rows) / n) ** 0.5 for i in range(3)]
 print(json.dumps({"ok": True, "level_acc": mean, "std": std, "samples": n,
-                  "imu_upside_down": upside_down, "chip_remap": chip}))
+                  "imu_upside_down": upside_down, "chip_remap": chip, "chip_map": list(chip_map),
+                  "registers": registers}))
 """
 
 # Pi で実行する。duck_config.json をバックアップしてから、キーだけを書き換える（ほかのキーは残す）。
@@ -163,7 +173,8 @@ def evaluate_measurement(res: dict[str, Any]) -> tuple[dict[str, Any], int]:
     except ValueError as exc:
         return {"ok": False, "error": str(exc)}, 409
     return {"ok": True, **info, "std": [round(x, ROUND) for x in std], "samples": res.get("samples"),
-            "imu_upside_down": res.get("imu_upside_down"), "chip_remap": res.get("chip_remap")}, 200
+            "imu_upside_down": res.get("imu_upside_down"), "chip_remap": res.get("chip_remap"),
+            "chip_map": res.get("chip_map"), "registers": res.get("registers")}, 200
 
 
 def build_entry(data: dict[str, Any], now: Callable[[], datetime] = datetime.now) -> dict[str, Any]:

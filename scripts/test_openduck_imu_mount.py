@@ -206,6 +206,9 @@ import json, os
 class BNO055_I2C:
     axis_remap = tuple(json.loads(os.environ["STUB_REMAP"]))
     acceleration = tuple(json.loads(os.environ["STUB_ACC"]))
+
+    def _read_register(self, register):
+        return json.loads(os.environ.get("STUB_REGS", "{}")).get(str(register), 0)
 """
 
     def run_measure_script(self, home: Path, chip_remap, chip_acc) -> dict:
@@ -235,6 +238,25 @@ class BNO055_I2C:
         self.assertEqual(res["chip_remap"], "runtime")
         np.testing.assert_allclose(res["level_acc"], LEVEL_RUN)
         self.assertFalse(self.run_measure_script(home, [2, 1, 0, 0, 0, 0], raw)["ok"])
+
+    def test_measure_script_treats_unreadable_remap_as_default(self):
+        # 実機で観測: OPR_MODE・AXIS_MAP_CONFIG・AXIS_MAP_SIGN がすべて 0 と読め、axis_remap が (0,0,0,0,0,0)。
+        # ストリームは並べ替え前の生値 [-0.55,-0.49,-9.74] を出していた → 初期値と同じソフトの並べ替えをする
+        home = Path(tempfile.mkdtemp())
+        (home / "duck_config.json").write_text(json.dumps({"imu_upside_down": True}), encoding="utf-8")
+        res = self.run_measure_script(home, [0, 0, 0, 0, 0, 0], [-0.55, -0.49, -9.74])
+        self.assertTrue(res["ok"], res)
+        self.assertEqual(res["chip_remap"], "unreadable")
+        self.assertEqual(res["chip_map"], [0, 0, 0, 0, 0, 0])
+        self.assertEqual(res["registers"], {"0x07": 0, "0x3d": 0, "0x41": 0, "0x42": 0})
+        np.testing.assert_allclose(res["level_acc"], LEVEL_RUN)
+        body, status = api.evaluate_measurement({**res, "std": [0.02, 0.02, 0.02]})
+        self.assertEqual(status, 200, body)
+        self.assertEqual(body["chip_remap"], "unreadable")
+        np.testing.assert_allclose(body["corrected_acc"], [0, 0, round(np.linalg.norm(LEVEL_RUN), 4)], atol=1e-3)
+        # 同じ並べ替えでも、実は並べ替え済みの値（z>0）だった場合は z が負になり、保存できる値にならない
+        wrong = self.run_measure_script(home, [0, 0, 0, 0, 0, 0], LEVEL_RUN)
+        self.assertEqual(api.evaluate_measurement({**wrong, "std": [0, 0, 0]})[1], 409)
 
     def test_measure_script_refuses_while_walking(self):
         home = Path(tempfile.mkdtemp())
