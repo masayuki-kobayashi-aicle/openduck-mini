@@ -50,6 +50,13 @@ python3 scripts/openduck_wiring_server.py      # 既定は 127.0.0.1:8088
 
 常時起動したい場合は `bash scripts/wiring_server_setup.sh`（systemd ユーザーサービス）を使います。
 
+### Mac（Finder のダブルクリックだけで動かす）
+
+1. `scripts/fetch_pi_key.command` をダブルクリックする。Mac の既存の鍵 `~/.ssh/id_ed25519_openduck_mini` で Pi に入れるか確かめ、鍵が Pi に未登録のときだけ ThinkPad（Tailscale `koba@100.85.35.121`）から `~/.ssh/id_ed25519_openduck_pi` を取得する（権限 600）。入れた鍵のパスを `~/Library/Application Support/openduck/pi_ssh_key_path` に記録する。
+2. `scripts/start_wiring_server.command` をダブルクリックする。記録した鍵でサーバーを起動し、`http://127.0.0.1:8088/wiring.html` をブラウザで開く。止めるときはウィンドウを閉じる。
+
+ログは `~/Library/Logs/openduck/` に残る。`fetch_pi_key` の終了コードは 0 成功／1 ThinkPad から取得できない／2 `duck.local` の名前解決ができない／3 Pi が鍵を受け付けない／4 その他。
+
 ## テスト（実機なしで動く）
 
 ```bash
