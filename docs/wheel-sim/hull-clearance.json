@@ -1,0 +1,534 @@
+{
+ "conditions": {
+  "meta": {
+   "実行日時": "2026-12-12T16:30:18+09:00",
+   "MuJoCo": "4.1.0",
+   "スクリプトの git ハッシュ": "82fe35c（未コミットの変更あり）"
+  },
+  "items": [
+   {
+    "group": "配置",
+    "key": "車輪の直径",
+    "value": 100.0,
+    "unit": "mm",
+    "basis": "仮定",
+    "note": "配置 D の設計値"
+   },
+   {
+    "group": "配置",
+    "key": "キャスターの直径",
+    "value": 60.0,
+    "unit": "mm",
+    "basis": "仮定",
+    "note": ""
+   },
+   {
+    "group": "配置",
+    "key": "車輪軸からキャスターまで（前後）",
+    "value": [
+     -160,
+     160
+    ],
+    "unit": "mm",
+    "basis": "仮定",
+    "note": ""
+   },
+   {
+    "group": "配置",
+    "key": "トレッド（左右の車輪の中心間）",
+    "value": 280.0,
+    "unit": "mm",
+    "basis": "仮定",
+    "note": ""
+   },
+   {
+    "group": "配置",
+    "key": "バネ定数",
+    "value": 1000,
+    "unit": "N/m",
+    "basis": "仮定",
+    "note": ""
+   },
+   {
+    "group": "配置",
+    "key": "バネの予荷重（キャスター 1 個の静荷重）",
+    "value": 5.0,
+    "unit": "N",
+    "basis": "仮定",
+    "note": "暫定 5N（運用の加速度は 0.2 g 以下）。10N は比較用（10N）。履歴は conditions-log.md"
+   },
+   {
+    "group": "配置",
+    "key": "バネの可動量",
+    "value": 30.000000000000004,
+    "unit": "mm",
+    "basis": "仮定",
+    "note": ""
+   },
+   {
+    "group": "配置",
+    "key": "バネのダンパ",
+    "value": 30.0,
+    "unit": "N·s/m",
+    "basis": "仮定",
+    "note": ""
+   },
+   {
+    "group": "形状",
+    "key": "機体の衝突形状",
+    "value": "凸包（hull）: 上流メッシュ 1 つ → 凸包 1 つ（131 個）、1 つあたり頂点 24 以下に簡略化（頂点 3054 個。元のメッシュとの最大の差 3.1 mm）",
+    "unit": "",
+    "basis": "出典あり（上流 Open_Duck_Mini v2 robot.xml、Apache-2.0）",
+    "note": "hull: 上流 STL から作った凸包（形状は出典あり、凸包の分割・簡略化は本ツールの方法）。box: 外形箱（従来。実形状より大きめ）"
+   },
+   {
+    "group": "質量",
+    "key": "機体の質量",
+    "value": 2.0615,
+    "unit": "kg",
+    "basis": "出典あり（上流 Open_Duck_Mini v2 robot.xml、Apache-2.0）",
+    "note": ""
+   },
+   {
+    "group": "質量",
+    "key": "機体の重心（機体座標 x,y,z）",
+    "value": [
+     -0.0509,
+     0.0001,
+     0.0597
+    ],
+    "unit": "m",
+    "basis": "出典あり（上流 Open_Duck_Mini v2 robot.xml、Apache-2.0）",
+    "note": "脚を後ろへ水平に伸ばした姿勢（オーナーの指定）"
+   },
+   {
+    "group": "質量",
+    "key": "機体の慣性（重心まわり Ixx,Iyy,Izz）",
+    "value": [
+     0.02288,
+     0.02728,
+     0.01978
+    ],
+    "unit": "kg·m²",
+    "basis": "出典あり（上流 Open_Duck_Mini v2 robot.xml、Apache-2.0）",
+    "note": "部品の慣性 + 平行軸の定理"
+   },
+   {
+    "group": "質量",
+    "key": "台車の質量",
+    "value": 0.33,
+    "unit": "kg",
+    "basis": "仮定",
+    "note": "デッキ 0.12・サーボ 0.055×2・車輪 0.03×2・キャスター 0.02×2（各 kg）"
+   },
+   {
+    "group": "質量",
+    "key": "全体の質量",
+    "value": 2.3915,
+    "unit": "kg",
+    "basis": "仮定",
+    "note": "機体は出典あり、台車は仮定"
+   },
+   {
+    "group": "質量",
+    "key": "全体の重心の位置（車輪軸から、+ が前）",
+    "value": 0.0,
+    "unit": "mm",
+    "basis": "仮定",
+    "note": "配置の設計値（機体の取り付け位置で合わせる）"
+   },
+   {
+    "group": "摩擦",
+    "key": "車輪と床の摩擦係数 μ",
+    "value": 0.8,
+    "unit": "",
+    "basis": "仮定",
+    "note": "試験によっては 0.6〜1.2 を振る"
+   },
+   {
+    "group": "摩擦",
+    "key": "キャスターと床の摩擦係数",
+    "value": 0.03,
+    "unit": "",
+    "basis": "仮定",
+    "note": ""
+   },
+   {
+    "group": "摩擦",
+    "key": "車輪の転がり抵抗係数 C_RR",
+    "value": 0.02,
+    "unit": "",
+    "basis": "仮定",
+    "note": "硬いゴムのタイヤと室内の床の一般的な桁。出典なし"
+   },
+   {
+    "group": "摩擦",
+    "key": "車輪 2 個が支える重量の割合",
+    "value": 0.6,
+    "unit": "",
+    "basis": "仮定",
+    "note": "転がり抵抗の計算用"
+   },
+   {
+    "group": "摩擦",
+    "key": "逆駆動の抵抗（トルクオフ時、車輪軸）",
+    "value": {
+     "弱": 0.15,
+     "強（ロック）": 5.0
+    },
+    "unit": "N·m",
+    "basis": "仮定",
+    "note": "弱 / 強（ロック。車輪が滑るまで効く値）"
+   },
+   {
+    "group": "摩擦",
+    "key": "脚の関節の受動摩擦",
+    "value": {
+     "自由（0）": 0.0,
+     "0.2N·m": 0.2,
+     "0.5N·m": 0.5
+    },
+    "unit": "N·m",
+    "basis": "仮定",
+    "note": ""
+   },
+   {
+    "group": "摩擦",
+    "key": "股関節ピッチ軸の位置（機体座標 x,z）",
+    "value": [
+     -0.02,
+     0.0
+    ],
+    "unit": "m",
+    "basis": "仮定",
+    "note": "上流の roll_to_pitch 部品の重心に置く"
+   },
+   {
+    "group": "サーボ",
+    "key": "停動トルク",
+    "value": 16.0,
+    "unit": "kg·cm",
+    "basis": "出典あり（オーナーの候補表 #22）。ただし食い違いあり",
+    "note": "オーナーの 16 kg·cm を使用。販売ページ（秋月 C044）は 27.4 kg·cm で食い違う。実物のラベルと仕様書 https://akizukidenshi.com/goodsaffix/ST-3215-C044%20SEPC.pdf で要確認"
+   },
+   {
+    "group": "サーボ",
+    "key": "ギア比",
+    "value": "1:191",
+    "unit": "",
+    "basis": "出典あり（オーナーの候補表 #22。ラベル照合は未了）",
+    "note": ""
+   },
+   {
+    "group": "サーボ",
+    "key": "無負荷回転数",
+    "value": 86.0,
+    "unit": "rpm",
+    "basis": "仮定",
+    "note": "別の AI の整理（#22）の値を仮置き。公式表は未確認。実機の無負荷回転数で確定する"
+   },
+   {
+    "group": "サーボ",
+    "key": "停動電流",
+    "value": 2.7,
+    "unit": "A",
+    "basis": "仮定",
+    "note": "出典未確認。同系のモータなので 2.5A 前後のはずだが、確認していない"
+   },
+   {
+    "group": "サーボ",
+    "key": "ロータ慣性（出力軸換算）",
+    "value": 0.003065,
+    "unit": "kg·m²",
+    "basis": "仮定",
+    "note": "上流の joint armature 0.01 を 1:345 相当とみなし、ギア比の 2 乗で換算"
+   },
+   {
+    "group": "制御",
+    "key": "車輪の速度ループのゲイン kv",
+    "value": 3.0,
+    "unit": "N·m·s/rad",
+    "basis": "仮定",
+    "note": ""
+   },
+   {
+    "group": "計算",
+    "key": "タイムステップ",
+    "value": 0.0005,
+    "unit": "s",
+    "basis": "出典あり（MuJoCo の設定・本スクリプトの定義値）",
+    "note": "model.py の <option timestep>"
+   },
+   {
+    "group": "計算",
+    "key": "転倒の定義（傾き）",
+    "value": 20.0,
+    "unit": "°",
+    "basis": "出典あり（オーナーの指定）",
+    "note": "または静止時に重心が支持多角形の外"
+   },
+   {
+    "group": "計算",
+    "key": "浮きの定義",
+    "value": "支持荷重 < 体重の 1%（10 ms 平均）",
+    "unit": "",
+    "basis": "出典あり（オーナーの指定）",
+    "note": ""
+   },
+   {
+    "group": "振った値",
+    "key": "敷居への接近速度 [m/s]",
+    "value": 0.1,
+    "unit": "",
+    "basis": "仮定",
+    "note": "試験で振る値（基準ではない）"
+   },
+   {
+    "group": "振った値",
+    "key": "敷居の高さ [mm]",
+    "value": [
+     10,
+     15,
+     20
+    ],
+    "unit": "",
+    "basis": "仮定",
+    "note": "試験で振る値（基準ではない）"
+   },
+   {
+    "group": "振った値",
+    "key": "脚の関節摩擦 [N·m]",
+    "value": 0.0,
+    "unit": "",
+    "basis": "仮定",
+    "note": "試験で振る値（基準ではない）"
+   }
+  ]
+ },
+ "static": [
+  {
+   "part": "脚",
+   "target": "wheel_l",
+   "gap_mm": 9.4,
+   "pair": "hs_leg_3_0↔wheel_l"
+  },
+  {
+   "part": "脚",
+   "target": "caster0",
+   "gap_mm": 72.6,
+   "pair": "hs_leg_5_0↔caster0"
+  },
+  {
+   "part": "脚",
+   "target": "caster1",
+   "gap_mm": 121.9,
+   "pair": "hs_leg_13_0↔caster1"
+  },
+  {
+   "part": "脚",
+   "target": "deck",
+   "gap_mm": 2.0,
+   "pair": "hs_leg_5_0↔deck"
+  },
+  {
+   "part": "脚",
+   "target": "floor",
+   "gap_mm": 91.6,
+   "pair": "hs_leg_3_0↔floor"
+  },
+  {
+   "part": "脚",
+   "target": "wheel_r",
+   "gap_mm": 10.0,
+   "pair": "hs_leg_14_0↔wheel_r"
+  },
+  {
+   "part": "胴体",
+   "target": "wheel_l",
+   "gap_mm": 83.9,
+   "pair": "hs_trunk_0_10↔wheel_l"
+  },
+  {
+   "part": "胴体",
+   "target": "caster0",
+   "gap_mm": 94.0,
+   "pair": "hs_trunk_0_2↔caster0"
+  },
+  {
+   "part": "胴体",
+   "target": "caster1",
+   "gap_mm": 73.9,
+   "pair": "hs_trunk_0_0↔caster1"
+  },
+  {
+   "part": "胴体",
+   "target": "deck",
+   "gap_mm": -0.0,
+   "pair": "hs_trunk_0_3↔deck"
+  },
+  {
+   "part": "胴体",
+   "target": "floor",
+   "gap_mm": 111.0,
+   "pair": "hs_trunk_0_0↔floor"
+  },
+  {
+   "part": "胴体",
+   "target": "wheel_r",
+   "gap_mm": 84.0,
+   "pair": "hs_trunk_0_10↔wheel_r"
+  },
+  {
+   "part": "頭・首",
+   "target": "wheel_l",
+   "gap_mm": 171.5,
+   "pair": "hs_head_6_0↔wheel_l"
+  },
+  {
+   "part": "頭・首",
+   "target": "caster0",
+   "gap_mm": 200.0,
+   "pair": ""
+  },
+  {
+   "part": "頭・首",
+   "target": "caster1",
+   "gap_mm": 192.0,
+   "pair": "hs_head_6_1↔caster1"
+  },
+  {
+   "part": "頭・首",
+   "target": "deck",
+   "gap_mm": 114.1,
+   "pair": "hs_head_6_0↔deck"
+  },
+  {
+   "part": "頭・首",
+   "target": "floor",
+   "gap_mm": 200.0,
+   "pair": ""
+  },
+  {
+   "part": "頭・首",
+   "target": "wheel_r",
+   "gap_mm": 172.2,
+   "pair": "hs_head_6_1↔wheel_r"
+  }
+ ],
+ "box": {
+  "leg_lowest_above_floor_m": 0.09060000000000001,
+  "leg_rear_tip_x_from_axle_m": -0.20108961857647176,
+  "wheel_to_leg_y_gap_m": 0.009000000000000008,
+  "deck_edge_to_leg_y_gap_m": 0.0020000000000000018,
+  "tilt_to_leg_touch_deg": null,
+  "tilt_hull_deg": 74.7
+ },
+ "sills": [
+  {
+   "min_gap_mm": {
+    "floor": 89.6,
+    "steps": 81.3,
+    "wheel": 9.4,
+    "caster": 68.2,
+    "deck": 2.0
+   },
+   "touched": [],
+   "height_mm": 10.0,
+   "direction": "前進",
+   "x_end_cm": 65.7
+  },
+  {
+   "min_gap_mm": {
+    "floor": 89.8,
+    "steps": 81.5,
+    "wheel": 9.4,
+    "caster": 68.7,
+    "deck": 2.0
+   },
+   "touched": [],
+   "height_mm": 10.0,
+   "direction": "後退",
+   "x_end_cm": -65.0
+  },
+  {
+   "min_gap_mm": {
+    "floor": 90.4,
+    "steps": 154.3,
+    "wheel": 9.4,
+    "caster": 70.0,
+    "deck": 2.0
+   },
+   "touched": [],
+   "height_mm": 15.0,
+   "direction": "前進",
+   "x_end_cm": 22.7
+  },
+  {
+   "min_gap_mm": {
+    "floor": 91.5,
+    "steps": 99.6,
+    "wheel": 9.4,
+    "caster": 70.8,
+    "deck": 2.0
+   },
+   "touched": [],
+   "height_mm": 15.0,
+   "direction": "後退",
+   "x_end_cm": -22.6
+  },
+  {
+   "min_gap_mm": {
+    "floor": 90.9,
+    "steps": 153.7,
+    "wheel": 9.4,
+    "caster": 71.2,
+    "deck": 2.0
+   },
+   "touched": [],
+   "height_mm": 20.0,
+   "direction": "前進",
+   "x_end_cm": 22.2
+  },
+  {
+   "min_gap_mm": {
+    "floor": 91.2,
+    "steps": 96.0,
+    "wheel": 9.4,
+    "caster": 71.7,
+    "deck": 2.0
+   },
+   "touched": [],
+   "height_mm": 20.0,
+   "direction": "後退",
+   "x_end_cm": -22.1
+  }
+ ],
+ "droops": [
+  {
+   "case": "A3: 静止で脚が垂れる",
+   "touched": [
+    "脚↔floor"
+   ],
+   "min_gap_mm": {
+    "wheel": 9.0,
+    "caster": 38.1,
+    "deck": 2.0
+   },
+   "tipped": false,
+   "z_rise_mm": 0.3
+  },
+  {
+   "case": "D6: 0.3 m/s で走行中に切れる",
+   "touched": [
+    "脚↔floor"
+   ],
+   "min_gap_mm": {
+    "wheel": 9.0,
+    "caster": 38.0,
+    "deck": 2.0
+   },
+   "tipped": false,
+   "z_rise_mm": 0.0
+  }
+ ]
+}
