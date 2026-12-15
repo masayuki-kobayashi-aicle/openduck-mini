@@ -4454,7 +4454,9 @@
       $("mountResult").innerHTML = "測定値（" + d.samples + " 回の平均、方策と同じ座標）: <code>" + vec(d.level_acc) +
         "</code> 標準偏差 <code>" + vec(d.std) + "</code><br>傾き <b>" + d.tilt_deg.toFixed(2) + "°</b>（ロール " +
         d.roll_deg.toFixed(2) + "°・ピッチ " + d.pitch_deg.toFixed(2) + "°）→ 補正後 <code>" + vec(d.corrected_acc) +
-        "</code><br>この値でよければ「この値で保存」を押してください。";
+        "</code><br>チップの軸の割り当て: " + (d.chip_remap === "runtime" ? "raw_imu.py の設定どおり" :
+        d.chip_remap === "unreadable" ? "読み値が不正（" + JSON.stringify(d.chip_map) + "）→ 生値として並べ替え" :
+        "初期値 → 生値として並べ替え") + "<br>この値でよければ「この値で保存」を押してください。";
       $("btnMountSave").disabled = false;
     } catch (e) {
       $("mountResult").className = "callout warn";
