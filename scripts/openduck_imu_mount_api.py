@@ -1,9 +1,14 @@
 """IMU の取り付け角補正（~/duck_config.json の "imu_mount_correction"）を測る・保存する・消す API。
 
-流れ: 本体を水平に置く → measure（Pi で加速度を平均。保存しない）→ 画面で値を確認 →
-save（confirm: true が必須。duck_config.json をバックアップしてから書く）。
+流れ: 本体を水平に置く → measure（IMU のライブ表示のストリームから加速度を平均。保存しない）→
+画面で値を確認 → save（confirm: true が必須。duck_config.json をバックアップしてから書く）。
 回転の計算と値の検査は walk_tool.py（Pi で方策に掛ける側）と同じ関数を使う。
-ロボットは動かさない（IMU を読むだけ）。歩行・吊るしテストの実行中は測らない（I2C の取り合いを避ける）。
+ロボットは動かさない（IMU を読むだけ）。
+
+measure は I2C を自分で開かない。別の接続で BNO055 を読むと、実機ではストリームが正常な同じ時刻に
+全 0／None しか読めなかった（軸の割り当てレジスタも全 0 に見えた）。ストリームの accel は
+チップの並べ替え前の生値（wiring.html の remapVec と同じ前提）なので、raw_imu.py と同じ並べ替えを
+ソフトで掛けて、方策の obs と同じ座標にする。
 """
 
 from __future__ import annotations
@@ -12,6 +17,7 @@ import base64
 import importlib.util
 import json
 import math
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
@@ -26,87 +32,19 @@ _spec.loader.exec_module(walk_tool)
 RunPi = Callable[..., dict[str, Any]]
 
 MEASURE_SAMPLES = 50
-MEASURE_INTERVAL_SEC = 0.02
+MEASURE_POLL_SEC = 0.02  # ストリームの最新値を見に行く間隔（ストリーム自体は約 12Hz）
+MEASURE_MAX_WAIT_SEC = 15.0  # この時間で 50 サンプル集まらなければ失敗にする
 MEASURE_MAX_STD = 0.2  # m/s^2。各軸の標準偏差がこれを超えたら、動いているとみなす
-MEASURE_TIMEOUT_SEC = 20
+CONFIG_TIMEOUT_SEC = 10
 SAVE_TIMEOUT_SEC = 10
 ROUND = 4
 
-# Pi で実行する。BNO055 をリセットせずに接続し（キャリブを消さない）、方策の obs と同じ座標の加速度を平均する。
-# チップの軸の割り当て（axis_remap）が公式 raw_imu.py の設定どおりならそのまま、それ以外はソフトで同じ並べ替えをする。
-# 「それ以外」は、初期値（P1: X,Y,Z・符号すべて正。レジスタ 0x41=0x24, 0x42=0x00）と、レジスタが
-# 軸の並べ替えとして成り立たない値（実機で 0x41=0x00 → (0,0,0,0,0,0) を観測。3 軸とも X になる設定は
-# チップが保持できないので、実際の割り当てではなく読み値が信用できない状態）。どちらも、ライブ表示
-# （/api/imu/latest のストリームと wiring.html の remapVec）と同じ「チップは並べ替え前の生値を出す」前提で扱う。
-# 並べ替えとして成り立つが上の 2 つと違う割り当てだけはエラーにする。並べ替えの前提が違っていれば、
-# 補正後の z が負になるなどで level_rotation（walk_tool.py）が受け付けない。
-MEASURE_REMOTE_SCRIPT = r"""
-import json, os, sys, time
-import adafruit_bno055
-import board
-import busio
-from adafruit_bus_device.i2c_device import I2CDevice
-
-n, interval = int(sys.argv[1]), float(sys.argv[2])
-home = os.path.expanduser("~")
-
-
-def alive(name):
-    try:
-        os.kill(int(open(os.path.join(home, name)).read().strip()), 0)
-        return True
-    except (OSError, ValueError):
-        return False
-
-
-busy = [p for p in ("walk_tool.pid", "hang_test.pid") if alive(p)]
-if busy:
-    print(json.dumps({"ok": False, "error": "実行中のため測りません: " + ", ".join(busy)}))
-    raise SystemExit(0)
-
-
-class AttachedBNO055(adafruit_bno055.BNO055_I2C):
-    def __init__(self, i2c, address=0x28):
-        self.buffer = bytearray(2)
-        self.i2c_device = I2CDevice(i2c, address)  # BNO055.__init__（リセット）を呼ばない
-
-
-cfg_path = os.path.join(home, "duck_config.json")
+# Pi で実行する。duck_config.json の imu_upside_down を読むだけ。
+CONFIG_REMOTE_SCRIPT = r"""
+import json, os
+cfg_path = os.path.expanduser("~/duck_config.json")
 cfg = json.load(open(cfg_path, encoding="utf-8")) if os.path.exists(cfg_path) else {}
-upside_down = bool(cfg.get("imu_upside_down", False))
-X, Y, Z = adafruit_bno055.AXIS_REMAP_X, adafruit_bno055.AXIS_REMAP_Y, adafruit_bno055.AXIS_REMAP_Z
-P, N = adafruit_bno055.AXIS_REMAP_POSITIVE, adafruit_bno055.AXIS_REMAP_NEGATIVE
-runtime_map = (Y, X, Z, N, N, N) if upside_down else (Y, X, Z, N, P, P)  # 公式 raw_imu.py と同じ
-default_map = (X, Y, Z, P, P, P)
-sensor = AttachedBNO055(busio.I2C(board.SCL, board.SDA))
-# 診断用に、読み値の元のレジスタ（PAGE_ID, OPR_MODE, AXIS_MAP_CONFIG, AXIS_MAP_SIGN）を残す（読むだけ）
-registers = {"0x%02x" % r: sensor._read_register(r) for r in (0x07, 0x3D, 0x41, 0x42)}
-chip_map = tuple(sensor.axis_remap)
-if chip_map == runtime_map:
-    to_obs, chip = (lambda a: a), "runtime"
-elif chip_map == default_map or sorted(chip_map[:3]) != [X, Y, Z]:
-    to_obs = (lambda a: [-a[1], -a[0], -a[2]]) if upside_down else (lambda a: [-a[1], a[0], a[2]])
-    chip = "default" if chip_map == default_map else "unreadable"
-else:
-    print(json.dumps({"ok": False, "error": "BNO055 の軸の割り当てが想定外です: %s" % (chip_map,),
-                      "registers": registers}))
-    raise SystemExit(0)
-rows, bad = [], 0
-while len(rows) < n and bad < n:
-    a = sensor.acceleration
-    if a is None or None in a or not any(a):
-        bad += 1
-    else:
-        rows.append(to_obs([float(x) for x in a]))
-    time.sleep(interval)
-if len(rows) < n:
-    print(json.dumps({"ok": False, "error": "加速度を読めませんでした（%d/%d）" % (len(rows), n)}))
-    raise SystemExit(0)
-mean = [sum(r[i] for r in rows) / n for i in range(3)]
-std = [(sum((r[i] - mean[i]) ** 2 for r in rows) / n) ** 0.5 for i in range(3)]
-print(json.dumps({"ok": True, "level_acc": mean, "std": std, "samples": n,
-                  "imu_upside_down": upside_down, "chip_remap": chip, "chip_map": list(chip_map),
-                  "registers": registers}))
+print(json.dumps({"ok": True, "imu_upside_down": bool(cfg.get("imu_upside_down", False))}))
 """
 
 # Pi で実行する。duck_config.json をバックアップしてから、キーだけを書き換える（ほかのキーは残す）。
@@ -154,12 +92,52 @@ def describe(level_acc: Any) -> dict[str, Any]:
     }
 
 
-def measure(run_pi: RunPi) -> tuple[dict[str, Any], int]:
-    """Pi で水平時の加速度を測り、補正値の候補を返す。保存はしない。"""
-    res = run_pi(MEASURE_REMOTE_SCRIPT, args=[str(MEASURE_SAMPLES), str(MEASURE_INTERVAL_SEC)],
-                 timeout=MEASURE_TIMEOUT_SEC)
-    if not res.get("ok"):
-        return res, 502
+def raw_to_obs(acc: Any, upside_down: bool) -> list[float]:
+    """チップの生値（並べ替え前）を、公式 raw_imu.py の axis_remap と同じ並べ替えで obs の座標にする。"""
+    x, y, z = (float(v) for v in acc)
+    return [-y, -x, -z] if upside_down else [-y, x, z]
+
+
+def collect_stream(get_latest: Callable[[], dict[str, Any]], n: int = MEASURE_SAMPLES,
+                   sleep: Callable[[float], None] = time.sleep, clock: Callable[[], float] = time.monotonic,
+                   max_wait: float = MEASURE_MAX_WAIT_SEC) -> tuple[list[list[float]], str | None]:
+    """ストリームの最新値を見に行き、新しいサンプル（t が変わったもの）の accel を n 個集める。
+
+    get_latest はストリームが止まっていれば起動する（ImuStreamManager.get_latest）。
+    戻り値は（集めた生値, 失敗の理由 or None）。
+    """
+    rows: list[list[float]] = []
+    last_t, error = None, None
+    deadline = clock() + max_wait
+    while len(rows) < n and clock() < deadline:
+        res = get_latest()
+        sample = res.get("sample") if res.get("ok") else None
+        if sample is None:
+            error = res.get("error") or ("ライブ表示が一時停止中です" if res.get("paused") else None)
+        elif sample.get("t") != last_t:
+            last_t = sample.get("t")
+            acc = sample.get("accel")
+            if isinstance(acc, list) and len(acc) == 3 and all(isinstance(v, (int, float)) for v in acc) and any(acc):
+                rows.append([float(v) for v in acc])
+        sleep(MEASURE_POLL_SEC)
+    if len(rows) < n:
+        why = f"ストリームから加速度を集められませんでした（{len(rows)}/{n}、{max_wait:.0f} 秒）"
+        return rows, why + (f": {error}" if error else "")
+    return rows, None
+
+
+def measure(get_latest: Callable[[], dict[str, Any]], run_pi: RunPi, **collect_kw: Any) -> tuple[dict[str, Any], int]:
+    """IMU のストリームから水平時の加速度を測り、補正値の候補を返す。保存はしない。"""
+    cfg = run_pi(CONFIG_REMOTE_SCRIPT, timeout=CONFIG_TIMEOUT_SEC)
+    if not cfg.get("ok"):
+        return cfg, 502
+    upside_down = bool(cfg.get("imu_upside_down", False))
+    raw, error = collect_stream(get_latest, **collect_kw)
+    if error:
+        return {"ok": False, "error": error}, 502
+    rows = np.array([raw_to_obs(a, upside_down) for a in raw])
+    res = {"level_acc": rows.mean(axis=0).tolist(), "std": rows.std(axis=0).tolist(), "samples": len(rows),
+           "imu_upside_down": upside_down, "raw_mean": np.mean(raw, axis=0).round(ROUND).tolist()}
     return evaluate_measurement(res)
 
 
@@ -173,8 +151,7 @@ def evaluate_measurement(res: dict[str, Any]) -> tuple[dict[str, Any], int]:
     except ValueError as exc:
         return {"ok": False, "error": str(exc)}, 409
     return {"ok": True, **info, "std": [round(x, ROUND) for x in std], "samples": res.get("samples"),
-            "imu_upside_down": res.get("imu_upside_down"), "chip_remap": res.get("chip_remap"),
-            "chip_map": res.get("chip_map"), "registers": res.get("registers")}, 200
+            "imu_upside_down": res.get("imu_upside_down"), "raw_mean": res.get("raw_mean")}, 200
 
 
 def build_entry(data: dict[str, Any], now: Callable[[], datetime] = datetime.now) -> dict[str, Any]:
