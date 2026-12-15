@@ -3327,6 +3327,21 @@
     <h2>① 読み取り（トルクに触らない）</h2>
     <p class="sub">サーボは動かしません。手で関節を動かすと、可動範囲（最小・最大）が表に出ます。</p>
     <div class="row"><button class="btn primary" id="start-monitor">▶ 読み取りを開始</button></div>
+    <h2 style="margin-top:14px">姿勢の記録（読み取り中だけ。サーボ・トルクには触れません）</h2>
+    <p class="sub">手で脚を動かした姿勢を、名前を付けて Pi に残します（画面を閉じても消えません）。全関節の現在角と、その時点の最小・最大を保存します。</p>
+    <div class="row">
+      <input type="text" id="rec-name" maxlength="60" placeholder="記録名（例: 膝を最大に曲げた）" style="flex:1;min-width:200px;font:inherit;border:1px solid #cbd5e1;border-radius:6px;padding:6px 8px">
+      <button class="btn" id="rec-save" disabled>📌 現在値を記録</button>
+      <button class="btn" id="rec-reset" disabled>↺ 最小・最大をリセット</button>
+    </div>
+    <div class="row">
+      <button class="btn" id="rec-download" disabled>⬇ JSON をダウンロード</button>
+      <span class="muted" id="rec-count"></span>
+    </div>
+    <table>
+      <thead><tr><th>記録名</th><th>時刻</th><th>主な関節（度）</th></tr></thead>
+      <tbody id="rec-rows"></tbody>
+    </table>
   </div>
 
   <div class="card">
@@ -4482,6 +4497,10 @@ function render(res) {
 }
 
 function updateButtons() {
+  // 記録とリセットは読み取り（または保持）の実行中だけ。どちらもサーボには触れない
+  $("rec-save").disabled = !lastRunning || !$("rec-name").value.trim();
+  $("rec-reset").disabled = !lastRunning;
+  $("rec-download").disabled = !records.length;
   $("start-monitor").disabled = lastRunning;
   $("start-hold").disabled = lastRunning || !$("supported-hold").checked;
   $("why-hold").textContent = lastRunning ? "⚠ いま読み取りまたは保持が実行中です。先に下の「■ 停止（トルクは変えない）」を押してください。"
@@ -4568,6 +4587,47 @@ $("start-sweep-knee").addEventListener("click", () => {
     { mode: "sweep", supported: $("supported-sweep").checked, kp: 20, max_travel: 70, joints: ["left_knee", "right_knee"] }));
 });
 
+// 姿勢の記録（Pi の ~/pose_records.json）。読み取りだけで、サーボ・トルクには触れない。
+let records = [];
+const REC_SHOW = ["left_hip_pitch", "left_knee", "left_ankle", "right_hip_pitch", "right_knee", "right_ankle"];
+function renderRecords() {
+  const body = $("rec-rows");
+  body.textContent = "";
+  for (const r of records.slice().reverse()) {
+    const tr = document.createElement("tr");
+    const brief = REC_SHOW.filter((n) => r.joints && r.joints[n]).map((n) => `${n.replace("left_", "L ").replace("right_", "R ")} ${fmt(r.joints[n].deg)}`).join(" / ");
+    for (const [text, left] of [[r.name, true], [r.at_text || "", false], [brief, true]]) {
+      const td = document.createElement("td");
+      td.textContent = text;
+      if (left) td.style.textAlign = "left";
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+  $("rec-count").textContent = records.length ? `${records.length} 件（新しい順）` : "記録はまだありません";
+  updateButtons();
+}
+async function loadRecords() {
+  try { records = (await api("GET", "/api/pose/records")).records || []; renderRecords(); } catch (e) { setMsg(`記録の取得に失敗 — ${e.message}`, "ng"); }
+}
+$("rec-name").addEventListener("input", updateButtons);
+$("rec-save").addEventListener("click", () =>
+  action("現在値を記録", async () => {
+    const res = await api("POST", "/api/pose/record", { name: $("rec-name").value.trim() });
+    records = res.records;
+    renderRecords();
+  }));
+$("rec-reset").addEventListener("click", () =>
+  action("最小・最大のリセット", () => api("POST", "/api/pose/reset_range", {})));
+$("rec-download").addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify({ records }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "pose_records.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+});
+
 $("stop").addEventListener("click", () =>
   action("停止（トルクは変えません）", () => api("POST", "/api/pose/stop", {})));
 
@@ -4579,7 +4639,7 @@ $("torque-off").addEventListener("click", () => {
 for (const id of ["supported-hold", "supported-sweep", "supported-off"]) $(id).addEventListener("change", updateButtons);
 updateButtons();
 
-function enter() { if (active) return; active = true; poll(); }
+function enter() { if (active) return; active = true; poll(); loadRecords(); }
 function leave() { active = false; clearTimeout(timer); }
 window.poseTab = { enter, leave };
 })();

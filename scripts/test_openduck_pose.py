@@ -76,7 +76,8 @@ class PoseToolRun(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         base = Path(self.tmp.name)
-        for attr, name in (("STATUS_FILE", "status.json"), ("STOP_FILE", "stop"), ("TORQUE_FILE", "torque.json")):
+        for attr, name in (("STATUS_FILE", "status.json"), ("STOP_FILE", "stop"), ("TORQUE_FILE", "torque.json"),
+                           ("RESET_FILE", "reset")):
             setattr(pose_tool, attr, base / name)
         pose_tool.STOP_REQUESTED["flag"] = False
 
@@ -104,6 +105,27 @@ class PoseToolRun(unittest.TestCase):
         self.assertFalse(pose_tool.TORQUE_FILE.exists())
         self.assertEqual(st["state"], "stopped")
         self.assertIsNotNone(st["joints"]["left_hip_pitch"]["min"])
+
+    def test_reset_file_restarts_min_max_without_stopping_or_torque(self):
+        hwi = FakeHwi()  # left_hip_pitch は読むたびに 0.1 rad ずつ増える
+        seen = {}
+
+        def sleep(_):
+            n = hwi.reads
+            if n == 3:
+                pose_tool.RESET_FILE.write_text("")
+            if n == 4:  # リセット直後の読み取りの後
+                seen["st"] = json.loads(pose_tool.STATUS_FILE.read_text())
+                pose_tool.STOP_FILE.write_text("stop")
+
+        code = pose_tool.run(hwi, SimpleNamespace(mode="monitor", pose=None), sleep=sleep)
+        j = seen["st"]["joints"]["left_hip_pitch"]
+        self.assertEqual(code, 0)
+        self.assertEqual(j["min"], j["max"])  # 現在値から取り直し
+        self.assertEqual(j["min"], j["meas"])
+        self.assertEqual(seen["st"]["range_resets"], 1)
+        self.assertFalse(pose_tool.RESET_FILE.exists())
+        self.assertEqual(hwi.calls, [])  # サーボへの指令なし
 
     def test_hold_init_turns_on_and_does_not_cut_on_stop(self):
         hwi, code, st = self.run_until_stop("hold", "init")
@@ -250,6 +272,77 @@ class PoseApi(unittest.TestCase):
         body, code = api.torque_off({"confirm": True, "supported": True}, ssh=fake_ssh(IDLE, log=log))
         self.assertEqual((code, body["ok"]), (200, True))
         self.assertTrue(any(c.endswith("pose_tool.py torque_off") for c in log))
+
+
+REC_STATUS = {"mode": "monitor", "state": "monitoring", "joints": {
+    "left_knee": {"meas": 70.5, "target": None, "err": None, "min": 20.0, "max": 71.0},
+    "right_knee": {"meas": 69.0, "target": None, "err": None, "min": 21.0, "max": 70.0}}}
+
+
+def rec_ssh(status=REC_STATUS, running=True, stored="{}", log=None, stdin_log=None):
+    """記録用の偽 ssh。status 取得・records 読み書き・touch を見分けて返す。"""
+    text = (RUNNING if running else IDLE).split("__STATUS__")[0] + "__STATUS__\n" + json.dumps(status) + "\n"
+
+    def ssh(cmd, stdin=None, timeout=20):
+        if log is not None:
+            log.append(cmd)
+        if stdin_log is not None and stdin is not None:
+            stdin_log.append(stdin)
+        out = text if "pose_tool_status" in cmd else stored if cmd.startswith("cat ~/pose_records") else ""
+        return subprocess.CompletedProcess([], 0, out, "")
+    return ssh
+
+
+class PoseRecords(unittest.TestCase):
+    def test_record_appends_all_joints_with_min_max(self):
+        saved: list[str] = []
+        log: list[str] = []
+        stored = json.dumps({"records": [{"name": "前の記録"}]})
+        body, code = api.record_pose({"name": " 膝を最大に曲げた "}, ssh=rec_ssh(stored=stored, log=log, stdin_log=saved), now=1000.0)
+        self.assertEqual(code, 200)
+        self.assertEqual(body["record"]["name"], "膝を最大に曲げた")
+        self.assertEqual(body["record"]["joints"]["left_knee"], {"deg": 70.5, "min": 20.0, "max": 71.0})
+        self.assertEqual([r["name"] for r in json.loads(saved[0])["records"]], ["前の記録", "膝を最大に曲げた"])
+        self.assertTrue(any("pose_records.json.tmp" in c and "mv" in c for c in log))
+        self.assertFalse(body["torque_changed"])
+
+    def test_record_commands_never_touch_servo_or_torque(self):
+        log: list[str] = []
+        api.record_pose({"name": "a"}, ssh=rec_ssh(log=log))
+        api.reset_range(ssh=rec_ssh(log=log))
+        for c in log:
+            self.assertNotIn("pose_tool.py", c)  # ランナーを起動・配置しない
+            self.assertNotIn("torque_off", c)
+
+    def test_record_refusals(self):
+        for bad in ({}, {"name": ""}, {"name": "  "}, {"name": 1}, {"name": "x" * 61}):
+            self.assertEqual(api.record_pose(bad, ssh=rec_ssh())[1], 400)
+        self.assertEqual(api.record_pose({"name": "a"}, ssh=rec_ssh(running=False))[1], 409)
+        starting = {**REC_STATUS, "state": "starting"}
+        self.assertEqual(api.record_pose({"name": "a"}, ssh=rec_ssh(status=starting))[1], 409)
+        unread = {"state": "monitoring", "joints": {"left_knee": {"meas": None}}}
+        self.assertEqual(api.record_pose({"name": "a"}, ssh=rec_ssh(status=unread))[1], 409)
+
+    def test_record_keeps_latest_max(self):
+        stored = json.dumps({"records": [{"name": str(i)} for i in range(api.MAX_RECORDS)]})
+        saved: list[str] = []
+        api.record_pose({"name": "new"}, ssh=rec_ssh(stored=stored, stdin_log=saved))
+        recs = json.loads(saved[0])["records"]
+        self.assertEqual((len(recs), recs[-1]["name"], recs[0]["name"]), (api.MAX_RECORDS, "new", "1"))
+
+    def test_reset_range_touches_file_only_while_running(self):
+        log: list[str] = []
+        self.assertEqual(api.reset_range(ssh=rec_ssh(running=False, log=log))[1], 409)
+        self.assertFalse(any("touch" in c for c in log))
+        body, code = api.reset_range(ssh=rec_ssh(log=log))
+        self.assertEqual((code, body["ok"]), (200, True))
+        self.assertTrue(any(c == "touch ~/pose_tool.reset" for c in log))
+
+    def test_get_records_tolerates_missing_or_broken_file(self):
+        self.assertEqual(api.get_records(ssh=fake_ssh("{}\n"))["records"], [])
+        self.assertEqual(api.get_records(ssh=fake_ssh("not json"))["records"], [])
+        got = api.get_records(ssh=fake_ssh(json.dumps({"records": [{"name": "a"}, 3]})))
+        self.assertEqual(got["records"], [{"name": "a"}])
 
 
 SWEEP_NAMES = [f"{side}_{j}" for j in ("hip_pitch", "knee", "ankle") for side in ("left", "right")]

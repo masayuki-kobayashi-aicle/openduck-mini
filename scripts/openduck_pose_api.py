@@ -1,6 +1,7 @@
 """姿勢確認 API（openduck_wiring_server.py から呼ばれる）。
 
 Pi 上の pose_tool.py を、人が GUI のボタンで起動・停止・監視する。
+記録（record）とリセット（reset_range）は、読み取り中の status を読むか、リセット用のファイルを置くだけで、サーボにもトルクにも触れない。
 絶対ルール: トルクを切るのは torque_off() だけで、人の確認（confirm と supported の両方）が要る。
 停止（stop）は pose_tool.py を終わらせるだけで、トルクは変えない。
 """
@@ -10,6 +11,7 @@ from __future__ import annotations
 import json
 import shlex
 import subprocess
+import time
 from pathlib import Path
 from typing import Any, Callable
 
@@ -193,3 +195,89 @@ def torque_off(data: dict[str, Any], ssh: SshFn | None = None) -> tuple[dict[str
     if proc.returncode != 0:
         return {"ok": False, "error": proc.stdout.strip() or proc.stderr.strip() or f"exit {proc.returncode}"}, 502
     return {"ok": True, "torque": "off"}, 200
+
+
+# --- 姿勢の記録（手で動かした姿勢を残す。サーボにもトルクにも触れない） ---
+RECORDS_FILE = "~/pose_records.json"
+MAX_RECORDS = 200
+MAX_NAME_LEN = 60
+RECORD_STATES = ("monitoring", "holding")
+
+
+def parse_records(text: str) -> list[dict[str, Any]]:
+    try:
+        parsed = json.loads(text)
+    except json.JSONDecodeError:
+        return []
+    items = parsed.get("records") if isinstance(parsed, dict) else None
+    return [r for r in items if isinstance(r, dict)] if isinstance(items, list) else []
+
+
+def get_records(ssh: SshFn | None = None) -> dict[str, Any]:
+    ssh = ssh or hang_api._ssh
+    try:
+        proc = ssh(f"cat {RECORDS_FILE} 2>/dev/null || echo '{{}}'", timeout=SSH_TIMEOUT_SEC)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "Pi への SSH がタイムアウトしました"}
+    if proc.returncode != 0:
+        return {"ok": False, "error": proc.stderr.strip() or f"exit {proc.returncode}"}
+    return {"ok": True, "records": parse_records(proc.stdout)}
+
+
+def build_record(name: str, status: dict[str, Any], now: float) -> dict[str, Any]:
+    """読み取り中の status から、全関節の現在角とその時点の最小・最大を取り出す。"""
+    joints: dict[str, Any] = {}
+    for joint, j in (status.get("joints") or {}).items():
+        if not isinstance(j, dict) or j.get("meas") is None:
+            raise ValueError(f"{joint} の現在角を読めていません")
+        joints[joint] = {"deg": j["meas"], "min": j.get("min"), "max": j.get("max")}
+    if not joints:
+        raise ValueError("関節角がまだありません")
+    return {"name": name, "at": now, "at_text": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(now)),
+            "mode": status.get("mode"), "joints": joints}
+
+
+def record_pose(data: dict[str, Any], ssh: SshFn | None = None, now: float | None = None) -> tuple[dict[str, Any], int]:
+    """いまの関節角を名前を付けて ~/pose_records.json に追記する（読み取りまたは保持の実行中だけ）。"""
+    ssh = ssh or hang_api._ssh
+    name = data.get("name")
+    if not isinstance(name, str) or not name.strip() or len(name.strip()) > MAX_NAME_LEN:
+        return {"ok": False, "error": f"記録名を 1〜{MAX_NAME_LEN} 文字で入れてください"}, 400
+    st = get_status(ssh)
+    if not st.get("ok"):
+        return {"ok": False, "error": f"Pi の状態を取得できません: {st.get('error')}"}, 502
+    if not st["running"] or st["status"].get("state") not in RECORD_STATES:
+        return {"ok": False, "error": "読み取り中ではありません。先に「読み取りを開始」してください。"}, 409
+    try:
+        rec = build_record(name.strip(), st["status"], time.time() if now is None else now)
+    except ValueError as exc:
+        return {"ok": False, "error": str(exc)}, 409
+    cur = get_records(ssh)
+    if not cur["ok"]:
+        return cur, 502
+    records = (cur["records"] + [rec])[-MAX_RECORDS:]
+    payload = json.dumps({"records": records}, ensure_ascii=False)
+    try:
+        proc = ssh(f"cat > {RECORDS_FILE}.tmp && mv {RECORDS_FILE}.tmp {RECORDS_FILE}", stdin=payload, timeout=SSH_TIMEOUT_SEC)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "Pi への SSH がタイムアウトしました"}, 504
+    if proc.returncode != 0:
+        return {"ok": False, "error": f"記録の保存に失敗: {proc.stderr.strip()}"}, 502
+    return {"ok": True, "record": rec, "records": records, "torque_changed": False}, 200
+
+
+def reset_range(ssh: SshFn | None = None) -> tuple[dict[str, Any], int]:
+    """表の最小・最大を現在値から取り直す。pose_tool.py が置かれたファイルを見て、自分の記録を消すだけ。"""
+    ssh = ssh or hang_api._ssh
+    st = get_status(ssh)
+    if not st.get("ok"):
+        return {"ok": False, "error": f"Pi の状態を取得できません: {st.get('error')}"}, 502
+    if not st["running"]:
+        return {"ok": False, "error": "読み取り中ではありません。先に「読み取りを開始」してください。"}, 409
+    try:
+        proc = ssh("touch ~/pose_tool.reset", timeout=SSH_TIMEOUT_SEC)
+    except subprocess.TimeoutExpired:
+        return {"ok": False, "error": "Pi への SSH がタイムアウトしました"}, 504
+    if proc.returncode != 0:
+        return {"ok": False, "error": proc.stderr.strip() or f"exit {proc.returncode}"}, 502
+    return {"ok": True, "torque_changed": False}, 200
