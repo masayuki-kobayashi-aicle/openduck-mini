@@ -35,6 +35,7 @@ import os
 import argparse
 import functools
 import json
+import shlex
 import subprocess
 import threading
 import time
@@ -657,7 +658,11 @@ IMU_STREAM = ImuStreamManager()
 def run_pi_python(
     script: str, args: list[str] | None = None, timeout: int = 20
 ) -> dict[str, Any]:
-    """Execute a small Python snippet on the Pi over SSH and parse JSON stdout."""
+    """Execute a small Python snippet on the Pi over SSH and parse JSON stdout.
+
+    ssh はリモートのシェルで引数を連結して解釈し直すため、args は shlex.quote で
+    1 語ずつ守る（JSON の二重引用符・空白などが外れないようにする）。
+    """
     cmd = [
         "ssh",
         "-o",
@@ -669,7 +674,7 @@ def run_pi_python(
         PI_HOST,
         "~/venv-duck/bin/python3",
         "-",
-        *(args or []),
+        *(shlex.quote(a) for a in (args or [])),
     ]
     proc = subprocess.run(
         cmd,
