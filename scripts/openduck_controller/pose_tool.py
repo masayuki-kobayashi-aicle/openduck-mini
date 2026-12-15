@@ -2,7 +2,8 @@
 """姿勢確認ツール（Pi 上で実行）。wiring サーバーの /api/pose/* から起動・停止される。
 
 モード:
-  monitor    : トルクに一切触れず、関節角と最小・最大（可動範囲）を読み続ける
+  monitor    : トルクに一切触れず、関節角と最小・最大（可動範囲）を読み続ける。
+               ~/pose_tool.reset ができると、最小・最大だけを現在値から取り直す（読み取りは止めない）
   hold       : 姿勢（init=公式の初期姿勢 / zero=全関節 0 の直立）へ移し、停止指示まで保持する
   sweep      : 支えた状態で、股ピッチ・膝・足首を 1 関節ずつ両側へゆっくり動かし、追従遅れが続いた点（可動範囲の端）を測る。
                結果は ~/pose_tool_sweep.json。終了・停止・例外では測り始めの姿勢を保持し、トルクは切らない
@@ -27,6 +28,7 @@ HOME = Path.home()
 PID_FILE = HOME / "pose_tool.pid"
 STOP_FILE = HOME / "pose_tool.stop"
 STATUS_FILE = HOME / "pose_tool_status.json"
+RESET_FILE = HOME / "pose_tool.reset"  # GUI の「最小・最大をリセット」。読み取り側の記録を消すだけで、サーボには触れない
 TORQUE_FILE = HOME / "pose_tool_torque.json"
 
 POLL_SEC = 0.2
@@ -100,13 +102,15 @@ def run(hwi, args, sleep=time.sleep, clock=time.time) -> int:
     """monitor / hold の本体。どの経路でもトルクを切らない。"""
     import math
 
-    started, errors, last_error = clock(), 0, ""
+    started, errors, last_error, resets = clock(), 0, "", 0
+    RESET_FILE.unlink(missing_ok=True)  # 前回の取り残しで、起動直後にリセットされない
     ranges: dict[str, tuple[float, float]] = {}
     pos_deg: dict[str, float] = {}
     targets = target_deg(hwi, args.pose if args.mode == "hold" else None)
 
     def publish(state: str, note: str = "") -> None:
-        extra = {"started_at": started, "errors": errors, "last_error": last_error, "note": note}
+        extra = {"started_at": started, "errors": errors, "last_error": last_error, "note": note,
+                 "range_resets": resets}
         write_json(STATUS_FILE, build_status(hwi, args, state, ranges, pos_deg, targets, extra))
 
     try:
@@ -131,6 +135,10 @@ def run(hwi, args, sleep=time.sleep, clock=time.time) -> int:
             else:
                 consecutive = 0
                 pos_deg = {n: math.degrees(float(v)) for n, v in zip(hwi.joints, cur)}
+                if RESET_FILE.exists():
+                    RESET_FILE.unlink(missing_ok=True)
+                    ranges.clear()
+                    resets += 1
                 for n, d in pos_deg.items():
                     lo, hi = ranges.get(n, (d, d))
                     ranges[n] = (min(lo, d), max(hi, d))

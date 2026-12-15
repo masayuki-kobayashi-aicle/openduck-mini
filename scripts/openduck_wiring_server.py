@@ -23,6 +23,8 @@ Serves static files from docs/openduck-mini/ and exposes:
   - POST /api/pi/poweroff         : Pi のシャットダウン（確認つき。歩行・姿勢確認の実行中は断る。トルクは変えない）
   - GET  /api/pose/status         : 姿勢確認（Pi の pose_tool.py）の状態・関節角・トルクの最終指令
   - POST /api/pose/start|stop     : 姿勢確認の開始（monitor / hold）・停止（停止してもトルクは変えない）
+  - GET  /api/pose/records        : 記録した姿勢の一覧（Pi の ~/pose_records.json）
+  - POST /api/pose/record|reset_range : 現在の関節角を名前を付けて記録／表の最小・最大を取り直す（どちらもトルクに触れない）
   - POST /api/pose/torque_off     : トルクを切る（唯一の経路。確認 confirm と supported の両方が必須）
   - POST /api/hang/record/new     : 現在の記録をアーカイブして新しく始める
 """
@@ -797,6 +799,10 @@ class WiringRequestHandler(SimpleHTTPRequestHandler):
             res = pose_api.get_status()
             self._send_json(res, HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_GATEWAY)
             return
+        if path == "/api/pose/records":
+            res = pose_api.get_records()
+            self._send_json(res, HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_GATEWAY)
+            return
         if path == "/api/hang/status":
             light = "light=1" in self.path.partition("?")[2]
             res = hang_api.get_status_light() if light else hang_api.get_status(run_pi_python)
@@ -890,6 +896,16 @@ class WiringRequestHandler(SimpleHTTPRequestHandler):
         if path == "/api/pose/stop":
             res = pose_api.stop()
             self._send_json(res, HTTPStatus.OK if res.get("ok") else HTTPStatus.BAD_GATEWAY)
+            return
+
+        if path == "/api/pose/record":
+            body, status = pose_api.record_pose(data)
+            self._send_json(body, status)
+            return
+
+        if path == "/api/pose/reset_range":
+            body, status = pose_api.reset_range()
+            self._send_json(body, status)
             return
 
         if path == "/api/pose/torque_off":
