@@ -30,8 +30,9 @@
 
 - 手持ちのレベル変換 MM-TXS01（TXS0108E、8ch 双方向）は予備。Pi の UART で動かす場合に、A 側 = 3.3V、B 側 = 5V（Pi の 5V ピン）、OE は A 側電源につなぐ。
 - 推奨構成（**未検証**）: AE-TTL-232R（5V）か AE-CH340E を Pi の USB に挿し、ルンバの TX / RX / GND の 3 本をつなぐ（TX と RX は交差）。
-- ルンバを起こす信号（ピン 5。仕様書では BRC / DD の表記が混在）は、RTS（FT232R）か DTR（CH340E）で駆動できる可能性がある。**動作は未確認。** だめなら Pi の GPIO（Low にした後、入力に戻す）。
-- ポートの電源ピン（電池電圧）は使わない。ポートの電池側ピンは約 500 mA に制限されるという記述がある。GND は共通にする。
+- ピン 5 は **BRC（Baud Rate Change）**。ルンバの電源は CLEAN ボタンで入れ、**Start（128）を送って OI を始める**（仕様書 p.4・7・8）。BRC は、①Passive の 5 分スリープの防止（周期的に Low にする）、②19200 baud への切替（電源を入れて 2 秒待ち、Low パルスを 3 回）に使う。BRC パルスで起こせるのは、ファームウェアが release-3.8.2 / stm32-3.7.7 以降の場合。RTS / DTR で駆動できるかは**未確認**（だめなら Pi の GPIO。Low にした後、入力に戻す）。
+- ピン配置（仕様書 p.3、メスを正面から見た図。**6・7 番が外周側**）: 1・2 = Vpwr、3 = RXD（ルンバへの入力）、4 = TXD（ルンバからの出力）、5 = BRC、6・7 = GND。1・2 番は 200 mA の PTC ヒューズ経由で、**連続 200 mA 以下、ピークでも 500 mA 以下**。ポートの電源ピン（電池電圧）は使わない。GND は共通にする。
+- 参考: 電気通信大学の記事では、ルンバの RX が HIGH と認識する最低電圧は 2.0V（3.3V の信号をそのまま入れてよい）とある。公式の仕様書の記載ではないので、実機で確認してから使う。
 
 ### 2.2 ソフトウェア
 - ROS 2: `create_robot`（`libcreate` を使う）に Roomba 600/700 用の起動ファイルがある。600 シリーズは「未検証」の印。iRobot の FAQ では、Create 2 の代わりに 600 シリーズを使える。
@@ -53,7 +54,8 @@
 - ルンバの基板を使う限り、モジュール側の配線は触らない。接点の並びが必要になるのは、基板を使わない（自作制御の）案だけ。
 
 ### 2.5 duck を載せるときの懸念（未検証）
-- duck の質量は 1〜2 kg（オーナー申告）。ルンバ本体は約 3.5 kg と思われる（未確認）。
+- duck の質量は 1〜2 kg（オーナー申告）。ルンバ本体は約 3.5 kg（仕様書 p.5、Create 2 の値）。
+- **Safe モードでは、どれかの車輪の「浮き（wheel drop）」を検出すると、モーターを止めて Passive に戻る**（仕様書 p.7）。バネの底付きなどで誤検出しないか、実機で確認する。Full モードは、この安全機能を切る。
 - 心配: バネの底付き、床とのすき間、車輪の浮き検出（WD）の誤反応、重心（背が高い）。
 - 確認方法: 2 kg の重りをルンバの中心の真上に載せ、短い距離を走らせて、すき間と挙動を見る。
 
@@ -71,7 +73,8 @@
 - #22（台車）、#53（方針）、#54（購入品リスト）、PR #55（購入記録）
 - [iFixit: Roomba 600 シリーズのメインブラシモーターモジュールの交換](https://jp.ifixit.com/Guide/iRobot+Roomba+600%E3%82%B7%E3%83%AA%E3%83%BC%E3%82%BA%E3%81%AE%E3%83%A1%E3%82%A4%E3%83%B3%E3%83%96%E3%83%A9%E3%82%B7%E3%83%A2%E3%83%BC%E3%82%BF%E3%83%BC%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E3%81%AE%E4%BA%A4%E6%8F%9B/244004)（CC BY-NC-SA 3.0。日本語版は機械翻訳）
 - iRobot Roomba 500/600 Series Owner's Manual（p.28〜32）
-- [iRobot Roomba 600 Open Interface Spec](https://anrg.usc.edu/ee579/spring2016/Roomba/iRobot_Roomba_600_Open_Interface_Spec.pdf)
+- [iRobot Roomba 600 Open Interface Spec](https://anrg.usc.edu/ee579/spring2016/Roomba/iRobot_Roomba_600_Open_Interface_Spec.pdf)（要点と取得元の索引: `docs/specs/README.md`）
+- [電気通信大学: ルンバを ESP32 で Bluetooth 通信で動かす方法](https://www.media.lab.uec.ac.jp/?page_id=1507)（起動の順序とコマンドの例。学生の記事）
 - [create_robot（ROS wiki）](https://wiki.ros.org/create_robot)、[create_autonomy](https://github.com/autonomylab/create_autonomy)
 - [Arduino フォーラム: Roomba wheel encoder problem](https://forum.arduino.cc/t/roomba-wheel-encoder-problem/525786)（ENC・WD の印字の報告）
 - [Scribd: Roomba 2 Wheel Hack](https://www.scribd.com/document/539574045/Roomba-2-Wheel-Hack)（ピン機能の資料。出典不明）
