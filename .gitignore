@@ -20,3 +20,7 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+
+# 仕様書の本体（著作権のため、ローカルにだけ置く。索引は docs/specs/README.md）
+docs/specs/*.pdf
+docs/specs/*.png
