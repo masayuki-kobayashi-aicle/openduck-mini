@@ -28,11 +28,11 @@ LIMIT = 250  # 外形の上限
 WHEEL_R = 35  # 車輪の半径
 FREE_H, PRESSED_H = 104, 74  # 床〜ケース上面: 無負荷／押し込み切った状態
 MODULE_W = 77  # アッシーの幅（約）
-CASTER = {"H": 35, "plate": (35, 30), "wheel_r": 12.5}  # ハンマーキャスター 420G-N25（販売店の寸法表）
+CASTER = {"H": 35, "plate": (35, 30), "wheel_r": 12.5}  # 候補（購入未決）: ハンマーキャスター 420G-N25 の寸法表
 
 # ---- 設計で決めた値 ---------------------------------------------------------
-PAD = 2  # 腕の止めに入れる当て板。高さの微調整と、車輪がケースにこすれるのを防ぐため
-CASE_TOP = PRESSED_H + PAD  # 腕を止める高さ（床〜ケース上面）
+CASE_TOP = FREE_H  # 腕を止める高さ（床〜ケース上面）。ばねは外さず、腕が伸び切った位置で固定する
+BLOCK = {"x": (-18, 18), "gap": 24, "deep": 15, "flange": 8}  # 詰め物。gap はスキャンの値（仮）、deep は差し込む深さ
 PLATE = 5  # 天板の厚み
 WALL = 2  # アッシーの外側・キャスターの外側に残す縁
 GAP = 3  # 部品どうしのすき間
@@ -48,12 +48,14 @@ CART = {  # 質量 kg, 重心の前後位置 x（None は計算で決める）
     "基板・線・キャスター": (0.12, None),
 }
 BATTERY = 0.25  # あとで電池を載せるとき
-CART_COM_Z = 46  # 台車だけの重心の高さ
+CART_COM_Z = 74  # 台車だけの重心の高さ（腕を縮めた位置で 46 と見込み、28 上げた値）
 
 LOBE, TAIL = MOD["x_range"][1], -MOD["x_range"][0]  # 車輪の中心 → モーターの箱の端／反対の端（スキャン）
 OUTER = MOD["out_range"][1]  # 車輪の中心 → 外側の面（スキャン）
 INNER = MODULE_W - OUTER
 BACK = -(TAIL + WALL)
+WHEEL_IN = 11  # 車輪の中心 → アッシーの内側の縁（スキャン）
+C_BLOCK = "#e0524a"
 DUCK_LOW = -min(p["min"][2] for p in PARTS.values())  # duck の重心 → 脚のいちばん低い所
 TRUNK_LOW = -PARTS["trunk"]["min"][2]
 SADDLE_H = DUCK_LOW + LEG_CLEAR - TRUNK_LOW
@@ -64,8 +66,7 @@ HOLES = {"A": (75.8, 13.6), "B": (55.6, -37.2), "C": (15.8, 29.4)}  # 穴の見�
 def com_height(case_top=CASE_TOP, m_duck=M_DUCK, battery=0.0, extra=(0, 0)):
     m_cart = sum(m for m, _ in CART.values()) + battery
     zd = case_top + PLATE + DUCK_LOW + LEG_CLEAR
-    zc = CART_COM_Z + case_top - CASE_TOP
-    return (m_duck * zd + m_cart * zc + extra[0] * (zd + extra[1])) / (m_duck + m_cart + extra[0])
+    return (m_duck * zd + m_cart * (CART_COM_Z + case_top - CASE_TOP) + extra[0] * (zd + extra[1])) / (m_duck + m_cart + extra[0])
 
 
 def edge_margin(pts, p):
@@ -81,7 +82,7 @@ def up5(v):
     return int(math.ceil(v / 5 - 1e-6) * 5)
 
 
-def solve(case_top=CASE_TOP):
+def solve(case_top=CASE_TOP, widen=0):
     h = max(com_height(case_top), com_height(case_top, battery=BATTERY))
     need = CRITERION * h
     ends = -BACK + WALL + CASTER_R  # 後ろの端〜軸 ＋ キャスターの中心〜前の端
@@ -93,11 +94,13 @@ def solve(case_top=CASE_TOP):
         "キャスターがアッシーに当たらない": ends + LOBE + GAP + CASTER_R,
         "前後に倒れない": ends + 2 * need + CASTER_TRAIL,
     }
-    W, D = up5(max(width.values())), up5(max(depth.values()))
+    W, D = up5(max(width.values())) + widen, up5(max(depth.values()))
     tread, L, cy = W - 2 * (OUTER + WALL), D - ends, W / 2 - CASTER_R - WALL
     xf, yf = L - CASTER_TRAIL, cy - CASTER_TRAIL  # キャスターがいちばん悪い向きのときの接地点
     r = dict(W=W, D=D, tread=tread, L=L, cy=cy, c=xf / 2, h=h, width=width, depth=depth, case_top=case_top,
              poly=[(0, -tread / 2), (xf, -yf), (xf, yf), (0, tread / 2)])  # fmt: skip
+    if round(edge_margin(r["poly"], (r["c"], 0)) / h, 2) < CRITERION:  # キャスターが内向きになって足りなければ、幅を広げる
+        return solve(case_top, widen + 5)
     r["xd"] = ((M_DUCK + cart_mass()) * r["c"] - cart_moment(r)) / M_DUCK  # 重心が c に来る duck の位置（有線）
     return r
 
@@ -118,7 +121,7 @@ def com_x(r, m_duck=M_DUCK, battery=0.0, shift=0, extra=0):
 
 def boxes():
     """天板の下の、電池（あとで）と基板の置き場所（x, y, 長さ, 幅）。"""
-    return (-42, -33, 75, 66), (LOBE + GAP + 2, -28, 40, 56)
+    return (-42, -32, 75, 64), (LOBE + GAP + 2, -28, 40, 56)
 
 
 def pads(r):
@@ -186,12 +189,22 @@ def draw_module_side(ax, top, alpha=1.0, wheel_dx=0):
     ax.add_patch(Circle((wheel_dx, WHEEL_R), 3, fc="white", zorder=5))
 
 
+def block_shape(top, wheel_x=0, flip=1):
+    """詰め物を横から見た形。上は平ら、下は車輪カバーの丸みに沿う。"""
+    x0, x1 = BLOCK["x"]
+    rg = WHEEL_R + 3  # 車輪カバーの外側の半径（スキャンで約 38）
+    zg = WHEEL_R
+    arc = [(x, zg + math.sqrt(rg**2 - x**2)) for x in np.linspace(x1, x0, 15)]
+    lift = top - 7 - BLOCK["gap"] - (zg + rg)
+    return [(flip * x + wheel_x, z) for x, z in [(x0, top - 7), (x1, top - 7), *[(x, z + lift) for x, z in arc]]]
+
+
 # ---- 図 ---------------------------------------------------------------------
 def fig_top(r):
     W, D, front = r["W"], r["D"], r["D"] + BACK
     fig = canvas(12.5, 10.2, f"上面図  台の外形 幅 {W} × 奥行き {D} mm",
-                 "上から透かして見た図。右が前。青・灰・緑・紫は天板の下。オレンジは duck（脚は後ろへ伸ばす）")  # fmt: skip
-    ax = axes(fig, [0.01, 0.01, 0.98, 0.88], (-250, 320), (-200, 200))
+                 "上から透かして見た図。右が前。青・灰・赤・緑・紫は天板の下。オレンジは duck（脚は後ろへ伸ばす）")  # fmt: skip
+    ax = axes(fig, [0.01, 0.01, 0.98, 0.88], (-250, 330), (-205, 205))
     ax.add_patch(FancyBboxPatch((BACK + 10, -W / 2 + 10), D - 20, W - 20, boxstyle="round,pad=10", fc="#f4f6f8", ec=INK, lw=2.4, zorder=1))  # fmt: skip
     b, p = boxes()
     for s in (1, -1):
@@ -204,6 +217,9 @@ def fig_top(r):
         poly(ax, PARTS["legs"]["top"], r["xd"], 0, 1, s, fc=C_DUCK, ec="#8a5a0c", lw=1, alpha=0.25, zorder=5)
         for x, w, _ in pads(r):
             ax.add_patch(Rectangle((x, min(s * 68, s * W / 2)), w, W / 2 - 68, fc="white", ec=SUB, hatch="////", lw=1, zorder=6))  # fmt: skip
+        yi = r["tread"] / 2 - WHEEL_IN  # アッシーの内側の縁
+        bx = BLOCK["x"]
+        ax.add_patch(Rectangle((bx[0], min(s * (yi - BLOCK["flange"]), s * (yi + BLOCK["deep"]))), bx[1] - bx[0], BLOCK["flange"] + BLOCK["deep"], fc=C_BLOCK, ec=INK, lw=1.2, zorder=4))  # fmt: skip
     for n in ("foot_l", "foot_r"):
         poly(ax, PARTS[n]["top"], r["xd"], 0, fc=C_DUCK, ec="#8a5a0c", lw=1.5, alpha=0.5, zorder=6)
     for n in ("trunk", "head"):
@@ -218,15 +234,16 @@ def fig_top(r):
     dim(ax, (front, -W / 2), (front, W / 2), f"幅 {W}", (62, 0), size=14)
     dim(ax, (front, -r["cy"]), (front, r["cy"]), f"キャスター {2 * r['cy']:.0f}", (30, 0), size=11)
     dim(ax, (BACK, -r["tread"] / 2), (BACK, r["tread"] / 2), f"車輪の間隔 {r['tread']:.0f}", (-16, 0), size=11)
-    note(ax, (-25, r["tread"] / 2 + 3), (-245, 175), "車輪 φ70")
-    note(ax, (15, 62), (-130, 185), f"車輪アッシー（幅 {MODULE_W}、左右で鏡写し）")
+    note(ax, (-28, r["tread"] / 2 + 3), (-245, 175), "車輪 φ70")
+    note(ax, (-10, -(r["tread"] / 2 - 12)), (-245, 20), "詰め物（赤、左右）\n車輪カバーの上に\n差し込む", C_BLOCK)
+    note(ax, (46, r["tread"] / 2 + 5), (-130, 185), f"車輪アッシー（幅 {MODULE_W}、左右で鏡写し）")
     note(ax, (r["xd"] - 20, W / 2 - 6), (75, 172), "脚受け（印刷、左右）")
     note(ax, (r["L"] + 8, r["cy"] + 20), (205, 150), "首振りキャスター ×2\n破線の円 = 首を振る範囲")
     note(ax, (r["xd"] + 70, 30), (205, 30), "胴体の受け台\n（印刷。点々の範囲）")
     note(ax, (r["c"] + 4, 4), (205, 78), "全体の重心", RED)
     note(ax, (r["poly"][1][0], -30), (205, -25), "赤い破線 = 床に着く 4 点", RED)
     note(ax, (p[0] + 30, -20), (205, -65), "基板（天板の下）")
-    note(ax, (b[0] + 10, b[1] + 5), (-245, -150), "電池をあとで載せる場所\n（75×66×30 まで。今は空き）")
+    note(ax, (b[0] + 10, b[1] + 5), (-245, -150), "電池をあとで載せる場所\n（75×64×30 まで。今は空き）")
     note(ax, (r["xd"] - 170, -90), (-245, -122), "duck の足（台の外）", "#8a5a0c")
     ax.text(205, -135, f"判定: 25cm 以内に収まる\n（余り 幅 {LIMIT - W}、奥行き {LIMIT - D}）", color="#1e7d34", fontsize=13)
     finish(fig, "top-view.png")
@@ -238,7 +255,7 @@ def fig_side(r):
     top = dz + PARTS["head"]["max"][2]
     fig = canvas(12.5, 11.6, f"側面図  奥行き {D} mm、天板の高さ {deck} mm",
                  "右側から見た図。右が前。duck の形は公式 v2 の 3D モデル（脚を後ろへ伸ばした姿勢）")  # fmt: skip
-    ax = axes(fig, [0.01, 0.01, 0.98, 0.9], (-260, 365), (-85, 475))
+    ax = axes(fig, [0.01, 0.01, 0.98, 0.9], (-260, 365), (-85, 505))
     ax.plot([-250, 260], [0, 0], color=INK, lw=2)
     for n, a in (("head", 0.30), ("trunk", 0.40), ("legs", 0.55), ("foot_l", 0.8)):
         poly(ax, PARTS[n]["side"], r["xd"], dz, fc=C_DUCK, ec="#8a5a0c", lw=1, alpha=a, zorder=3)
@@ -247,6 +264,7 @@ def fig_side(r):
         ax.add_patch(Rectangle((x, deck), w, hh, fc="white", ec=SUB, hatch="////", zorder=6))
     ax.add_patch(Rectangle((BACK, CASE_TOP), D, PLATE, fc="#cfd6dd", ec=INK, lw=1.5, zorder=5))
     draw_module_side(ax, CASE_TOP)
+    ax.add_patch(Polygon(block_shape(CASE_TOP), fc=C_BLOCK, ec=INK, lw=1, alpha=0.85, zorder=6))
     p = boxes()[1]
     ax.add_patch(Rectangle((p[0], CASE_TOP - 20), p[2], 16, fc=C_PCB, ec="#3f8a3a", zorder=4))
     xw, wr, H = r["L"] - CASTER_TRAIL, CASTER["wheel_r"], CASTER["H"]
@@ -260,40 +278,66 @@ def fig_side(r):
     x0, x1 = r["xd"] + PARTS["foot_l"]["min"][0], r["xd"] + PARTS["head"]["max"][0]
     dim(ax, (x0, 0), (x1, 0), f"duck を含む長さ 約 {x1 - x0:.0f}", (0, -70), SUB, 11)
     dim(ax, (BACK, 0), (BACK, CASE_TOP), f"{CASE_TOP}", (-22, 0), RED, 13)
-    ax.text(-250, 48, "腕を止める高さ\n（床〜ケース上面）", color=RED, va="center", fontsize=11.5)
+    ax.text(-250, 40, "腕を止める高さ\n（床〜ケース上面）", color=RED, va="center", fontsize=11.5)
     dim(ax, (front, 0), (front, H), f"{H}", (16, 0), size=10)
     dim(ax, (front, H), (front, CASE_TOP), f"{CASE_TOP - H}", (16, 0), size=10)
     dim(ax, (front, 0), (front, deck), f"天板 {deck}", (40, 0), size=11)
     dim(ax, (r["c"], 0), (r["c"], r["h"]), f"全体の重心 {r['h']:.0f}", (165, 0), RED, 11)
     dim(ax, (r["c"], 0), (r["c"], top), f"全高 約 {top:.0f}", (198, 0), size=11)
-    note(ax, (r["xd"] + 74, deck + 12), (258, 130), f"胴体の受け台（高さ {SADDLE_H:.0f}）")
-    note(ax, (BACK + 12, deck + 8), (-250, 170), "すね受け（高さ 約 14）")
-    note(ax, (r["xd"] - 45, deck + 1.5), (-250, 200), "もも受け（高さ 約 3）")
-    note(ax, (-25, 60), (-250, 105), "車輪アッシー")
+    note(ax, (r["xd"] + 74, deck + 12), (258, 160), f"胴体の受け台（高さ {SADDLE_H:.0f}）")
+    note(ax, (BACK + 12, deck + 8), (-250, 205), "すね受け（高さ 約 14）")
+    note(ax, (r["xd"] - 45, deck + 1.5), (-250, 235), "もも受け（高さ 約 3）")
+    note(ax, (-40, 75), (-250, 105), "車輪アッシー")
+    note(ax, (-12, CASE_TOP - 15), (-250, 145), "詰め物（赤。左右）", C_BLOCK)
     finish(fig, "side-view.png")
 
 
 def fig_stop():
-    fig = canvas(13, 6.6, f"車輪の腕を止める高さ: 床〜ケース上面 {CASE_TOP} mm",
-                 "ばねを外し、台と duck の重さで腕をいちばん縮んだ位置に載せる。重さやばねの強さが分からなくても、高さが決まる")  # fmt: skip
-    for i, (top, name, sub) in enumerate((
-        (FREE_H, "今（ばねあり・何も載せない）", "ばねが車輪を押し出している"),
-        (CASE_TOP, "台車に付けたとき（ばねなし）", f"押し込み切った {PRESSED_H} ＋ 当て板 {PAD} = {CASE_TOP}"),
-    )):  # fmt: skip
-        ax = axes(fig, [0.01 + 0.5 * i, 0.0, 0.48, 0.82], (-125, 135), (-22, 178))
-        ax.plot([-120, 130], [0, 0], color=INK, lw=2)
-        draw_module_side(ax, top)
-        ax.text(5, 170, name, ha="center", fontsize=14, weight="bold")
-        ax.text(5, 154, sub, ha="center", fontsize=11, color=SUB)
-        dim(ax, (-47, 0), (-47, top), f"{top}", (-22, 0), RED, 14)
-        if i:
-            ax.add_patch(Rectangle((-55, top), 140, PLATE, fc="#cfd6dd", ec=INK, zorder=5))
-            ax.annotate("", (15, top + PLATE + 1), (15, top + PLATE + 34), arrowprops=dict(arrowstyle="-|>", color=RED, lw=3))
-            ax.text(22, top + 24, "台と duck の重さ", color=RED, fontsize=12)
-            ax.text(5, -14, f"当て板（{PAD}mm）は、腕とケースが当たる所に貼る。場所は確認②で決める", ha="center", fontsize=11)
-        else:
-            ax.annotate("", (62, 74), (62, 104), arrowprops=dict(arrowstyle="<->", color=INK, lw=1.2), zorder=9)
-            ax.text(90, 89, f"動く量\n{FREE_H - PRESSED_H}", ha="center", va="center", fontsize=12)
+    fig = canvas(14, 11.6, f"車輪の腕の止め方: 伸び切った位置（床〜ケース上面 {CASE_TOP} mm）で、縮まないようにする",
+                 "ばねは外さない。ばねが腕を下へ押し、詰め物が上への動きを止めるので、腕はどちらにも動かなくなる")  # fmt: skip
+    fig.text(0.03, 0.87, "どこに詰めるか（台の内側から見た所。左が前）", fontsize=14, weight="bold")
+    ax = axes(fig, [0.0, 0.36, 0.56, 0.5], (-108, 92), (-8, 122))
+    e = MOD["image_extent"]["inner"]
+    ax.imshow(plt.imread(HERE / "module_inner.jpg"), extent=[e[0], e[1], e[2] + CASE_TOP, e[3] + CASE_TOP], zorder=1)
+    ax.set(xlim=(-108, 92), ylim=(-8, 122))
+    ax.plot([-105, 75], [0, 0], color=INK, lw=2)
+    ax.add_patch(Rectangle((-85, CASE_TOP), 140, PLATE, fc="#cfd6dd", ec=INK, zorder=5))
+    ax.add_patch(Polygon(block_shape(CASE_TOP, flip=-1), fc=C_BLOCK, ec="white", lw=2, alpha=0.92, zorder=6))
+    ax.text(0, 86, "詰め物", ha="center", va="center", color="white", fontsize=14, weight="bold", zorder=7)
+    note(ax, (24, 65), (58, 88), "車輪カバー\n（腕と一緒に動く）")
+    note(ax, (-45, CASE_TOP + 3), (-105, 118), "天板")
+    note(ax, (-3, 45), (58, 30), "車輪（ここには\n触れさせない）")
+    dim(ax, (51, 0), (51, CASE_TOP), f"{CASE_TOP}", (-108 - 46, 0), RED, 13)
+    fig.text(0.57, 0.87, "輪切りにした所（後ろから見た略図。右の車輪）", fontsize=14, weight="bold")
+    ax = axes(fig, [0.57, 0.36, 0.42, 0.5], (-52, 78), (-8, 122))
+    T = CASE_TOP
+    ax.plot([-50, 75], [0, 0], color=INK, lw=2)
+    ax.add_patch(Rectangle((-48, T), 88, PLATE, fc="#cfd6dd", ec=INK, zorder=5))
+    ax.add_patch(Polygon([(-11, T), (35, T), (35, T - 48), (31, T - 48), (30, T - 7), (-11, T - 7)], fc=C_MOD, ec="#4f77ab", zorder=4))
+    ax.add_patch(Rectangle((-9, 0), 18, 70, fc=C_TYRE, ec=INK, zorder=4))
+    ax.add_patch(Polygon([(-11, 73), (22, 73), (22, 28), (13, 28), (13, 70.5), (-11, 70.5)], fc="#8d9299", ec=INK, zorder=5))
+    y0 = -11 - BLOCK["flange"]
+    ax.add_patch(Polygon([(y0, T), (-11.5, T), (-11.5, T - 7), (BLOCK["deep"] - 11, T - 7), (BLOCK["deep"] - 11, 73.3), (y0, 73.3)], fc=C_BLOCK, ec=INK, lw=1.3, zorder=6))  # fmt: skip
+    ax.add_patch(Rectangle((y0 + 2.5, T - 12), 3, 20, fc="#f2f2f2", ec=INK, zorder=7))
+    ax.annotate("", (-22, 85), (-44, 85), arrowprops=dict(arrowstyle="-|>", color=RED, lw=3))
+    ax.text(-34, 91, "内側から\n差し込む", color=RED, ha="center", va="bottom", fontsize=11)
+    note(ax, (y0 + 4, T + 8), (-50, 119), "根元を天板にねじで留める")
+    note(ax, (20, T - 3), (42, 92), "ケースの天井")
+    note(ax, (18, 72), (42, 72), "車輪カバー")
+    note(ax, (17, 45), (42, 48), "腕")
+    note(ax, (6, 20), (42, 22), "車輪")
+    dim(ax, (4, 73), (4, T - 7), f"約 {BLOCK['gap']}", (7, 0), RED, 11)
+    fig.text(0.03, 0.315, "やること", fontsize=14, weight="bold")
+    fig.text(0.03, 0.285,
+             "1. 腕が伸び切った状態（床〜ケース上面 104mm）のまま、車輪カバーとケースの天井のすき間を測る。\n"
+             "2. そのすき間にぴったりの詰め物を印刷し、台の内側から差し込む。左右に 1 個ずつ。\n"
+             "3. 詰め物の根元を、天板の裏にねじで留める（抜け落ちないように）。\n"
+             "4. 天板を手で押して、沈まないことと、車輪が軽く回ることを確かめる。",
+             fontsize=12.5, va="top", linespacing=1.7)  # fmt: skip
+    fig.text(0.03, 0.125,
+             f"注意: 詰め物の厚さは、可動量の {FREE_H - PRESSED_H}mm ではない。スキャンでは、すき間は約 {BLOCK['gap']}mm（手前で 21〜25mm。奥は写っていない）。\n"
+             "　　　厚すぎると入らず、薄いとそのぶん台が沈んで傾く。左右の差が 1mm あると、台は約 0.5° 傾く。",
+             fontsize=12, va="top", color=RED, linespacing=1.7)  # fmt: skip
     finish(fig, "arm-stop.png")
 
 
@@ -366,7 +410,7 @@ def fig_wiring():
 
 def fig_measure():
     fig = canvas(14, 10.4, "印刷モデルを作る前に、確かめてほしいこと 4 つ",
-                 "①は車輪アッシー 1 個だけでよい（もう 1 個は鏡写しなので）。番号は文書の表と同じ")  # fmt: skip
+                 "①は車輪アッシー 1 個だけでよい。②は左右とも測る。番号は文書の表と同じ")  # fmt: skip
     fig.text(0.03, 0.875, "① ねじ穴の間隔（車輪の側から見た所）", color=RED, fontsize=14, weight="bold")
     ax = axes(fig, [0.0, 0.42, 0.56, 0.44], (-65, 118), (-62, 50))
     ax.imshow(plt.imread(HERE / "module_top.jpg"), extent=MOD["image_extent"]["top"], zorder=1)
@@ -382,15 +426,14 @@ def fig_measure():
              "・それぞれ、ケース上面（車輪と反対の平らな面）から\n  穴の口までの高さ\n\n"
              "コツ: 2.5mm の穴に同じ太さの棒（ドリルの軸など）を\n差し、棒の外側どうしを測って 2.5 を引くと、\n中心どうしの距離になる。",
              fontsize=12, va="top", linespacing=1.5)  # fmt: skip
-    fig.text(0.03, 0.385, "② ばねを外して押し込む", color=RED, fontsize=14, weight="bold")
-    ax = axes(fig, [0.02, 0.12, 0.27, 0.25], (-75, 110), (-8, 122))
-    ax.plot([-75, 110], [0, 0], color=INK, lw=2)
-    draw_module_side(ax, PRESSED_H)
-    ax.annotate("", (15, 77), (15, 108), arrowprops=dict(arrowstyle="-|>", color=RED, lw=3))
-    t = np.radians(np.linspace(200, 330, 30))
-    ax.plot(25 * np.cos(t), 35 + 25 * np.sin(t), color="white", lw=2.5, zorder=6)
-    ax.annotate("", (25 * np.cos(t[-1]) + 1, 35 + 25 * np.sin(t[-1]) + 2), (25 * np.cos(t[-2]), 35 + 25 * np.sin(t[-2])), arrowprops=dict(arrowstyle="-|>", color="white", lw=2.5), zorder=6)  # fmt: skip
-    fig.text(0.03, 0.105, "・ばねを外せたか\n・押し込み切ったまま、車輪が\n  こすれずに回るか\n・腕とケースが当たる所の写真", fontsize=11.5, va="top", linespacing=1.45)  # fmt: skip
+    fig.text(0.03, 0.385, "② 車輪カバーの上のすき間（左右とも）", color=RED, fontsize=14, weight="bold")
+    ax = axes(fig, [0.01, 0.12, 0.31, 0.25], (-92, 75), (8, 112))
+    e = MOD["image_extent"]["inner"]
+    ax.imshow(plt.imread(HERE / "module_inner.jpg"), extent=[e[0], e[1], e[2] + CASE_TOP, e[3] + CASE_TOP], zorder=1)
+    ax.set(xlim=(-92, 75), ylim=(8, 112))
+    ax.annotate("", (0, 73), (0, 97), arrowprops=dict(arrowstyle="<->", color=RED, lw=3, shrinkA=0, shrinkB=0), zorder=6)
+    ax.text(5, 85, "?", color=RED, fontsize=18, weight="bold", va="center", bbox=dict(fc="white", ec="none", pad=1), zorder=6)
+    fig.text(0.03, 0.105, "・何も載せない状態で、車輪の真上の\n  カバーと天井のすき間（予想 21〜25）\n・手前と、奥へ 15mm 入った所の 2 か所\n・内側から撮った写真", fontsize=11.5, va="top", linespacing=1.45)  # fmt: skip
     fig.text(0.36, 0.385, "③ duck の胴体の底", color=RED, fontsize=14, weight="bold")
     ax = axes(fig, [0.35, 0.12, 0.27, 0.25], (-130, 130), (-95, 85))
     poly(ax, PARTS["trunk"]["top"], 0, 0, fc=C_DUCK, ec="#8a5a0c", alpha=0.5, lw=1.5)
@@ -398,7 +441,7 @@ def fig_measure():
     ax.text(37, 0, "受け台が\n当たる所\n80×80", ha="center", va="center", color=RED, fontsize=11)
     ax.text(112, 0, "前", ha="center", va="center", fontsize=12)
     fig.text(0.36, 0.105, "・底の写真（定規を添えて真下から）\n・赤枠の中に、ねじの頭・線・\n  出っ張りがあれば、その高さ", fontsize=11.5, va="top", linespacing=1.45)  # fmt: skip
-    fig.text(0.68, 0.385, "④ キャスター（買ったあと）", color=RED, fontsize=14, weight="bold")
+    fig.text(0.68, 0.385, "④ キャスター（決めたあと）", color=RED, fontsize=14, weight="bold")
     ax = axes(fig, [0.67, 0.12, 0.3, 0.25], (-42, 55), (-8, 58))
     ax.plot([-42, 55], [0, 0], color=INK, lw=2)
     ax.add_patch(Circle((-CASTER_TRAIL, 12.5), 12.5, fc="#7d5ba6", ec=INK))
@@ -407,7 +450,7 @@ def fig_measure():
     ax.plot([0, 0], [0, 52], color=RED, lw=1, ls="-.")
     dim(ax, (-24.5, 35), (0, 35), "?", (0, 12), RED, 14)
     dim(ax, (17.5, 0), (17.5, 35), "35?", (14, 0), RED, 12)
-    fig.text(0.68, 0.105, "・首の回る中心から、車輪の\n  いちばん遠い端まで（27 以下なら OK）\n・床から取付板の上面まで", fontsize=11.5, va="top", linespacing=1.45)  # fmt: skip
+    fig.text(0.68, 0.105, "・首の回る中心から、車輪の\n  いちばん遠い端まで（25 以下なら OK）\n・床から取付板の上面まで", fontsize=11.5, va="top", linespacing=1.45)  # fmt: skip
     finish(fig, "measure.png")
 
 
@@ -421,7 +464,6 @@ def report(r):
     L += [f"| 幅: {k} | {v:.0f} |" for k, v in r["width"].items()] + [f"| 奥行き: {k} | {v:.0f} |" for k, v in r["depth"].items()]
     L += ["", "5mm 単位に切り上げた。", "", "## 転倒（基準は、余裕 ÷ 高さ が 0.30 以上）", "",
           "| 条件 | 重心の高さ | 倒れるまでの距離 | 余裕（÷高さ） | 倒れる傾き |", "|---|---|---|---|---|"]  # fmt: skip
-    wheel = lambda dx: [(dx, r["poly"][0][1]), *r["poly"][1:3], (dx, r["poly"][3][1])]  # noqa: E731
     rows = [
         ("基準（有線、電池なし）", com_height(), com_x(r), r["poly"]),
         ("あとで電池 0.25kg を載せた", com_height(battery=BATTERY), com_x(r, battery=BATTERY), r["poly"]),
@@ -429,23 +471,19 @@ def report(r):
         ("duck が 2.5kg", com_height(m_duck=2.5), com_x(r, m_duck=2.5), r["poly"]),
         ("頭の上（duck の重心の 250mm 上）に 0.3kg 追加", com_height(extra=(0.3, 250)), com_x(r, extra=0.3), r["poly"]),
         ("duck を 10mm 後ろにずらして載せた", com_height(), com_x(r, shift=-10), r["poly"]),
-        ("腕が縮んで、車輪の軸が 5mm 前へずれた", com_height(), com_x(r), wheel(5)),
-        ("腕が縮んで、車輪の軸が 5mm 後ろへずれた", com_height(), com_x(r), wheel(-5)),
-        ("当て板なし（74mm で止める）", com_height(PRESSED_H), com_x(r), r["poly"]),
-        ("同じ台で、腕が伸びたまま（104mm）", com_height(FREE_H), com_x(r), r["poly"]),
     ]
     for name, h, x, pts in rows:
         m = edge_margin(pts, (x, 0))
         L.append(f"| {name} | {h:.0f} | {m:.0f} | {m / h:.2f} | {deg(m / h)} |")
-    alt = solve(FREE_H)
     mass, g = M_DUCK + cart_mass(), 9.8
     back = mass * g * com_x(r)
     zc = CASE_TOP + PLATE + DUCK_LOW + LEG_CLEAR
     L += ["", "## ほかの数値", "",
-          f"- ばねが外せず、腕を伸びた位置（104mm）で固定する場合の最小外形: {alt['W']} × {alt['D']} mm。",
           f"- duck を置く位置: 車輪の軸から duck の重心まで {r['xd']:.0f}mm（全体の重心は {r['c']:.0f}mm）。",
           f"- 全体の重さ {mass:.2f}kg のうち、車輪 1 個にかかるのは約 {mass * (1 - r['c'] / (r['L'] - CASTER_TRAIL)) / 2:.2f}〜{mass * (1 - r['c'] / r['L']) / 2:.2f}kg（キャスターの向きで変わる）。",
           f"- 電源の線に後ろへ引かれて倒れる力: 天板の高さで約 {back / (CASE_TOP + PLATE):.0f}N（{back / (CASE_TOP + PLATE) / g:.1f}kg 重）、duck の重心の高さで約 {back / zc:.0f}N（{back / zc / g:.1f}kg 重）。",
+          f"- 詰め物 1 個が受ける力: 静止時は最大で約 {mass * (1 - r['c'] / r['L']) / 2:.1f}kg（ばねの分だけ軽くなる）。片側に傾いた瞬間や段差に備えて、3kg で考える。",
+          f"- 片側の腕が 5mm 沈むと、台は約 {math.degrees(math.atan(5 / r['tread'])):.1f}° 傾く。",
           f"- 床とケースの下端のすき間: 約 {CASE_TOP - CASE_H:.0f}mm。キャスターの台の高さ: {CASE_TOP - CASTER['H']}mm。"]  # fmt: skip
     (OUT / "results.md").write_text("\n".join(L) + "\n")
     print("\n".join(L))

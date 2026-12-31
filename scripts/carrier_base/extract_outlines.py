@@ -84,7 +84,7 @@ def module(stl):
 
 
 def render(ply, out):
-    """実測の説明図に使う、アッシーの色つきの絵（横から・上から）。"""
+    """実測の説明図に使う、アッシーの色つきの絵（外側の横・下・内側の横から）。"""
     with open(ply, "rb") as f:
         head = b""
         while not head.endswith(b"end_header\n"):
@@ -100,6 +100,7 @@ def render(ply, out):
     for name, h, w, depth in (
         ("side", q[:, 0], -q[:, 2], q[:, 1]),
         ("top", q[:, 0], q[:, 1], q[:, 2]),
+        ("inner", -q[:, 0], -q[:, 2], -q[:, 1]),  # 内側（モーターの箱の側）から。前が左になる
     ):
         x, y = ((h - h.min() + m) * s).astype(int), ((w.max() - w + m) * s).astype(int)
         im = np.full((y.max() + m * s, x.max() + m * s, 3), 255, np.uint8)
