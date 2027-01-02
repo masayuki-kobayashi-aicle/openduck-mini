@@ -471,8 +471,8 @@ def fig_measure():
     ax.text(37, 0, "受け台が\n当たる所\n80×80", ha="center", va="center", color=RED, fontsize=11)
     ax.text(112, 0, "前", ha="center", va="center", fontsize=12)
     fig.text(0.36, 0.105, "・底の写真（定規を添えて真下から）\n・赤枠の中に、ねじの頭・線・\n  出っ張りがあれば、その高さ", fontsize=11.5, va="top", linespacing=1.45)  # fmt: skip
-    fig.text(0.68, 0.385, "キャスターの確認は別の図", color=SUB, fontsize=14, weight="bold")
-    fig.text(0.68, 0.34, "caster-check.png\n（文書は caster.md）", color=SUB, fontsize=12, va="top")
+    fig.text(0.68, 0.385, "キャスターは別の文書", color=SUB, fontsize=14, weight="bold")
+    fig.text(0.68, 0.34, "caster.md", color=SUB, fontsize=12, va="top")
     finish(fig, "measure.png")
 
 
