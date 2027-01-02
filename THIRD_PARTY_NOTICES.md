@@ -4,7 +4,7 @@
 
 | 上流 | ライセンス | 本リポジトリでの扱い |
 |---|---|---|
-| [apirrone/Open_Duck_Mini](https://github.com/apirrone/Open_Duck_Mini)（機体・CAD・BOM） | Apache License 2.0 | 脚の寸法（`scripts/openduck_controller/leg_kinematics.py` は `v2` ブランチの `robot.xml` の寸法を使用）の出典。上流のファイルはコピーしていません。 |
+| [apirrone/Open_Duck_Mini](https://github.com/apirrone/Open_Duck_Mini)（機体・CAD・BOM） | Apache License 2.0 | 脚の寸法（`scripts/openduck_controller/leg_kinematics.py` は `v2` ブランチの `robot.xml` の寸法を使用）と、台車のレイアウト図（`scripts/carrier_base/`）の機体の外形・質量・重心の出典。上流のファイルはコピーしていません。`scripts/carrier_base/outlines.json` は、`v2` ブランチ（b23317a）の `robot.xml` と STL から、姿勢を固定して取り出した外形線と数値です（取り出しの手順は `scripts/carrier_base/extract_outlines.py`）。 |
 | [apirrone/Open_Duck_Mini_Runtime](https://github.com/apirrone/Open_Duck_Mini_Runtime)（Pi 上の実行プログラム） | **ライセンスの記載なし**（2026-12-06 時点） | **コードは含めていません。** 本リポジトリのスクリプトは、実行時に `mini_bdx_runtime` を import して利用します。修正版は GitHub の [fork](https://github.com/masayuki-kobayashi-aicle/Open_Duck_Mini_Runtime/tree/openduck-mini-pi-sync)（上流の履歴を保持、ライセンスは上流と同じ未記載）に置き、本リポジトリには修正内容を文章でのみ記載しています。 |
 | [apirrone/Open_Duck_Playground](https://github.com/apirrone/Open_Duck_Playground)、[Open_Duck_reference_motion_generator](https://github.com/apirrone/Open_Duck_reference_motion_generator) | ライセンスの記載なし（2026-12-06 時点） | コードは含めていません。 |
 

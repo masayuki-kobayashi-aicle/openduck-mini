@@ -67,6 +67,7 @@ python3 -m pytest -q scripts/test_openduck_*.py
 ## ドキュメント
 
 - [docs/bom.md](docs/bom.md) — 現状の部品表（この実機）
+- [docs/carrier-base/](docs/carrier-base/README.md) — duck を載せる小型台車の基本設計（レイアウト案）
 - [docs/references.md](docs/references.md) — 参考リンク（ライセンスつき）
 - [docs/runtime-modifications.md](docs/runtime-modifications.md) — 公式 Runtime への修正内容
 
